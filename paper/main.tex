@@ -43,7 +43,8 @@
        \large How exact are weight-space programs, and how to make them robust}
 \author{Florian Fischer\thanks{Working draft. All measurements come from one machine; sample sizes are
 small and stated with every result. Bibliographic data, and the statements attributed to cited works, were checked
-against the primary sources on 27 November 2026.}}
+against the primary sources on 27 November 2026.}\thanks{Code, networks and data:
+\url{https://github.com/fischerf/looped-sha256-transformer}.}}
 \date{Draft of \today}
 
 \begin{document}
@@ -810,10 +811,15 @@ dimensions that are never re-quantised set the limit. Re-quantising them and a s
 \Cref{app:status} gives the status of every claim; the repository's evidence index (\code{evidence/README.md}) names
 the file behind each one, and \code{paper/literature\_notes.md} holds our reading notes on the related work.
 
+\section*{Use of AI tools}
+The networks, experiments, analysis scripts and much of the text were developed with AI, used as a coding and writing
+assistant under the author's direction. Every number in this paper is produced by scripts in the accompanying
+repository and can be rerun; the references were checked against their primary sources.
+
 \section*{Acknowledgements}
 The author thanks the authors of Looped Weight-Space Programming \citep{elsayed2026looped}, whose network format and
 generic runner this work uses and who released them under the MIT license, and \citet{draguns2024backdoors}, whose
-SHA-256 transformer preceded this one, for publishing their paper and code.
+SHA-256 transformer preceded this one, for the inspiration to do further work on SHA-256.
 
 \bibliographystyle{plainnat}
 \bibliography{references}

@@ -27,18 +27,17 @@ Started 2026-11-27.
 
 ## 2. Statements the paper must contain
 
-- [ ] **Use of AI tools.** arXiv requires authors to report significant use of generative AI, does not allow AI tools
+- [x] **Use of AI tools.** arXiv requires authors to report significant use of generative AI, does not allow AI tools
   as authors, and holds the named authors fully responsible for all content, including errors and wrong references
-  (policy checked on info.arxiv.org on 2026-11-27). Proposed text, to be confirmed or changed by the author:
-  > **Use of AI tools.** The networks, experiments, analysis scripts and much of the text were developed with Claude
-  > Opus 5.5 (Anthropic), used as a coding and writing assistant under the author's direction. Every number in this
-  > paper is produced by scripts in the accompanying repository and can be rerun; the references were checked against
-  > their primary sources. The author takes full responsibility for the content.
+  (policy checked on info.arxiv.org on 2026-11-27). In `main.tex` since 2026-11-27, in the author's wording:
+  > **Use of AI tools.** The networks, experiments, analysis scripts and much of the text were developed with AI, used
+  > as a coding and writing assistant under the author's direction. Every number in this paper is produced by scripts
+  > in the accompanying repository and can be rerun; the references were checked against their primary sources.
 - [x] **Code availability:** <https://github.com/fischerf/looped-sha256-transformer>, with the submodule
-  `external/LoopedWSP` (pin `2752cd9`), in the "Reproducibility" paragraph (2026-11-27). The repository is still
-  private: make it public before submitting, and decide whether the URL also goes into the abstract or a footnote.
+  `external/LoopedWSP` (pin `2752cd9`), in the "Reproducibility" paragraph and a footnote on page 1 (2026-11-27).
+  The repository is still private: make it public before submitting.
 - [x] **Acknowledgements:** the LoopedWSP authors (network format and runner, MIT) and Draguns et al. (NeurIPS 2024;
-  the earlier SHA-256 transformer, paper and code), in `main.tex` and `README.md` (2026-11-27).
+  the earlier SHA-256 transformer, for the inspiration), in `main.tex` and `README.md` (2026-11-27).
 - [ ] Funding and competing interests: optional on arXiv; decide whether to state "none".
 
 ## 3. arXiv logistics

@@ -238,7 +238,7 @@ bibliography ([`paper/references.bib`](paper/references.bib)) was checked agains
 
 Thanks to the authors of Looped Weight-Space Programming, whose network format and generic runner this work uses and
 who released them under the MIT license, and to Draguns et al. (NeurIPS 2024), whose SHA-256 transformer preceded this
-one, for publishing their paper and code.
+one, for the inspiration to do further work on SHA-256.
 
 ## Quick start
 
