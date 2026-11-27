@@ -88,6 +88,25 @@ has been built and run.
   - The repository has no test against `hashlib`. The committed `compiled_transformer.py` does not parse (its last
     line is incomplete), so we did not run it.
   - A related blog post (<https://andrew.gr/stories/sha/>) reports one match with `hashlib` ("hello world").
+  - **The blog post, read in full on 2026-11-27** (Andrew Gritsevskiy, "Implementing an SHA transformer by hand";
+    cited as `gritsevskiy_sha_blog`). Verbatim:
+    - "the final model uses over 20 billion parameters. That's larger than GPT-3 curie, a model that can speak
+      english!" and "everything is done in full precision and with dense matrices, although neither of these things
+      are good or useful". The exact dtype is not stated. Our original network has 1,250,802 weight entries (22,079
+      nonzero), about 16,000 times fewer.
+    - One comparison with `hashlib`, for 'hello world'; the post claims "A transformer that calculates SHA-256,
+      correctly, 100% of the time" but shows no other input.
+    - Padding: early on, as a plan, "we'll leave the length calculation and padding to length 512 to Tracr". The
+      author then moves to hand-built PyTorch layers and a template compiler and does not say how the final model
+      pads; in their code the message is padded outside the network (above). So do not write that padding was
+      delegated to Tracr.
+    - Every variable is 512 bits long; multiple blocks are not discussed. Their compiler has "no support for loops";
+      each operation gets its own layers (unrolled). The compiled code is "an even more cursed 26000-line python
+      file". The name Stravinsky does not appear on the page (the program file is `sha256_full.strav`).
+    - No publication date is stated; the notebook cells carry execution timestamps of 2024-04-14, before the arXiv
+      paper (2024-06). Do not cite that timestamp as a date.
+  - A reviewer's summary (2026-11-27) said the padding was "delegated to Tracr preprocessing" and that the model
+    "has over 20 billion parameters"; the second is right, the first overstates a plan (see above).
 - **Domunco, Draguns, Torr, Robinson and Schroeder de Witt (2026)**, *Exploring the Cryptographic Limits of
   Transformer Networks*, <https://arxiv.org/abs/2606.29389>, preprint.
   - Keccak, Merkle–Damgård constructions and Merkle trees are mapped to threshold circuits and then to transformers,

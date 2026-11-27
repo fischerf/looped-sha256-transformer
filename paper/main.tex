@@ -136,7 +136,10 @@ trigger of an unelicitable backdoor. Their construction builds on the register a
 step. From our reading of their paper and code, the program covers the 64 rounds of a single pre-padded block and
 compiles to an unrolled sequence of operations without weight sharing; the paper reports neither the numerical
 precision required nor a systematic check against a reference, and their experiments use a weakened hash with 2
-rounds. They hide the circuit with Gaussian weight noise and name weight noise as a possible defence.
+rounds. A companion blog post by one of the authors \citep{gritsevskiy_sha_blog} shows the full transformer matching
+\code{hashlib} on one input (`hello world') and reports that ``the final model uses over 20 billion parameters'', with
+dense matrices; our original network has 1{,}250{,}802 weight entries (\cref{sec:construction}), about 16{,}000 times
+fewer. They hide the circuit with Gaussian weight noise and name weight noise as a possible defence.
 \citet{domunco2026limits} map Keccak, Merkle--Damgård constructions and Merkle trees to threshold circuits and then
 to transformers. In their tokens-as-gates mapping they ``use the same attention matrices for all attention
 sublayers'', in effect one repeated block; they assume idealised hard attention, and no transformer is executed.

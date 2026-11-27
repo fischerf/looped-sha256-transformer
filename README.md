@@ -216,6 +216,9 @@ The working paper is [`paper/main.tex`](paper/main.tex) (build the PDF with `pap
 - **Draguns et al. (NeurIPS 2024)** wrote SHA-256 into a transformer by hand, as a backdoor trigger.
   - Their network is unrolled, with separate weights for every operation, rather than looped.
   - It takes a single, pre-padded block.
+  - A companion blog post by one of the authors shows it matching `hashlib` on one input ("hello world") and reports
+    that "the final model uses over 20 billion parameters". The original network here has 1.25 million weight
+    entries, about 16,000 times fewer.
 - **Domunco et al. (2026)** map hash constructions to transformers in theory.
   - One of their mappings shares the attention matrices across layers.
   - It assumes idealised hard attention, and no model is run.
