@@ -38,6 +38,8 @@ Started 2026-11-27.
   The repository is still private: make it public before submitting.
 - [x] **Acknowledgements:** the LoopedWSP authors (network format and runner, MIT) and Draguns et al. (NeurIPS 2024;
   the earlier SHA-256 transformer, for the inspiration), in `main.tex` and `README.md` (2026-11-27).
+- [x] **Broader impact** (2026-11-27): no attack on SHA-256; the dual use with respect to the backdoor of Draguns et al.
+  (weight noise and weight scanning as defences) named, with the measured limits; in `main.tex` and `README.md`.
 - [ ] Funding and competing interests: optional on arXiv; decide whether to state "none".
 
 ## 3. arXiv logistics

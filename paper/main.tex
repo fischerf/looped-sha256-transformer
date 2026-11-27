@@ -811,6 +811,20 @@ dimensions that are never re-quantised set the limit. Re-quantising them and a s
 \Cref{app:status} gives the status of every claim; the repository's evidence index (\code{evidence/README.md}) names
 the file behind each one, and \code{paper/literature\_notes.md} holds our reading notes on the related work.
 
+\section*{Broader impact}
+This work does not weaken SHA-256. The network computes the hash, about a million times more slowly than
+\code{hashlib} (\cref{sec:speed}), and offers no shortcut for inverting it. Its relevance to security lies elsewhere.
+\citet{draguns2024backdoors} use a SHA-256 circuit written into a transformer as the trigger of a backdoor that cannot
+be elicited, and name weight noise and weight scanning as possible defences. Our results bear on both. The noise a
+written circuit survives is a design choice, from below $\sci{-16}$ relative weight noise (original) to $\sci{-6}$
+($\K = 2$ and $\K = 1$); and the $\K = 8$ network stays exact under a dense random rotation of its internal state,
+which removes its sparse, readable structure (benchmark levels L2 and L3, \cref{sec:uses}). These tolerances are
+small: in each of the eleven networks we tested, some runs already fail at a relative weight noise of $\sci{-5}$ or
+less (set R $\times$ 3 seeds). We have not measured the noise levels a defence would add. A defence should therefore
+not rely on the fragility of written circuits as such, but its strength would depend on its noise level, which we
+leave open. The benchmark levels L0--L3, with their answer keys, serve the defender's side: they test whether
+interpretability or scanning methods recover a known circuit after obfuscation.
+
 \section*{Use of AI tools}
 The networks, experiments, analysis scripts and much of the text were developed with AI, used as a coding and writing
 assistant under the author's direction. Every number in this paper is produced by scripts in the accompanying

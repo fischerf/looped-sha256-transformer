@@ -57,7 +57,8 @@ gets the digest right has computed every step exactly, with no approximation. An
 microsecond.
 
 It is not fast: about a million times slower than `hashlib`. Speed is not the point. The point is that a standard
-transformer can be *programmed* to be an exact digital computer.
+transformer can be *programmed* to be an exact digital computer. Nor is it an attack on SHA-256: it computes the
+hash and offers no shortcut for inverting it.
 
 ## What is in the network
 
@@ -219,6 +220,10 @@ The working paper is [`paper/main.tex`](paper/main.tex) (build the PDF with `pap
   - A companion blog post by one of the authors shows it matching `hashlib` on one input ("hello world") and reports
     that "the final model uses over 20 billion parameters". The original network here has 1.25 million weight
     entries, about 16,000 times fewer.
+  - They name weight noise and weight scanning as possible defences against such a backdoor. Our measurements bear
+    on both (the paper's "Broader impact"): the noise tolerance of a written circuit is a design choice, and K = 8
+    stays exact after a dense rotation; but every tested network fails in some runs at relative weight noise of
+    10⁻⁵ or less.
 - **Domunco et al. (2026)** map hash constructions to transformers in theory.
   - One of their mappings shares the attention matrices across layers.
   - It assumes idealised hard attention, and no model is run.
