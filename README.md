@@ -234,6 +234,12 @@ papers on weight-space programming. Some works note in passing that their constr
 have found, none measures how much precision such constructions need or how robust they are. The paper's
 bibliography ([`paper/references.bib`](paper/references.bib)) was checked against the primary sources.
 
+## Acknowledgements
+
+Thanks to the authors of Looped Weight-Space Programming, whose network format and generic runner this work uses and
+who released them under the MIT license, and to Draguns et al. (NeurIPS 2024), whose SHA-256 transformer preceded this
+one, for publishing their paper and code.
+
 ## Quick start
 
 ```bash

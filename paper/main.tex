@@ -804,9 +804,16 @@ have built so far work as predicted: a binary position lookup makes the network 
 bfloat16, on the short messages tested; a two-sided clear removes the accumulated leftovers and gains one decade of noise tolerance, after which
 dimensions that are never re-quantised set the limit. Re-quantising them and a smaller gate are next.
 
-\paragraph{Reproducibility.} Code, networks, raw results, logs and checksums are in the accompanying repository.
+\paragraph{Reproducibility.} Code, networks, raw results, logs and checksums are in the accompanying repository,
+\url{https://github.com/fischerf/looped-sha256-transformer}; the LoopedWSP runner is included as the git submodule
+\code{external/LoopedWSP}, pinned to upstream commit \code{2752cd9}, with which every measurement was made.
 \Cref{app:status} gives the status of every claim; the repository's evidence index (\code{evidence/README.md}) names
 the file behind each one, and \code{paper/literature\_notes.md} holds our reading notes on the related work.
+
+\section*{Acknowledgements}
+The author thanks the authors of Looped Weight-Space Programming \citep{elsayed2026looped}, whose network format and
+generic runner this work uses and who released them under the MIT license, and \citet{draguns2024backdoors}, whose
+SHA-256 transformer preceded this one, for publishing their paper and code.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
