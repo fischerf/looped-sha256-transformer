@@ -1,0 +1,202 @@
+{
+ "hip_1024": {
+  "device": "AMD Radeon RX 7900 XTX",
+  "B": 1024,
+  "L": 600,
+  "block": 64,
+  "kernel": {
+   "batch_s_p50": 0.0001404,
+   "batch_s_p95": 0.0001992,
+   "batch_s_min": 0.0001317,
+   "runs": 300,
+   "hashes_per_s": 7293447.29
+  },
+  "transfer": {
+   "batch_s_p50": 0.0006803,
+   "batch_s_p95": 0.0008207,
+   "batch_s_min": 0.0006128,
+   "runs": 300,
+   "hashes_per_s": 1505218.29
+  },
+  "correct": 1024
+ },
+ "openssl_16_1024": {
+  "threads": 16,
+  "B": 1024,
+  "L": 600,
+  "runs": 300,
+  "batch_s_p50": 0.000330000001,
+  "batch_s_p95": 0.000375,
+  "batch_s_min": 0.000267400001,
+  "hashes_per_s": 3103030.3,
+  "latency_s_p50": 0.000135100001,
+  "latency_s_p95": 0.000259100001,
+  "correct": 1024
+ },
+ "hashlib_1_1024": {
+  "batch_s_p50": 0.0010075500003949855,
+  "hashes_per_s": 1016326.732766181,
+  "runs": 192,
+  "correct": 1024
+ },
+ "hip_8192": {
+  "device": "AMD Radeon RX 7900 XTX",
+  "B": 8192,
+  "L": 600,
+  "block": 64,
+  "kernel": {
+   "batch_s_p50": 0.0001384,
+   "batch_s_p95": 0.0001644,
+   "batch_s_min": 0.0001336,
+   "runs": 300,
+   "hashes_per_s": 59190751.4
+  },
+  "transfer": {
+   "batch_s_p50": 0.0024632,
+   "batch_s_p95": 0.0027071,
+   "batch_s_min": 0.0022995,
+   "runs": 300,
+   "hashes_per_s": 3325755.12
+  },
+  "correct": 8192
+ },
+ "openssl_16_8192": {
+  "threads": 16,
+  "B": 8192,
+  "L": 600,
+  "runs": 300,
+  "batch_s_p50": 0.0023382,
+  "batch_s_p95": 0.002587,
+  "batch_s_min": 0.0018663,
+  "hashes_per_s": 3503549.74,
+  "latency_s_p50": 0.0009629,
+  "latency_s_p95": 0.0020275,
+  "correct": 8192
+ },
+ "hashlib_1_8192": {
+  "batch_s_p50": 0.008929450000323413,
+  "hashes_per_s": 917413.7264560859,
+  "runs": 24,
+  "correct": 8192
+ },
+ "hip_65536": {
+  "device": "AMD Radeon RX 7900 XTX",
+  "B": 65536,
+  "L": 600,
+  "block": 64,
+  "kernel": {
+   "batch_s_p50": 0.0003154,
+   "batch_s_p95": 0.0003619,
+   "batch_s_min": 0.0002849,
+   "runs": 300,
+   "hashes_per_s": 207786937
+  },
+  "transfer": {
+   "batch_s_p50": 0.0169531,
+   "batch_s_p95": 0.0177347,
+   "batch_s_min": 0.0163465,
+   "runs": 300,
+   "hashes_per_s": 3865723.67
+  },
+  "correct": 65536
+ },
+ "openssl_16_65536": {
+  "threads": 16,
+  "B": 65536,
+  "L": 600,
+  "runs": 300,
+  "batch_s_p50": 0.0157815,
+  "batch_s_p95": 0.0177691,
+  "batch_s_min": 0.0129109,
+  "hashes_per_s": 4152710.45,
+  "latency_s_p50": 0.0073541,
+  "latency_s_p95": 0.014308,
+  "correct": 65536
+ },
+ "hashlib_1_65536": {
+  "batch_s_p50": 0.06614019999869925,
+  "hashes_per_s": 990864.8598173104,
+  "runs": 3,
+  "correct": 65536
+ },
+ "hip_262144": {
+  "device": "AMD Radeon RX 7900 XTX",
+  "B": 262144,
+  "L": 600,
+  "block": 64,
+  "kernel": {
+   "batch_s_p50": 0.0006547,
+   "batch_s_p95": 0.000725,
+   "batch_s_min": 0.0005503,
+   "runs": 30,
+   "hashes_per_s": 400403238
+  },
+  "transfer": {
+   "batch_s_p50": 0.0643075,
+   "batch_s_p95": 0.0655562,
+   "batch_s_min": 0.0631442,
+   "runs": 30,
+   "hashes_per_s": 4076414.1
+  },
+  "correct": 262144
+ },
+ "openssl_16_262144": {
+  "threads": 16,
+  "B": 262144,
+  "L": 600,
+  "runs": 10,
+  "batch_s_p50": 0.0643051,
+  "batch_s_p95": 0.0654088,
+  "batch_s_min": 0.059762,
+  "hashes_per_s": 4076566.24,
+  "latency_s_p50": 0.0308583,
+  "latency_s_p95": 0.0591203,
+  "correct": 262144
+ },
+ "hashlib_1_262144": {
+  "batch_s_p50": 0.2888614999992569,
+  "hashes_per_s": 907507.5771630154,
+  "runs": 3,
+  "correct": 262144
+ },
+ "hip_1048576": {
+  "device": "AMD Radeon RX 7900 XTX",
+  "B": 1048576,
+  "L": 600,
+  "block": 64,
+  "kernel": {
+   "batch_s_p50": 0.0016372,
+   "batch_s_p95": 0.0017431,
+   "batch_s_min": 0.0015259,
+   "runs": 30,
+   "hashes_per_s": 640469094
+  },
+  "transfer": {
+   "batch_s_p50": 0.2535353,
+   "batch_s_p95": 0.2552712,
+   "batch_s_min": 0.2513368,
+   "runs": 30,
+   "hashes_per_s": 4135818.56
+  },
+  "correct": 1048576
+ },
+ "openssl_16_1048576": {
+  "threads": 16,
+  "B": 1048576,
+  "L": 600,
+  "runs": 10,
+  "batch_s_p50": 0.257006,
+  "batch_s_p95": 0.2625197,
+  "batch_s_min": 0.2509886,
+  "hashes_per_s": 4079967,
+  "latency_s_p50": 0.1239148,
+  "latency_s_p95": 0.2386946,
+  "correct": 1048576
+ },
+ "hashlib_1_1048576": {
+  "batch_s_p50": 1.0170330000000831,
+  "hashes_per_s": 1031014.7261690764,
+  "runs": 3,
+  "correct": 1048576
+ }
+}

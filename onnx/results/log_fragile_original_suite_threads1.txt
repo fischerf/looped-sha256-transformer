@@ -1,0 +1,19 @@
+model sha256_original_f64_FRAGILE_not_for_use.onnx: network sha256, float64, sparse weights; onnxruntime 1.32.0, numpy 2.5.5, Python 3.12.2, Windows-11-10.0.26300-SP0; intra-op threads 1; seed 0
+ok   suite      0 B  R=  128      0.62 s  margin 2
+ok   suite      3 B  R=  128      0.60 s  margin 2
+ok   suite     18 B  R=  128      0.78 s  margin 2
+ok   suite     24 B  R=  128      0.83 s  margin 2
+ok   suite     43 B  R=  128      1.02 s  margin 2
+ok   suite      1 B  R=  128      0.55 s  margin 2
+ok   suite     54 B  R=  128      1.18 s  margin 2
+ok   suite     55 B  R=  128      1.23 s  margin 2
+ok   suite     56 B  R=  192      1.77 s  margin 2
+ok   suite     57 B  R=  192      1.82 s  margin 2
+ok   suite     63 B  R=  192      1.97 s  margin 2
+ok   suite     64 B  R=  192      2.06 s  margin 2
+ok   suite     65 B  R=  192      2.78 s  margin 2
+ok   suite    119 B  R=  192      3.29 s  margin 2
+ok   suite    120 B  R=  256      4.35 s  margin 2
+ok   suite    127 B  R=  256      4.50 s  margin 2
+ok   suite    128 B  R=  256      4.59 s  margin 2
+17/17 correct (34 s)

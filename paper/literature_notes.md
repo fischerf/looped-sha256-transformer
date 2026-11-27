@@ -1,0 +1,176 @@
+# Literature notes
+
+The reading notes behind the related-work section of [`main.tex`](main.tex): what each work does, what it does not
+say, and verbatim quotations where they matter. The bibliography, with full author lists, venues and the source each
+entry was checked against, is [`references.bib`](references.bib). The novelty survey of 2026-11-27 is recorded in
+[`literature_survey_2026-11-27.txt`](literature_survey_2026-11-27.txt).
+
+Moved here from the former `sha256/PAPER_DRAFT.md` (Sections 7 and 9) on 2026-11-27. Everything below was checked
+against the primary sources on 2026-11-26 and 2026-11-27, unless it says otherwise. Quote only what was seen verbatim.
+
+## Programs as transformers
+
+- Takehi, Teoh, Zhang and Khattab (2026), *Sparks of Weight-Space Programming: LLMs can natively read & write neural
+  network weights*, blog post, MIT CSAIL, 2026-11-02, <https://rikiyat.github.io/blog/weight-space-programming/>.
+- Elsayed, Heakl, Shaker, Khan, Khan and Claude Opus 5.5 (2026), *Looped Weight-Space Programming: LLM-Written
+  Transformers for Long Algorithmic Reasoning*: the work this repository builds on. Its runner is the submodule
+  `external/LoopedWSP`.
+- Weiss, Goldberg and Yahav (ICML 2021), *Thinking Like Transformers* (RASP).
+- Lindner et al. (NeurIPS 2023), *Tracr: Compiled Transformers as a Laboratory for Interpretability*.
+- Yang and Chiang (COLM 2024), *Counting Like Transformers*, <https://arxiv.org/abs/2404.04393>. Sec. 2.2: the
+  transformers RASP compiles into "use average-hard attention, which are not known to be exactly simulated by soft
+  attention transformers"; Tracr compiles a restricted subset of RASP into standard transformers, its element-wise
+  operations "only approximately".
+- Giannou et al. (ICML 2023), *Looped Transformers as Programmable Computers*, <https://arxiv.org/abs/2301.13196>.
+  - Earlier Turing-completeness constructions "typically require high/infinite precision".
+  - Their own looped construction uses softmax. They argue the error "can be made arbitrarily small by increasing
+    the temperature", and remove it with an explicit ReLU error-correction step for ±1 bits (Step 6, "Error
+    Correction"). That is the re-quantisation we propose for our second noise plateau: cite them for it.
+  - Positions, the program counter and data pointers are ±1 binary vectors ("the binary representation of the column
+    index"), following Wei, Chen and Ma (NeurIPS 2022, arXiv 2107.13163). Our binary position lookup (`--bin-pos`)
+    uses the same codes: cite them for it. Our contributions there are the measurements and the counter without an
+    adder.
+  - A looped transformer that emulates a general-purpose instruction set could in principle run SHA-256 as a
+    program. As far as we know, nobody has done that.
+- ALTA (Shaw et al., TMLR 2025, arXiv 2410.18077): a language and compiler that maps programs with loops to Universal
+  Transformers. No SHA-256, no hash functions. It notes that a prior parity construction needs "numerical precision
+  that scales with the maximum input length".
+- Loom (Turkcan, arXiv 2604.08816, April 2026): an *executable* looped transformer with analytically derived weights,
+  running C programs compiled to a 22-opcode instruction set in 8 layers.
+  - 8-bit words by default (N = 8); a correction step for "accumulated floating-point drift".
+  - Repository `mkturkcan/Loom` (checked through the GitHub API): the demo programs are sorting, Fibonacci, Collatz,
+    GCD, primes, the Game of Life and Sudoku. No SHA-256 and nothing cryptographic.
+  - So executable looped transformer computers exist. Never claim "the first looped transformer that runs a real
+    program"; the claim is about SHA-256 and the measured precision.
+- Mehta et al. (arXiv 2611.18114, November 2026): hand-written weight-space-programming transformers and brain
+  encoding models. For a multiplication network they note "float64 is required (float32 breaks)". So other works
+  mention needing float64; none of those we read measures the precision, noise tolerance or order dependence.
+- AdderBoard (<https://github.com/anadim/AdderBoard>, maintained by Dimitris Papailiopoulos): a leaderboard for the
+  smallest transformer that adds two 10-digit numbers, with a category "Hand-coded — weights set analytically". Some
+  hand-coded entries list float64 among their tricks.
+
+## Cryptographic functions in transformers (prior art for SHA-256)
+
+This repository is *not* the first SHA-256 transformer, but, as far as we have found, it is the first looped one that
+has been built and run.
+
+- **Draguns et al. (NeurIPS 2024)**, *Unelicitable Backdoors in Language Models via Cryptographic Transformer
+  Circuits*, <https://arxiv.org/abs/2406.02619>. SHA-256 written into a transformer as the trigger of a backdoor, with
+  the transformer language Stravinsky (they report Tracr as numerically unstable for this). Their experiments use a
+  weakened hash with 2 instead of 64 rounds. They add Gaussian weight noise to hide the trigger circuit ("the maximum
+  amount that ensures that the circuit still computes the correct activation function") and list weight noise as a
+  possible defence.
+  - Read in full on 2026-11-26 (arXiv PDF: main text, Appendix A.1 and Algorithm 1, Table 1, Appendix C).
+  - **Construction (A.1).**
+    - It is implemented "manually", building on the register abstraction of Newhouse (2023), *HandCrafted.ipynb*.
+    - The input is treated as bit tokens {0, 1}: "the hard part is actually implementing the binary→binary hash
+      operation".
+    - The operations are rightshift, rightrotate, and, xor and add. Addition (Algorithm 1) always runs "32
+      iterations of the shift-carry addition step".
+    - Stravinsky is a DSL compiled to PyTorch; Table 1 lists its 10 instructions.
+  - **What the paper does not say:** padding or multiple blocks; the dtype or precision; any test of the full hash
+    against a reference, or how many inputs were checked; the noise level of Sec. 5.3 (no number is given).
+  - **Statements relevant to us** (verbatim):
+    - Sec. 6.2 lists "adding noise to the model weights, to destroy the backdoor circuits" as a mitigation, and as a
+      counter "robustness to noise by employing error correction circuits, byzantine fault tolerant mechanisms or
+      fine-tuning for robustness".
+    - Appendix C says weight scanning is "feasible since our designs did not focus on obfuscation".
+    - Our limb dial (designable noise tolerance) and experiment B (dense obfuscation) speak directly to both.
+- **Their code**, <https://github.com/ag8/sha-transformer> (commit `42bab5f`, 2024-07-08), read on 2026-11-26:
+  - The Stravinsky program covers the 64 rounds of a single 512-bit block. The message is padded outside the network,
+    and the only input in the repository is "hello world".
+  - It compiles to a plain, unrolled sequence of about 6,360 operations (no weight sharing, no loop).
+  - Each bit is one token, and registers are residual dimensions.
+  - Attention is softmax with position-selection constants of 10¹⁰, the MLPs use ReLU, and the matrices are sparse.
+  - Tensors are created with `.float()`, so the default dtype is float32.
+  - Addition is a fixed ripple of 32 shift-carry steps (XOR for the sum bit, AND for the carry), the analogue of our
+    K = 1.
+  - The repository has no test against `hashlib`. The committed `compiled_transformer.py` does not parse (its last
+    line is incomplete), so we did not run it.
+  - A related blog post (<https://andrew.gr/stories/sha/>) reports one match with `hashlib` ("hello world").
+- **Domunco, Draguns, Torr, Robinson and Schroeder de Witt (2026)**, *Exploring the Cryptographic Limits of
+  Transformer Networks*, <https://arxiv.org/abs/2606.29389>, preprint.
+  - Keccak, Merkle–Damgård constructions and Merkle trees are mapped to threshold circuits and then to transformers,
+    with depth and width bounds. There are two mappings: one without attention, and one called "tokens-as-gates".
+  - **Weight sharing, in theory.** In tokens-as-gates they write: "We use the same attention matrices for all
+    attention sublayers" (Sec. 5.2).
+    - Shared FFN weights are not stated explicitly. But the FFN "compares this sum directly against the integer
+      threshold θ stored in x_i[T+2]", the same operation for every gate, and "the t-th block computes the correct
+      value of every gate at circuit layer t". So in effect it describes one repeated block: a looped transformer in
+      theory. One token per gate (T = G, the number of gates). The words looped, recurrent or weight-tied do not
+      appear.
+  - Hard attention is assumed: "This is an idealising assumption, since a standard softmax sublayer cannot produce
+    these exact {0,1} weights" (Sec. 5.2).
+  - No transformer is run on inputs. The mappings "have not been verified empirically by training", and explicit
+    transformers are named as future work (Sec. 7).
+  - SHA-256 does not appear anywhere; SHA-3 is named once, as future scale. Their Merkle–Damgård experiment uses "a
+    toy Keccak function" as the compression function (Sec. 4.2). The "verified scaling laws" are depth and width
+    formulas checked against compiled circuits (tables in Appendices B–D), not runs of a transformer.
+  - References (all 16 read): Draguns et al. 2024 is cited as [6]. There is no looped transformer work (Giannou et
+    al., Universal Transformers, LoopedWSP). Their compiler is Reifier (Draguns, <https://github.com/contramont/reifier>).
+  - Read in full on 2026-11-26 (Sections 1–7, Appendix E, reference list; Appendices A–D, the Keccak definitions and
+    the formula tables, only by their headings and one table).
+- **Newhouse (2023)**, *HandCrafted.ipynb* (<https://github.com/newhouseb/handcrafted>): the register abstraction for
+  hand-written transformers that Draguns et al. build on (their Appendix A.1). The repository was checked (GitHub
+  API: Ben Newhouse, "Hand Crafted Transformers", 2023); the notebook itself was not read.
+
+## Novelty survey (2026-11-27)
+
+arXiv searches for "weight-space programming" (title and abstract), SHA-256 or hash functions together with
+transformers, cryptographic hand-written transformers, and compiled looped transformers: 77 unique papers.
+- All 47 weight-space-programming papers (nearly all from November 2026) were downloaded and searched in full text
+  for SHA, hash, cryptograph, looped and precision terms; every hit was read in context. None builds SHA-256 or
+  another cryptographic function: SHA-256 appears only as bookkeeping (checksums of checkpoints, splitting test cases),
+  and one paper cites Draguns et al.
+- The 30 other hits for SHA-256 or cryptography with transformers are off-topic (blockchain, watermarking, malware
+  detection, quantum cryptography and the like).
+- Relevant finds: Loom, ALTA and Mehta et al. (above).
+- Repeat the search before publishing: the field produced about 45 papers in one month.
+
+## The claim, and how to word it
+
+> To our knowledge, this is the first looped (weight-shared) transformer that has been built and run to compute
+> SHA-256 bit-exactly. One block of 4 layers is applied 64 times per message block; the network does its own padding
+> and chains up to 31 blocks, and every digest is checked against `hashlib`. Draguns et al. (2024) wrote SHA-256 into
+> an unrolled transformer for a single pre-padded block. Domunco et al. (2026) share attention matrices across layers
+> in a theoretical mapping of hash constructions (in effect one repeated block), with hard attention and no executed
+> model.
+
+- Do not drop "to our knowledge", "built and run", or the comparison. "Arbitrarily long messages" is wrong: the limit
+  is 1,975 bytes (31 blocks; the 32 is blocks + 1, as in R = 64 · 32 loops).
+- Other works mention needing float64 (Mehta et al., AdderBoard); say that none *measures* the precision, not that
+  none reports it.
+- Credit Giannou et al. (and Wei et al.) for the binary position codes and for the error-correction step.
+
+## Testing ML hardware and software: reassessed
+
+The first version of the draft called this "the strongest practical use". The literature does not support that. The
+sources were checked on 2026-11-27 (titles and authors through the arXiv API or the original pages; the statements we
+attribute to them against their text). OpenDCDiag and the batch-invariant kernels were not checked.
+
+| Claimed use | Established practice | Assessment |
+|---|---|---|
+| Silent data corruption (SDC) on fleets | Known-answer and fleet screening: Google's mercurial-core screening (Hochschild et al. 2021); Meta's Fleetscanner and Ripple (Dixit et al. 2022) and its 2025 report, whose "deterministic training" check runs "a known effective model for a few training iterations"; Intel OpenDCDiag (not checked); NVIDIA DCGM diagnostics; deterministic comparisons of LLM training on healthy and SDC-affected nodes (Ma et al. 2025). ByteDance reports (SDCHunter, AEGIS, both OSDI '26) that SDCs are "highly data-dependent and unit-specific": synthetic tests "miss more than 60% of defective GPUs", so detection runs on the real training workload, with replay (SDCHunter) or online detection (AEGIS). | **Dominated.** The bottleneck is *triggering* a fault, not *seeing* one. A single synthetic fp64 workload is exactly the kind of test shown to miss faults. Bitwise comparison of any deterministic output already makes a missed error negligible, so the 2⁻²⁵⁶ figure answers the wrong question. |
+| Detecting precision downgrades (TF32, bf16 accumulation, fused kernels) | Targeted test vectors that pin down rounding, accumulation order and extra bits of matrix units (Fasi, Higham, Mikaitis and Pranesh 2021); accurate tensor-core models (Khattak and Mikaitis 2025); FPRev, which reveals floating-point accumulation orders (Xie et al., USENIX ATC '25); documented TF32 defaults. | **Dominated.** These tools name the specific property in a few dot products. A pass/fail network mixes up precision, ordering and faults. |
+| Differential testing of compilers and runtimes | Fuzzers such as NNSmith, NeuRI, WhiteFox and TorchProbe. They cover thousands of operator combinations, with tolerances or equivalence-preserving mutations. | **Dominated.** The original network's order sensitivity is a disqualifier: legitimate reorderings would look like bugs. The K = 8 variant removes that objection, but it is still one fixed graph. |
+| Determinism audits | `torch.use_deterministic_algorithms`, bitwise-alignment tools in production (OpGuard), batch-invariant kernels. | **Dominated.** Hashing your own model's outputs across runs is cheaper, and it tests the kernels you actually ship. |
+
+What remains:
+- A self-contained, vendor-neutral smoke test of whether a transformer stack computes exactly at a stated precision,
+  with a reference that needs no golden device: the same script and answer on CPU, CUDA and ROCm. It complements the
+  tools above and does not replace them.
+- A teaching tool for silent wrong answers, non-associativity, the avalanche effect and localising the first
+  divergence.
+
+A stronger testing claim would need all of: an order-robust network in the target format; runs on bf16 and fp32
+tensor-core paths with randomised messages; a direct comparison with targeted test vectors and golden random-GEMM tests.
+
+## Further sources (checked on 2026-11-27, not cited in the paper)
+
+| Topic | Source |
+|---|---|
+| Silent data corruption | Meta (2025), *How Meta keeps its AI hardware reliable*, <https://engineering.fb.com/2025/07/22/data-infrastructure/how-meta-keeps-its-ai-hardware-reliable/>; OpGuard, OSDI '26, <https://www.usenix.org/conference/osdi26/presentation/zhou-ziming>; Gemini 1.0, arXiv 2312.11805; Llama 3, arXiv 2407.21783 |
+| Numerics of matrix units | Khattak and Mikaitis (2025), *Accurate Models of NVIDIA Tensor Cores*, arXiv 2512.07004 |
+| Compiler testing | NeuRI, arXiv 2302.02261; WhiteFox (OOPSLA 2024), arXiv 2310.15991; TorchProbe, arXiv 2310.20078 |
+| Algorithm-based fault tolerance | ATTNChecker, arXiv 2410.11720; GEMM with online fault tolerance (ICS 2023), arXiv 2305.01024 |
+| Long reasoning | Shojaee et al. (NeurIPS 2025), *The Illusion of Thinking*, arXiv 2506.06941 |

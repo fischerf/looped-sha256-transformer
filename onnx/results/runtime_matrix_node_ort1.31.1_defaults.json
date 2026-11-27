@@ -1,0 +1,28 @@
+{
+ "runtime": "onnxruntime-node 1.31.1",
+ "node": "v26.12.1",
+ "messages": 17,
+ "rows": [
+  {
+   "model": "sha256_k8_f32.onnx",
+   "threads": "default",
+   "optimization": "default",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_k8_f64.onnx",
+   "threads": "default",
+   "optimization": "default",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_original_f64_FRAGILE_not_for_use.onnx",
+   "threads": "default",
+   "optimization": "default",
+   "correct": 0,
+   "total": 17
+  }
+ ]
+}

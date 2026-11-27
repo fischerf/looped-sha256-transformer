@@ -1,0 +1,38 @@
+HIP kernel, block 32: {"device": "AMD Radeon RX 7900 XTX", "B": 1024, "L": 600, "block": 32, "kernel": {"batch_s_p50": 0.0001376, "batch_s_p95": 0.0001924, "batch_s_min": 0.0001325, "runs": 1000, "hashes_per_s": 7441860.47}, "transfer": {"batch_s_p50": 0.000647, "batch_s_p95": 0.0008373, "batch_s_min": 0.0006154, "runs": 1000, "hashes_per_s": 1582689.34}, "correct": 1024}
+HIP kernel, block 64: {"device": "AMD Radeon RX 7900 XTX", "B": 1024, "L": 600, "block": 64, "kernel": {"batch_s_p50": 0.000138, "batch_s_p95": 0.0001883, "batch_s_min": 0.0001324, "runs": 1000, "hashes_per_s": 7420289.86}, "transfer": {"batch_s_p50": 0.0006416, "batch_s_p95": 0.0008399, "batch_s_min": 0.0006154, "runs": 1000, "hashes_per_s": 1596009.98}, "correct": 1024}
+HIP kernel, block 128: {"device": "AMD Radeon RX 7900 XTX", "B": 1024, "L": 600, "block": 128, "kernel": {"batch_s_p50": 0.0001372, "batch_s_p95": 0.0001879, "batch_s_min": 0.0001318, "runs": 1000, "hashes_per_s": 7463556.85}, "transfer": {"batch_s_p50": 0.0006414, "batch_s_p95": 0.0008422, "batch_s_min": 0.0006106, "runs": 1000, "hashes_per_s": 1596507.64}, "correct": 1024}
+OpenSSL, 16 threads: {"threads": 16, "B": 1024, "L": 600, "runs": 1000, "batch_s_p50": 0.000306399999, "batch_s_p95": 0.000398099999, "batch_s_min": 0.000231800001, "hashes_per_s": 3342036.56, "latency_s_p50": 0.000130600001, "latency_s_p95": 0.000256400001, "correct": 1024}
+OpenSSL, 8 threads: {"threads": 8, "B": 1024, "L": 600, "runs": 1000, "batch_s_p50": 0.000340000001, "batch_s_p95": 0.000463, "batch_s_min": 0.000255299999, "hashes_per_s": 3011764.7, "latency_s_p50": 0.0001569, "latency_s_p95": 0.0003007, "correct": 1024}
+OpenSSL, 1 threads: {"threads": 1, "B": 1024, "L": 600, "runs": 1000, "batch_s_p50": 0.0006835, "batch_s_p95": 0.0011564, "batch_s_min": 0.0006228, "hashes_per_s": 1498171.18, "latency_s_p50": 0.000369200001, "latency_s_p95": 0.000792999999, "correct": 1024}
+hashlib, 1 process: {"batch_s_p50": 0.0010747500009529176, "batch_s_p95": 0.0016842899994117036, "hashes_per_s": 952779.715368299, "runs": 300, "latency_s_p50": 0.0005654999995385879, "latency_s_p95": 0.001143400000728434, "correct": 1024}
+hashlib, 16 processes: {"batch_s_p50": 0.0013706999998248648, "batch_s_p95": 0.00306460500069079, "hashes_per_s": 747063.5442699621, "runs": 300, "latency_s_p50": 0.00035879999995813705, "latency_s_p95": 0.0014408000006369548, "correct": 1024}
+scaling hip B=1024: {"device": "AMD Radeon RX 7900 XTX", "B": 1024, "L": 600, "block": 64, "kernel": {"batch_s_p50": 0.0001417, "batch_s_p95": 0.0001964, "batch_s_min": 0.0001334, "runs": 300, "hashes_per_s": 7226534.93}, "transfer": {"batch_s_p50": 0.0006367, "batch_s_p95": 0.0008046, "batch_s_min": 0.0006133, "runs": 300, "hashes_per_s": 1608292.76}, "correct": 1024}
+scaling openssl_16 B=1024: {"threads": 16, "B": 1024, "L": 600, "runs": 300, "batch_s_p50": 0.0002479, "batch_s_p95": 0.000326200001, "batch_s_min": 0.000223399999, "hashes_per_s": 4130697.87, "latency_s_p50": 0.000118800001, "latency_s_p95": 0.000217299999, "correct": 1024}
+scaling hip B=8192: {"device": "AMD Radeon RX 7900 XTX", "B": 8192, "L": 600, "block": 64, "kernel": {"batch_s_p50": 0.0001383, "batch_s_p95": 0.0001885, "batch_s_min": 0.0001333, "runs": 300, "hashes_per_s": 59233550.3}, "transfer": {"batch_s_p50": 0.0024796, "batch_s_p95": 0.0027966, "batch_s_min": 0.0023243, "runs": 300, "hashes_per_s": 3303758.67}, "correct": 8192}
+scaling openssl_16 B=8192: {"threads": 16, "B": 8192, "L": 600, "runs": 300, "batch_s_p50": 0.001721, "batch_s_p95": 0.0022824, "batch_s_min": 0.0015544, "hashes_per_s": 4760023.25, "latency_s_p50": 0.000808899998, "latency_s_p95": 0.0015796, "correct": 8192}
+scaling hip B=65536: {"device": "AMD Radeon RX 7900 XTX", "B": 65536, "L": 600, "block": 64, "kernel": {"batch_s_p50": 0.0002856, "batch_s_p95": 0.0003863, "batch_s_min": 0.0002746, "runs": 300, "hashes_per_s": 229467787}, "transfer": {"batch_s_p50": 0.0169161, "batch_s_p95": 0.0176354, "batch_s_min": 0.0164747, "runs": 300, "hashes_per_s": 3874179.04}, "correct": 65536}
+scaling openssl_16 B=65536: {"threads": 16, "B": 65536, "L": 600, "runs": 300, "batch_s_p50": 0.0130608, "batch_s_p95": 0.0157725, "batch_s_min": 0.0124354, "hashes_per_s": 5017763.08, "latency_s_p50": 0.0062324, "latency_s_p95": 0.0120687, "correct": 65536}
+transformer: running (about 25 minutes) ...
+  sub-batch 1/4: compute 380.26s
+  sub-batch 2/4: compute 381.27s
+  sub-batch 3/4: compute 381.28s
+  sub-batch 4/4: compute 381.31s
+{"R": 704, "sub_batch": 256, "kernel": {"batch_s": 1524.1282550000014, "hashes_per_s": 0.671859468939508, "latency_s_p50": 952.1741756500014, "latency_s_p95": 1524.1282550000014}, "transfer": {"batch_s": 1524.2164672000017, "hashes_per_s": 0.6718205858785246, "latency_s_p50": 952.2608826500018, "latency_s_p95": 1524.2164672000017}, "correct": 1024}
+
+| Method | batch time | hashes/s | latency p50 | latency p95 | batch time (with transfer) | hashes/s (with transfer) | latency p50 (with transfer) | latency p95 (with transfer) | correct |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Transformer, AMD Radeon RX 7900 XTX (float64, sub-batches of 256) | 1524.1 s | 0.67 | 952.2 s | 1524.1 s | 1524.2 s | 0.67 | 952.3 s | 1524.2 s | 1024 / 1024 |
+| SHA-256 HIP kernel, AMD Radeon RX 7900 XTX (block 128) | 137.2 µs | 7,463,557 | 137.2 µs | 187.9 µs | 641.4 µs | 1,596,508 | 641.4 µs | 842.2 µs | 1024 / 1024 |
+| OpenSSL (= hashlib's code), CPU, 16 threads | 306.4 µs | 3,342,037 | 130.6 µs | 256.4 µs | 306.4 µs | 3,342,037 | 130.6 µs | 256.4 µs | 1024 / 1024 |
+| OpenSSL, CPU, 8 threads | 340.0 µs | 3,011,765 | 156.9 µs | 300.7 µs | 340.0 µs | 3,011,765 | 156.9 µs | 300.7 µs | 1024 / 1024 |
+| OpenSSL, CPU, 1 thread | 683.5 µs | 1,498,171 | 369.2 µs | 793.0 µs | 683.5 µs | 1,498,171 | 369.2 µs | 793.0 µs | 1024 / 1024 |
+| Python hashlib, CPU, 16 processes | 1.37 ms | 747,064 | 358.8 µs | 1.44 ms | 1.37 ms | 747,064 | 358.8 µs | 1.44 ms | 1024 / 1024 |
+| Python hashlib, CPU, 1 process | 1.07 ms | 952,780 | 565.5 µs | 1.14 ms | 1.07 ms | 952,780 | 565.5 µs | 1.14 ms | 1024 / 1024 |
+
+| Batch size | HIP kernel hashes/s | HIP with transfer hashes/s | OpenSSL 16 threads hashes/s |
+|---:|---:|---:|---:|
+| 1,024 | 7,226,535 | 1,608,293 | 4,130,698 |
+| 8,192 | 59,233,550 | 3,303,759 | 4,760,023 |
+| 65,536 | 229,467,787 | 3,874,179 | 5,017,763 |
+
+[exited with code 0]

@@ -1,0 +1,575 @@
+## Recorded
+2026-11-26T13:10:17.621338+01:00
+
+## Git commit
+5a45772d94162143d9c5c0b575e104e612913740 Thu Nov 26 12:54:26 2026 +0100 sha256: limb family with designable headroom; paper draft revised
+
+## Git status (uncommitted changes)
+?? evidence/
+
+## OS
+Windows-11-10.0.26300-SP0 | 10.0.26300 | AMD64
+
+## CPU
+Name                      : 11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz
+NumberOfCores             : 8
+NumberOfLogicalProcessors : 16
+MaxClockSpeed             : 2304
+
+## GPUs (Windows)
+Name          : AMD Radeon RX 7900 XTX
+DriverVersion : 32.0.31021.5001
+AdapterRAM    : 4293918720
+
+Name          : Intel(R) UHD Graphics
+DriverVersion : 30.0.101.1029
+AdapterRAM    : 1073741824
+
+Name          : NVIDIA GeForce RTX 3060 Laptop GPU
+DriverVersion : 32.0.16.1074
+AdapterRAM    : 4293918720
+
+## Memory
+68448727040
+
+## nvidia-smi
+Thu Nov 26 13:10:19 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 610.74                 KMD Version: 610.74        CUDA UMD Version: 13.3     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 3060 ...  WDDM  |   00000000:01:00.0  On |                  N/A |
+| N/A   61C    P5             19W /  105W |    1670MiB /   6144MiB |     36%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            1744    C+G   C:\Windows\explorer.exe               N/A      |
+|    0   N/A  N/A            6212    C+G   ...Chrome\Application\chrome.exe      N/A      |
+|    0   N/A  N/A            7444    C+G   ...ta\Local\Programs\Zed\Zed.exe      N/A      |
+|    0   N/A  N/A            8540    C+G   ...IA app\CEF\NVIDIA Overlay.exe      N/A      |
+|    0   N/A  N/A           10564    C+G   ...UI3Apps\PowerToys.Peek.UI.exe      N/A      |
+|    0   N/A  N/A           10636    C+G   ...indows\System32\ShellHost.exe      N/A      |
+|    0   N/A  N/A           11304    C+G   ...Chrome\Application\chrome.exe      N/A      |
+|    0   N/A  N/A           13520    C+G   ...2txyewy\CrossDeviceResume.exe      N/A      |
+|    0   N/A  N/A           14248    C+G   ....0.4370.33\msedgewebview2.exe      N/A      |
+|    0   N/A  N/A           15480    C+G   ..._cw5n1h2txyewy\SearchHost.exe      N/A      |
+|    0   N/A  N/A           15548    C+G   ...y\StartMenuExperienceHost.exe      N/A      |
+|    0   N/A  N/A           15608    C+G   ...IA app\CEF\NVIDIA Overlay.exe      N/A      |
+|    0   N/A  N/A           17068    C+G   ...8bbwe\PhoneExperienceHost.exe      N/A      |
+|    0   N/A  N/A           18396    C+G   ....0.4370.33\msedgewebview2.exe      N/A      |
+|    0   N/A  N/A           18952    C+G   ...App_cw5n1h2txyewy\LockApp.exe      N/A      |
+|    0   N/A  N/A           21700    C+G   ...5n1h2txyewy\TextInputHost.exe      N/A      |
+|    0   N/A  N/A           22000    C+G   ...D\CNext\CNext\AMDRSSrcExt.exe      N/A      |
+|    0   N/A  N/A           22272    C+G   ...Toys\PowerToys.FancyZones.exe      N/A      |
+|    0   N/A  N/A           22464    C+G   ...8bbwe\Microsoft.CmdPal.UI.exe      N/A      |
+|    0   N/A  N/A           23352    C+G   ...xyewy\ShellExperienceHost.exe      N/A      |
+|    0   N/A  N/A           26808    C+G   ...Files\Notepad++\notepad++.exe      N/A      |
++-----------------------------------------------------------------------------------------+
+
+## hipInfo
+(not found)
+
+## Python
+3.12.2 (tags/v3.12.2:6abddd9, Feb  6 2024, 21:26:36) [MSC v.1937 64 bit (AMD64)]
+executable: ~\AppData\Local\Programs\Python\Python312\python.exe
+
+## pip freeze
+-e git+https://github.com/<redacted>/aar.git@d56604f8bdbf686c48a022249733f48a6786c73b#egg=aar_agent
+-e git+https://github.com/<redacted>/aar-extensions-registry.git@e911775fb8fb054d972f0394fad853d36c40d827#egg=aar_ext_laya&subdirectory=packages\aar-ext-laya
+-e git+https://github.com/<redacted>/aar-extensions-registry.git@e911775fb8fb054d972f0394fad853d36c40d827#egg=aar_ext_openjev&subdirectory=packages\aar-ext-openjev
+-e git+https://github.com/<redacted>/aar-extensions-registry.git@e911775fb8fb054d972f0394fad853d36c40d827#egg=aar_ext_qwen_image&subdirectory=packages\aar-ext-qwen-image
+accelerate==1.3.0
+agent-client-protocol==0.10.0
+aiofile==3.9.0
+aiofiles==24.1.0
+aiohappyeyeballs==2.6.1
+aiohttp==3.11.18
+aiosignal==1.3.2
+aiosqlite==0.22.1
+altair==5.5.0
+altgraph==0.17.5
+amqp==5.3.1
+annotated-doc==0.0.4
+annotated-types==0.7.0
+anthropic==0.94.0
+anyio==4.12.1
+app==0.0.1
+appdirs==1.4.4
+APScheduler==3.11.2
+arrow==1.4.0
+attrs==23.2.0
+Authlib==1.6.9
+av==19.0.2
+backoff==2.2.1
+bcrypt==4.0.1
+beartype==0.22.9
+beautifulsoup4==4.13.3
+billiard==4.2.1
+bitsandbytes==0.45.1
+blinker==1.9.0
+boolean.py==4.0
+boto3==1.37.16
+botocore==1.37.16
+brotli==1.2.0
+BTrees==6.1
+build==1.4.0
+cachetools==6.2.1
+caio==0.9.25
+capstone==5.0.9
+cattrs==24.1.2
+celery==5.5.0
+certifi==2025.10.5
+cffi==1.17.1
+chardet==5.2.0
+charset-normalizer==3.4.1
+chromadb==1.5.0
+click==8.3.1
+click-didyoumean==0.3.1
+click-plugins==1.1.1
+click-repl==0.3.0
+colorama==0.4.6
+contourpy==1.3.3
+coverage==7.13.4
+cryptography==44.0.2
+cst-lsp==0.1.3
+cycler==0.12.1
+cyclopts==4.10.1
+datasets==2.21.0
+datasketch==1.6.4
+ddgs==9.10.0
+deep-translator==1.11.4
+diffusers==0.34.0
+dill==0.3.8
+diskcache==5.6.3
+distro==1.9.0
+djitellopy==2.5.0
+dnspython==2.7.0
+docker-pycreds==0.4.0
+docstring_parser==0.17.0
+docutils==0.22.4
+duckduckgo_search==8.1.1
+durationpy==0.10
+easyocr==1.7.2
+ecdsa==0.19.1
+einops==0.8.1
+email_validator==2.2.0
+exceptiongroup==1.3.1
+execnet==2.1.2
+fake-useragent==2.2.0
+fastapi==0.135.1
+fastmcp==3.1.1
+feedparser==6.0.12
+fhconfparser==2024.1
+filelock==3.17.0
+Flask==3.0.3
+Flask-Cors==4.0.0
+Flask-SQLAlchemy==3.1.1
+flatbuffers==25.12.19
+fonttools==4.60.1
+frozenlist==1.6.0
+fsspec==2024.6.1
+future==1.0.0
+gitdb==4.0.12
+GitPython==3.1.45
+glcontext==3.0.0
+google-ai-generativelanguage==0.6.15
+google-api-core==2.30.0
+google-api-python-client==2.192.0
+google-auth==2.49.0
+google-auth-httplib2==0.3.0
+google-genai==1.73.1
+google-generativeai==0.8.6
+googleapis-common-protos==1.72.0
+GPUtil==1.4.0
+graphql-core==3.2.6
+greenlet==3.1.1
+grpcio==1.78.0
+grpcio-status==1.71.2
+h11==0.16.0
+h2==4.3.0
+hpack==4.1.0
+html2text==2025.4.15
+httpcore==1.0.9
+httpcore2==2.12.0
+httplib2==0.31.2
+httptools==0.7.1
+httpx==0.28.1
+httpx-sse==0.4.3
+httpx2==2.12.0
+huggingface-hub==0.34.3
+hyperframe==6.1.0
+ics==0.7.3
+idna==3.19
+imageio==2.37.0
+imageio-ffmpeg==0.6.0
+importlib_metadata==8.7.0
+importlib_resources==6.5.2
+iniconfig==2.1.0
+isodate==0.7.2
+itsdangerous==2.2.0
+jaraco.classes==3.4.0
+jaraco.context==6.1.2
+jaraco.functools==4.4.0
+jieba==0.42.1
+Jinja2==3.1.2
+jiter==0.14.0
+jmespath==1.0.1
+joblib==1.4.2
+jsonlines==4.0.0
+jsonref==1.1.0
+jsonschema==4.25.1
+jsonschema-path==0.4.5
+jsonschema-specifications==2025.9.1
+kernels==0.9.0
+keyring==25.7.0
+kiwisolver==1.4.9
+kombu==5.5.2
+kubernetes==35.0.0
+lazy_loader==0.4
+libcst==1.8.6
+libretro.py==0.7.2
+license-expression==30.4.1
+licensecheck==2025.0.1
+linkify-it-py==2.1.0
+llama_cpp_python==0.3.7
+loguru==0.7.3
+lsprotocol==2025.0.0
+lupa==2.6
+lxml==5.3.1
+lzstring==1.0.4
+Markdown==3.7
+markdown-it-py==3.0.0
+markdownify==1.2.2
+MarkupSafe==3.0.2
+marshmallow==3.22.0
+matplotlib==3.10.0
+mcp==1.29.1
+mcp-types==2.1.1
+mdit-py-plugins==0.5.0
+mdurl==0.1.2
+ml_dtypes==0.6.0
+mmh3==5.2.0
+modelscope==1.22.3
+moderngl==5.12.0
+more-itertools==10.8.0
+mpmath==1.3.0
+multidict==6.4.3
+multiprocess==0.70.16
+narwhals==2.9.0
+networkx==3.4.2
+ngrok==1.4.0
+ninja==1.11.1.3
+nltk==3.8
+nodeenv==1.10.0
+numpy==2.4.6
+nvidia-ml-py==13.580.82
+oauthlib==3.3.1
+ollama==0.4.8
+onnx==1.23.2
+onnxruntime==1.24.1
+openai==2.31.0
+openapi-pydantic==0.5.1
+opencv-python==5.0.0.93
+opencv-python-headless==4.11.0.86
+opentelemetry-api==1.39.1
+opentelemetry-exporter-otlp-proto-common==1.39.1
+opentelemetry-exporter-otlp-proto-grpc==1.39.1
+opentelemetry-proto==1.39.1
+opentelemetry-sdk==1.39.1
+opentelemetry-semantic-conventions==0.60b1
+optimum==1.27.0
+orjson==3.11.7
+outcome==1.3.0.post0
+overrides==7.7.0
+packaging==24.2
+pandas==2.2.3
+passlib==1.7.4
+pathable==0.5.0
+pefile==2024.8.26
+peft==0.7.1
+persistent==6.1.1
+pillow==12.2.0
+platformdirs==4.3.7
+pluggy==1.5.0
+posthog==5.4.0
+prettytable==3.16.0
+primp==1.0.0
+prometheus_client==0.24.1
+prompt_toolkit==3.0.50
+propcache==0.3.1
+proto-plus==1.27.1
+protobuf==5.29.6
+psutil==5.9.8
+psycopg2==2.9.10
+psycopg2-binary==2.9.10
+py-key-value-aio==0.4.4
+pyarrow==20.0.0
+pyasn1==0.6.2
+pyasn1_modules==0.4.2
+pybase64==1.4.3
+pyboy==2.7.0
+pyclean==3.5.0
+pyclipper==1.3.0.post6
+pycparser==2.22
+pydantic==2.12.5
+pydantic-settings==2.8.1
+pydantic_core==2.41.5
+pydeck==0.9.1
+pyecharts==2.0.9
+pygame==2.6.1
+pygls==2.0.1
+Pygments==2.20.0
+pyinstaller==6.22.2
+pyinstaller-hooks-contrib==2026.7
+PyJWT==2.12.1
+PyOgg==0.6.14a1
+PyOpenGL==3.1.10
+pyOpenSSL==25.0.0
+pyparsing==3.2.5
+pypdf==6.7.5
+pyperclip==1.11.0
+PyPika==0.51.1
+pypng==0.20220715.0
+pyproject_hooks==1.2.0
+pyright==1.1.414
+PySDL2==0.9.17
+pysdl2-dll==2.32.10
+PySide6==6.11.1
+PySide6_Addons==6.11.1
+PySide6_Essentials==6.11.1
+PySocks==1.7.1
+pytesseract==0.3.13
+pytest==9.0.3
+pytest-asyncio==1.3.0
+pytest-cov==7.0.0
+pytest-textual-snapshot==1.1.0
+pytest-xdist==3.8.0
+python-bidi==0.6.6
+python-dateutil==2.9.0.post0
+python-dotenv==1.1.0
+python-multipart==0.0.20
+pytz==2025.2
+pywin32==311
+pywin32-ctypes==0.2.3
+PyYAML==6.0.2
+redis==5.2.1
+referencing==0.37.0
+regex==2024.11.6
+reportlab==4.3.1
+requests==2.32.3
+requests-cache==1.2.1
+requests-file==2.1.0
+requests-oauthlib==2.0.0
+requests-toolbelt==1.0.0
+requirements-parser==0.11.0
+rich==14.3.4
+rich-rst==1.3.2
+# Editable install with no version control (rof==0.1.0)
+-e b:\github_my\rof
+rpds-py==0.27.1
+rsa==4.9
+ruff==0.15.10
+s3transfer==0.11.4
+sacremoses==0.1.1
+safetensors==0.5.2
+scikit-image==0.25.2
+scikit-learn==1.5.1
+scipy==1.15.2
+selectolax==0.4.7
+selenium==4.38.0
+sentence-transformers==2.3.1
+sentencepiece==0.2.0
+sentry-sdk==2.42.1
+setproctitle==1.3.7
+setuptools==75.8.0
+sgmllib3k==1.0.0
+shapely==2.0.7
+shellingham==1.5.4
+shiboken6==6.11.1
+simhash==2.1.2
+simplejson==3.20.2
+six==1.17.0
+smmap==5.0.2
+sniffio==1.3.1
+socksio==1.0.0
+sortedcontainers==2.4.0
+soupsieve==2.6
+SQLAlchemy==2.0.40
+sse-starlette==3.3.3
+starlette==0.52.1
+strawberry-graphql==0.264.0
+streamlit==1.56.0
+swankit==0.2.4
+sympy==1.14.0
+syrupy==4.8.0
+TatSu==5.15.1
+-e git+ssh://git@github.com/<redacted>/tello.git@12078727d337c6b8a09fb859e3af4874af5f3b2e#egg=tello_surveillance
+tenacity==9.1.2
+textual==8.2.3
+textual-speedups==0.2.1
+threadpoolctl==3.6.0
+tifffile==2025.3.13
+tiktoken==0.10.0
+tokenizers==0.22.1
+toml==0.10.2
+tomli==2.2.1
+tomlkit==0.15.2
+torch==2.8.0+cu126
+torchaudio==2.8.0+cu126
+torchvision==0.23.0
+tornado==6.5.2
+tqdm==4.67.1
+transaction==5.0
+transformers==4.57.1
+tree-sitter==0.25.2
+tree-sitter-bash==0.25.1
+tree-sitter-css==0.25.0
+tree-sitter-go==0.25.0
+tree-sitter-html==0.23.2
+tree-sitter-java==0.23.5
+tree-sitter-javascript==0.25.0
+tree-sitter-json==0.24.8
+tree-sitter-markdown==0.5.1
+tree-sitter-python==0.25.0
+tree-sitter-regex==0.25.0
+tree-sitter-rust==0.24.2
+tree-sitter-sql==0.3.11
+tree-sitter-toml==0.7.0
+tree-sitter-xml==0.7.0
+tree-sitter-yaml==0.7.2
+trio==0.32.0
+trio-websocket==0.12.2
+trl==0.13.0
+truststore==0.10.4
+typer==0.27.2
+types-setuptools==76.0.0.20250313
+typing-inspection==0.4.2
+typing_extensions==4.15.0
+tzdata==2025.2
+tzlocal==5.3.1
+uc-micro-py==2.0.0
+ujson==5.1.0
+uncalled-for==0.2.0
+unicorn==2.1.4
+uritemplate==4.2.0
+url-normalize==1.4.3
+urllib3==2.5.0
+uv==0.6.8
+uvicorn==0.42.0
+vine==5.1.0
+wandb==0.18.3
+watchdog==6.0.0
+watchfiles==1.1.1
+wcwidth==0.2.13
+webdriver-manager==4.0.2
+websocket-client==1.9.0
+websockets==16.0
+Werkzeug==3.1.3
+win32_setctime==1.2.0
+wrapt==2.0.0
+wsproto==1.2.0
+xxhash==3.5.0
+yarl==1.20.0
+zc.lockfile==3.0.post1
+ZConfig==4.2
+zeep==4.3.1
+zipp==3.23.0
+ZODB==6.0
+zodbpickle==4.2
+zope.deferredimport==5.0
+zope.interface==7.2
+zope.proxy==6.1
+
+## torch (GPU 0 visible)
+{"torch": "2.8.0+cu126", "cuda": "12.6", "hip": null, "available": true, "devices": ["NVIDIA GeForce RTX 3060 Laptop GPU"]}
+
+## numpy
+Build Dependencies:
+  blas:
+    detection method: pkgconfig
+    found: true
+    include directory: C:/Users/runneradmin/AppData/Local/Temp/cibw-run-an6kartf/cp312-win_amd64/build/venv/Lib/site-packages/scipy_openblas64/include
+    lib directory: C:/Users/runneradmin/AppData/Local/Temp/cibw-run-an6kartf/cp312-win_amd64/build/venv/Lib/site-packages/scipy_openblas64/lib
+    name: scipy-openblas
+    openblas configuration: OpenBLAS 0.3.31.188.0  USE64BITINT DYNAMIC_ARCH NO_AFFINITY
+      SkylakeX MAX_THREADS=24
+    pc file directory: D:/a/numpy-release/numpy-release/.openblas
+    version: 0.3.31.188.0
+  lapack:
+    detection method: pkgconfig
+    found: true
+    include directory: C:/Users/runneradmin/AppData/Local/Temp/cibw-run-an6kartf/cp312-win_amd64/build/venv/Lib/site-packages/scipy_openblas64/include
+    lib directory: C:/Users/runneradmin/AppData/Local/Temp/cibw-run-an6kartf/cp312-win_amd64/build/venv/Lib/site-packages/scipy_openblas64/lib
+    name: scipy-openblas
+    openblas configuration: OpenBLAS 0.3.31.188.0  USE64BITINT DYNAMIC_ARCH NO_AFFINITY
+      SkylakeX MAX_THREADS=24
+    pc file directory: D:/a/numpy-release/numpy-release/.openblas
+    version: 0.3.31.188.0
+Compilers:
+  c:
+    commands: cl
+    linker: link
+    name: msvc
+    version: 19.44.35226
+  c++:
+    commands: cl
+    linker: link
+    name: msvc
+    version: 19.44.35226
+  cython:
+    commands: cython
+    linker: cython
+    name: cython
+    version: 3.2.4
+Machine Information:
+  build:
+    cpu: x86_64
+    endian: little
+    family: x86_64
+    system: windows
+  host:
+    cpu: x86_64
+    endian: little
+    family: x86_64
+    system: windows
+Python Information:
+  path: C:\Users\runneradmin\AppData\Local\Temp\build-env-7d8qrmlg\Scripts\python.exe
+  version: '3.12'
+SIMD Extensions:
+  baseline:
+  - X86_V2
+  found:
+  - X86_V3
+
+## hipcc
+(not in this environment)
+
+## gcc (MSYS2 ucrt64)
+gcc.exe (Rev5, Built by MSYS2 project) 15.1.0
+Copyright (C) 2025 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+## OpenSSL (MSYS2 ucrt64)
+OpenSSL 3.5.0 8 Apr 2025 (Library: OpenSSL 3.5.0 8 Apr 2025)
+built on: Wed Apr  9 05:19:40 2025 UTC
+platform: mingw64
+options:  bn(64,64)
+compiler: gcc -m64 -Wall -O3 -DL_ENDIAN -DOPENSSL_PIC -DUNICODE -D_UNICODE -DWIN32_LEAN_AND_MEAN -D_MT -DOPENSSL_BUILDING_OPENSSL -DZLIB -DZLIB_SHARED -DNDEBUG -DOPENSSLBIN="\\"/ucrt64/bin\\""
+OPENSSLDIR: "/ucrt64/etc/ssl"
+ENGINESDIR: "/ucrt64/lib/engines-3"
+MODULESDIR: "/ucrt64/lib/ossl-modules"
+Seeding source: os-specific
+CPUINFO: OPENSSL_ia32cap=0xfffaf38fffebffff:0x18405fc6f3bfa7a9:0x00000000bc100510:0x0000000000000000:0x0000000000000000
+
+## Environment variables (GPU selection)
+CUDA_VISIBLE_DEVICES=1
+HIP_VISIBLE_DEVICES=0

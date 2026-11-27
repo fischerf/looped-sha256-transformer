@@ -1,0 +1,11 @@
+{
+  "name": "sha256-transformer-onnx-example",
+  "private": true,
+  "type": "module",
+  "description": "Run the exported SHA-256 looped transformer with ONNX Runtime from Node.js",
+  "author": "Florian Fischer (https://fischerf.github.io/)",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "onnxruntime-node": "^1.22.0"
+  }
+}

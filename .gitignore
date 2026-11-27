@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.DS_Store
+# compiled benchmark programs and generated batch messages (rebuilt from source and fixed seeds)
+*.exe
+sha256/batch/*.bin
+# npm packages of the ONNX examples (installed with npm install)
+node_modules/
+package-lock.json
+# local working notes of the coding assistant (not part of the published repository)
+CLAUDE.md
+.claude/

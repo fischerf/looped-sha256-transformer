@@ -1,0 +1,23 @@
+Part 1: weights/run.py networks, 20 random inputs each; B2 and B with 2 seeds (2 x 20 runs)
+
+parity {'base': 20, 'B2': 40, 'B': 40, 'D 1e-12': 20, 'D 1e-08': 20, 'D 1e-06': 20, 'A 1e-12': 20, 'A 1e-08': 20, 'A 1e-06': 20, 'E32': 20}
+chains {'base': 20, 'B2': 40, 'B': 40, 'D 1e-12': 20, 'D 1e-08': 20, 'D 1e-06': 20, 'A 1e-12': 20, 'A 1e-08': 20, 'A 1e-06': 20, 'E32': 20}
+graph {'base': 20, 'B2': 40, 'B': 40, 'D 1e-12': 20, 'D 1e-08': 20, 'D 1e-06': 20, 'A 1e-12': 20, 'A 1e-08': 20, 'A 1e-06': 20, 'E32': 20}
+
+| Network | base | B2 | B | D 1e-12 | D 1e-08 | D 1e-06 | A 1e-12 | A 1e-08 | A 1e-06 | E32 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| parity | 20/20 | 40/40 | 40/40 | 20/20 | 20/20 | 20/20 | 20/20 | 20/20 | 20/20 | 20/20 |
+| chains | 20/20 | 40/40 | 40/40 | 20/20 | 20/20 | 20/20 | 20/20 | 20/20 | 20/20 | 20/20 |
+| graph | 20/20 | 40/40 | 40/40 | 20/20 | 20/20 | 20/20 | 20/20 | 20/20 | 20/20 | 20/20 |
+
+Part 2: clrs_mst_prim on its example input, the runner's own backends and the audit's re-implementation
+
+  numpy          identical to numpy   (21 chars)
+  numpy32        DIFFERS from numpy   (21 chars)
+  torch64        identical to numpy   (21 chars)
+  audit float64  identical to numpy   (21 chars)
+  audit float32  DIFFERS from numpy   (21 chars)
+
+  numpy output (first 300 chars): '[5 4 2 5 3 2 3 4 1 7]'
+  numpy32 output (first 300 chars): '[5 4 5 5 4 5 3 4 1 9]'
+  audit float32 output (first 300 chars): '[5 4 5 5 4 5 3 4 1 9]'

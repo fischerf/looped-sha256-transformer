@@ -1,0 +1,8 @@
+| Network | runner numpy32 against runner numpy (float64) | seconds |
+|---|---|---:|
+| clrs_lcs_length | identical | 0 |
+| clrs_scc | identical | 7 |
+| clrs_mst_prim | DIFFERS | 1 |
+| planbench_blocksworld | identical | 42 |
+| satlib | identical | 111 |
+| planbench_logistics | identical | 254 |

@@ -1,0 +1,20 @@
+K=8_ts, 10 layers, R=128, sigma 1e-6 on sums/carries only; min/max of av,cin,co after loop:
+  loop    1: min -5.919e-06  max  6.986e-06
+  loop    2: min -6.538e-06  max  6.380e-06
+  loop    4: min -6.684e-06  max  6.349e-06
+  loop    8: min -6.846e-06  max  6.094e-06
+  loop   16: min -5.894e-06  max  6.223e-06
+  loop   32: min -7.947e-06  max  5.549e-06
+  loop   64: min -6.615e-06  max  6.633e-06
+  loop   96: min -7.675e-06  max  6.839e-06
+  loop  128: min -5.823e-06  max  6.061e-06
+K=1_ts, 66 layers, R=128, sigma 1e-6 on sums/carries only; min/max of av,cin,co after loop:
+  loop    1: min -6.072e-06  max  5.714e-06
+  loop    2: min -6.280e-06  max  5.690e-06
+  loop    4: min -6.915e-06  max  6.118e-06
+  loop    8: min -5.649e-06  max  6.256e-06
+  loop   16: min -5.964e-06  max  6.349e-06
+  loop   32: min -5.479e-06  max  7.101e-06
+  loop   64: min -6.247e-06  max  6.891e-06
+  loop   96: min -7.232e-06  max  6.111e-06
+  loop  128: min -5.948e-06  max  6.253e-06

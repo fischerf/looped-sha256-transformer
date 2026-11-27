@@ -1,0 +1,6 @@
+planbench_logistics: reference None, 157.6 s per run
+  {"reference_correct": null, "seconds_per_run": 157.64, "d_model": 1327, "layers": 1, "A_max_activation_noise": 0.001, "D_max_weight_noise": 0.0001, "B2_reorder_exact": true, "B_dense_obfuscation": true, "E_float32": true, "seconds_total": 5040.9}
+
+| Network | reference correct | A: max activation noise | D: max weight noise | B2 reorder | B dense obfuscation | E float32 |
+|---|---|---:|---:|---|---|---|
+| planbench_logistics | – | 1e-03 | 1e-04 | exact | exact | exact |

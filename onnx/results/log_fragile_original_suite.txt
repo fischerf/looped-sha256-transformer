@@ -1,0 +1,19 @@
+model sha256_original_f64_FRAGILE_not_for_use.onnx: network sha256, float64, sparse weights; onnxruntime 1.32.0, numpy 2.5.5, Python 3.12.2, Windows-11-10.0.26300-SP0; intra-op threads default; seed 0
+ok   suite      0 B  R=  128      0.66 s  margin 2  max|logit diff| vs runner 5.25e-06
+ok   suite      3 B  R=  128      0.63 s  margin 2  max|logit diff| vs runner 3.34e-06
+ok   suite     18 B  R=  128      0.97 s  margin 2  max|logit diff| vs runner 1.63e-06
+ok   suite     24 B  R=  128      1.16 s  margin 2  max|logit diff| vs runner 1.43e-06
+ok   suite     43 B  R=  128      1.46 s  margin 2  max|logit diff| vs runner 3.81e-06
+ok   suite      1 B  R=  128      0.73 s  margin 2  max|logit diff| vs runner 3.81e-06
+ok   suite     54 B  R=  128      1.62 s  margin 2  max|logit diff| vs runner 3.81e-06
+ok   suite     55 B  R=  128      1.62 s  margin 2  max|logit diff| vs runner 1.91e-06
+FAIL suite     56 B  R=  192      2.56 s  margin 2  max|logit diff| vs runner 8
+ok   suite     57 B  R=  192      2.50 s  margin 2  max|logit diff| vs runner 1.67e-06
+ok   suite     63 B  R=  192      2.81 s  margin 2  max|logit diff| vs runner 3.81e-06
+ok   suite     64 B  R=  192      2.72 s  margin 2  max|logit diff| vs runner 3.34e-06
+ok   suite     65 B  R=  192      2.81 s  margin 2  max|logit diff| vs runner 1.91e-06
+ok   suite    119 B  R=  192      4.44 s  margin 2  max|logit diff| vs runner 0
+ok   suite    120 B  R=  256      6.09 s  margin 2  max|logit diff| vs runner 0
+ok   suite    127 B  R=  256      6.36 s  margin 2  max|logit diff| vs runner 0
+ok   suite    128 B  R=  256      6.66 s  margin 2  max|logit diff| vs runner 0
+16/17 correct (80 s)

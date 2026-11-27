@@ -1,0 +1,17 @@
+k2_ts, sigma 1e-05, 4 texts x 3 seeds
+
+| Noise on | correct |
+|---|---:|
+| all dimensions (405 dims) | 0 / 12 |
+| only position (4 dims) | 12 / 12 |
+| all but position (401 dims) | 0 / 12 |
+| only lane geometry (10 dims) | 12 / 12 |
+| all but lane geometry (395 dims) | 0 / 12 |
+| only sums and carries (27 dims) | 12 / 12 |
+| all but sums and carries (378 dims) | 0 / 12 |
+| only registers and operands (62 dims) | 12 / 12 |
+| all but registers and operands (343 dims) | 0 / 12 |
+| only control and the rest (302 dims) | 0 / 12 |
+| all but control and the rest (103 dims) | 12 / 12 |
+
+2222.4 s

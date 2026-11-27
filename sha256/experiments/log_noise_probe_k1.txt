@@ -1,0 +1,17 @@
+k1, sigma 1e-06, 4 texts x 3 seeds
+
+| Noise on | correct |
+|---|---:|
+| all dimensions (453 dims) | 0 / 12 |
+| only position (4 dims) | 12 / 12 |
+| all but position (449 dims) | 0 / 12 |
+| only lane geometry (10 dims) | 12 / 12 |
+| all but lane geometry (443 dims) | 0 / 12 |
+| only sums and carries (27 dims) | 0 / 12 |
+| all but sums and carries (426 dims) | 12 / 12 |
+| only registers and operands (62 dims) | 12 / 12 |
+| all but registers and operands (391 dims) | 0 / 12 |
+| only control and the rest (350 dims) | 12 / 12 |
+| all but control and the rest (103 dims) | 0 / 12 |
+
+3377.6 s

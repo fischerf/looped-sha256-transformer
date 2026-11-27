@@ -1,0 +1,16 @@
+k8 ladder0
+All sublayers in the low dtype except ['L0.head12', 'L1.attn', 'L1.mlp', 'L3.attn', 'L3.mlp', 'L5.attn', 'L5.mlp', 'L7.attn', 'L7.mlp']: float16 WRONG, bfloat16 correct
+k8 ladder2
+All sublayers in the low dtype except ['L0.head12', 'L1.attn', 'L1.mlp', 'L3.attn', 'L3.mlp', 'L5.attn', 'L5.mlp', 'L7.attn', 'L7.mlp']: float16 WRONG, bfloat16 correct
+k8 ladder3
+All sublayers in the low dtype except ['L0.head12', 'L1.attn', 'L1.mlp', 'L3.attn', 'L3.mlp', 'L5.attn', 'L5.mlp', 'L7.attn', 'L7.mlp']: float16 WRONG, bfloat16 WRONG
+k1 abc
+All sublayers in the low dtype except ['L0.head12']: float16 WRONG, bfloat16 correct
+k1 abc
+All sublayers in the low dtype except ['L0.head13']: float16 WRONG, bfloat16 WRONG
+k1 ladder0
+All sublayers in the low dtype except ['L0.head12']: float16 WRONG, bfloat16 correct
+k1 ladder2
+All sublayers in the low dtype except ['L0.head12']: float16 WRONG, bfloat16 correct
+k1 ladder3
+All sublayers in the low dtype except ['L0.head12']: float16 WRONG, bfloat16 WRONG

@@ -1,0 +1,175 @@
+{
+ "runtime": "onnxruntime (Python) 1.32.0",
+ "python": "3.12.2",
+ "messages": 17,
+ "rows": [
+  {
+   "model": "sha256_k8_f32.onnx",
+   "threads": 0,
+   "optimization": "all",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_k8_f32.onnx",
+   "threads": 0,
+   "optimization": "extended",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_k8_f32.onnx",
+   "threads": 0,
+   "optimization": "basic",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_k8_f32.onnx",
+   "threads": 0,
+   "optimization": "disabled",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_k8_f32.onnx",
+   "threads": 1,
+   "optimization": "all",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_k8_f32.onnx",
+   "threads": 1,
+   "optimization": "extended",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_k8_f32.onnx",
+   "threads": 1,
+   "optimization": "basic",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_k8_f32.onnx",
+   "threads": 1,
+   "optimization": "disabled",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_k8_f64.onnx",
+   "threads": 0,
+   "optimization": "all",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_k8_f64.onnx",
+   "threads": 0,
+   "optimization": "extended",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_k8_f64.onnx",
+   "threads": 0,
+   "optimization": "basic",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_k8_f64.onnx",
+   "threads": 0,
+   "optimization": "disabled",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_k8_f64.onnx",
+   "threads": 1,
+   "optimization": "all",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_k8_f64.onnx",
+   "threads": 1,
+   "optimization": "extended",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_k8_f64.onnx",
+   "threads": 1,
+   "optimization": "basic",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_k8_f64.onnx",
+   "threads": 1,
+   "optimization": "disabled",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_original_f64.onnx",
+   "threads": 0,
+   "optimization": "all",
+   "correct": 16,
+   "total": 17
+  },
+  {
+   "model": "sha256_original_f64.onnx",
+   "threads": 0,
+   "optimization": "extended",
+   "correct": 16,
+   "total": 17
+  },
+  {
+   "model": "sha256_original_f64.onnx",
+   "threads": 0,
+   "optimization": "basic",
+   "correct": 16,
+   "total": 17
+  },
+  {
+   "model": "sha256_original_f64.onnx",
+   "threads": 0,
+   "optimization": "disabled",
+   "correct": 16,
+   "total": 17
+  },
+  {
+   "model": "sha256_original_f64.onnx",
+   "threads": 1,
+   "optimization": "all",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_original_f64.onnx",
+   "threads": 1,
+   "optimization": "extended",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_original_f64.onnx",
+   "threads": 1,
+   "optimization": "basic",
+   "correct": 17,
+   "total": 17
+  },
+  {
+   "model": "sha256_original_f64.onnx",
+   "threads": 1,
+   "optimization": "disabled",
+   "correct": 17,
+   "total": 17
+  }
+ ]
+}

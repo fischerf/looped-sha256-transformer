@@ -1,0 +1,4 @@
+onnxruntime 1.32.0 (Python); 1 thread, no graph optimization; 17 messages
+1. unchanged graph: 17/17
+2. q * (1/sqrt(dk)) instead of q / sqrt(dk), 20 nodes: 17/17
+3. graph optimized by onnxruntime-node ({'com.microsoft:FusedMatMul': 19}): 0/17

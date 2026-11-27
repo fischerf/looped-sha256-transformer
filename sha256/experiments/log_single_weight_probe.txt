@@ -1,0 +1,30 @@
+original: 22,079 nonzero weights; one weight moved to its float64 neighbour; texts ['abc', 'Grüße aus München']
+
+block: 10 of 150 single-weight changes give a wrong digest (on at least one text)
+  L0.W1      0 of  34
+  L0.W2      0 of  31
+  L0.Wk      0 of   2
+  L0.Wo      0 of   2
+  L0.Wq      0 of   4
+  L0.Wv      0 of   3
+  L0.b1      0 of   7
+  L1.W1      5 of  20
+  L1.W2      5 of  17
+  L1.b1      0 of   7
+  L2.W1      0 of   3
+  L2.W2      0 of   1
+  L3.W1      0 of   3
+  L3.W2      0 of   4
+  L3.Wo      0 of   2
+  L3.Wv      0 of   4
+  L3.b1      0 of   2
+  out.W      0 of   3
+  out.b      0 of   1
+step units: 54 of 100 single-weight changes give a wrong digest (on at least one text)
+  L1.W1     54 of 100
+embeddings: 0 of 50 single-weight changes give a wrong digest (on at least one text)
+  emb.0      0 of   1
+  emb.1      0 of  10
+  emb.2      0 of  39
+
+451.9 s

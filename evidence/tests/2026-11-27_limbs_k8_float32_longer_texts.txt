@@ -1,0 +1,11 @@
+# limbs_k8_float32_longer_texts
+# command: -c <inline script>
+# commit: f26a966367d366b8a6baf336937fb4b0fbd3a937
+# started: 2026-11-27T09:51:57  duration: 201 s  exit code: 0
+
+K=8 float32:   60 B ok 9c5b64e21e311313ae55624a596591580912d31084ea817564e023c41901d8de
+K=8 float32:   65 B ok 89a47959da71d3ecf7f3a8bc5f376ee9fbea0617b3fc72fff6054316229679c6
+K=8 float32:  131 B ok eed1c32b6f07851d92abf051ba0e812044040867d68987938be50285e1932cdf
+K=8 float32:  269 B ok 9c2d4bcf2a82075418b71ca0bc9f0067b34b41ca7af090678195554479dcf082
+K=8 float32:  674 B ok 0a2e16fe79221849059ad62d39697a710245f64759a5e9634274c09c4df2782e
+K=8 float32, longer texts: 5 of 5 correct

@@ -1,0 +1,9 @@
+Installing collected packages: rocm-sdk-libraries-custom, rocm-sdk-devel, rocm-sdk-core, rocm
+
+Successfully installed rocm-7.2.1 rocm-sdk-core-7.2.1 rocm-sdk-devel-7.2.1 rocm-sdk-libraries-custom-7.2.1
+Installing collected packages: mpmath, typing-extensions, sympy, setuptools, numpy, networkx, MarkupSafe, fsspec, filelock, jinja2, torch
+
+Successfully installed MarkupSafe-3.0.4 filelock-4.3.1 fsspec-2026.9.0 jinja2-3.1.6 mpmath-1.3.0 networkx-3.7 numpy-2.5.5 setuptools-84.2.1 sympy-1.14.0 torch-2.9.1+rocm7.2.1 typing-extensions-4.16.0
+2.9.1+rocm7.2.1 True ['AMD Radeon RX 7900 XTX']
+
+[exited with code 0]

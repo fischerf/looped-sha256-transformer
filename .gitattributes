@@ -1,0 +1,10 @@
+# Evidence must stay byte-identical, so that evidence/SHA256SUMS can be verified after a fresh clone
+*.npz binary
+*.onnx binary
+onnx/results/** -text
+*.json -text
+evidence/** -text
+sha256/tokenizer.py -text
+sha256/limbs/*/tokenizer.py -text
+*.sh text eol=lf
+paper/latexmkrc text eol=lf

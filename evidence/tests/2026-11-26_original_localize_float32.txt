@@ -1,0 +1,6 @@
+# original_localize_float32
+# command: sha256/experiments/localize.py --dtype float32
+# commit: 042a215a59fa44da38be8c1947166176f22ce054
+# started: 2026-11-26T17:09:07  duration: 0 s  exit code: 0
+
+float32: first wrong round 0 (loop 0); registers ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']; register a: lanes [2, 3, 6, 7, 8, 9, 11, 13, 14, 15, 17, 19, 21, 22, 24, 26, 27, 28, 30] differ. Largest |bit - round(bit)| before: 0.00e+00, in this loop: 0.00e+00

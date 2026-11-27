@@ -1,0 +1,95 @@
+{
+ "A_D_texts": [
+  "abc",
+  "",
+  "Gr\u00fc\u00dfe aus M\u00fcnchen",
+  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+ ],
+ "A_D_seeds": 3,
+ "A_activation_noise": {
+  "1e-16": 1.0,
+  "1e-15": 1.0,
+  "1e-14": 0.8333333333333334,
+  "1e-13": 0.0
+ },
+ "B_obfuscation": [
+  {
+   "seed": 0,
+   "nonzero_fraction_blocks": 1.0,
+   "nonzero_fraction_blocks_original": 0.0043988039030531945,
+   "correct": {
+    "abc": false,
+    "(empty)": false,
+    "Gr\u00fc\u00dfe aus M\u00fcnchen": false,
+    "xxxxxxxxxxxxxxxxxxxx": false
+   }
+  },
+  {
+   "seed": 1,
+   "nonzero_fraction_blocks": 1.0,
+   "nonzero_fraction_blocks_original": 0.0043988039030531945,
+   "correct": {
+    "abc": false,
+    "(empty)": false,
+    "Gr\u00fc\u00dfe aus M\u00fcnchen": false,
+    "xxxxxxxxxxxxxxxxxxxx": false
+   }
+  },
+  {
+   "seed": 2,
+   "nonzero_fraction_blocks": 1.0,
+   "nonzero_fraction_blocks_original": 0.0043988039030531945,
+   "correct": {
+    "abc": false,
+    "(empty)": false,
+    "Gr\u00fc\u00dfe aus M\u00fcnchen": false,
+    "xxxxxxxxxxxxxxxxxxxx": false
+   }
+  }
+ ],
+ "B2_obfuscation_exact": [
+  {
+   "seed": 0,
+   "correct": {
+    "abc": true,
+    "(empty)": true,
+    "Gr\u00fc\u00dfe aus M\u00fcnchen": true,
+    "xxxxxxxxxxxxxxxxxxxx": true
+   }
+  },
+  {
+   "seed": 1,
+   "correct": {
+    "abc": true,
+    "(empty)": true,
+    "Gr\u00fc\u00dfe aus M\u00fcnchen": true,
+    "xxxxxxxxxxxxxxxxxxxx": true
+   }
+  },
+  {
+   "seed": 2,
+   "correct": {
+    "abc": true,
+    "(empty)": true,
+    "Gr\u00fc\u00dfe aus M\u00fcnchen": true,
+    "xxxxxxxxxxxxxxxxxxxx": true
+   }
+  }
+ ],
+ "C_fault_injection": {
+  "trials": 0,
+  "by_target": {},
+  "rows": []
+ },
+ "D_weight_noise": {
+  "1e-16": 0.0
+ },
+ "E_float32": {
+  "abc": false,
+  "(empty)": false,
+  "Gr\u00fc\u00dfe aus M\u00fcnchen": false,
+  "xxxxxxxxxxxxxxxxxxxx": false
+ },
+ "net": "..\\limbs\\k32",
+ "seconds": 122.49336290359497
+}

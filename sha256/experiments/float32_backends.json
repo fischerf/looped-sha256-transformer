@@ -1,0 +1,168 @@
+{
+ "k32": {
+  "robustness texts": [
+   {
+    "bytes": 3,
+    "numpy32": false,
+    "numpy32q": false,
+    "torch32": false
+   },
+   {
+    "bytes": 0,
+    "numpy32": false,
+    "numpy32q": false,
+    "torch32": false
+   },
+   {
+    "bytes": 20,
+    "numpy32": false,
+    "numpy32q": false,
+    "torch32": false
+   },
+   {
+    "bytes": 120,
+    "numpy32": false,
+    "numpy32q": false,
+    "torch32": false
+   }
+  ],
+  "ladder texts": [
+   {
+    "bytes": 0,
+    "numpy32": false,
+    "numpy32q": false,
+    "torch32": false
+   },
+   {
+    "bytes": 3,
+    "numpy32": false,
+    "numpy32q": false,
+    "torch32": false
+   },
+   {
+    "bytes": 39,
+    "numpy32": false,
+    "numpy32q": false,
+    "torch32": false
+   },
+   {
+    "bytes": 56,
+    "numpy32": false,
+    "numpy32q": false,
+    "torch32": false
+   }
+  ]
+ },
+ "k16": {
+  "robustness texts": [
+   {
+    "bytes": 3,
+    "numpy32": false,
+    "numpy32q": true,
+    "torch32": true
+   },
+   {
+    "bytes": 0,
+    "numpy32": false,
+    "numpy32q": true,
+    "torch32": true
+   },
+   {
+    "bytes": 20,
+    "numpy32": false,
+    "numpy32q": true,
+    "torch32": true
+   },
+   {
+    "bytes": 120,
+    "numpy32": false,
+    "numpy32q": true,
+    "torch32": true
+   }
+  ],
+  "ladder texts": [
+   {
+    "bytes": 0,
+    "numpy32": false,
+    "numpy32q": true,
+    "torch32": true
+   },
+   {
+    "bytes": 3,
+    "numpy32": false,
+    "numpy32q": true,
+    "torch32": true
+   },
+   {
+    "bytes": 39,
+    "numpy32": false,
+    "numpy32q": true,
+    "torch32": true
+   },
+   {
+    "bytes": 56,
+    "numpy32": false,
+    "numpy32q": false,
+    "torch32": false
+   }
+  ]
+ },
+ "k8": {
+  "robustness texts": [
+   {
+    "bytes": 3,
+    "numpy32": true,
+    "numpy32q": true,
+    "torch32": true
+   },
+   {
+    "bytes": 0,
+    "numpy32": true,
+    "numpy32q": true,
+    "torch32": true
+   },
+   {
+    "bytes": 20,
+    "numpy32": true,
+    "numpy32q": true,
+    "torch32": true
+   },
+   {
+    "bytes": 120,
+    "numpy32": true,
+    "numpy32q": true,
+    "torch32": true
+   }
+  ],
+  "ladder texts": [
+   {
+    "bytes": 0,
+    "numpy32": true,
+    "numpy32q": true,
+    "torch32": true
+   },
+   {
+    "bytes": 3,
+    "numpy32": true,
+    "numpy32q": true,
+    "torch32": true
+   },
+   {
+    "bytes": 39,
+    "numpy32": true,
+    "numpy32q": true,
+    "torch32": true
+   },
+   {
+    "bytes": 56,
+    "numpy32": true,
+    "numpy32q": true,
+    "torch32": true
+   }
+  ]
+ },
+ "versions": {
+  "numpy": "2.4.6",
+  "torch": "2.8.0+cu126"
+ }
+}

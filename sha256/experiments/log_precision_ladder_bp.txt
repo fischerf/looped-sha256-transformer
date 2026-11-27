@@ -1,0 +1,50 @@
+k8_bp     float64  : 4/4 correct  (29 s)
+k8_bp     float32  : 4/4 correct  (41 s)
+k8_bp     float16  : 0/4 correct  (193 s)
+k8_bp     bfloat16 : 0/4 correct  (21 s)
+k4_bp     float64  : 4/4 correct  (18 s)
+k4_bp     float32  : 4/4 correct  (25 s)
+k4_bp     float16  : 4/4 correct  (275 s)
+k4_bp     bfloat16 : 0/4 correct  (39 s)
+k2_bp     float64  : 4/4 correct  (32 s)
+k2_bp     float32  : 4/4 correct  (30 s)
+k2_bp     float16  : 4/4 correct  (358 s)
+k2_bp     bfloat16 : 0/4 correct  (32 s)
+k1_bp     float64  : 4/4 correct  (28 s)
+k1_bp     float32  : 4/4 correct  (42 s)
+k1_bp     float16  : 4/4 correct  (809 s)
+k1_bp     bfloat16 : 4/4 correct  (60 s)
+k8_ts_bp  float64  : 4/4 correct  (7 s)
+k8_ts_bp  float32  : 4/4 correct  (9 s)
+k8_ts_bp  float16  : 0/4 correct  (131 s)
+k8_ts_bp  bfloat16 : 0/4 correct  (11 s)
+k4_ts_bp  float64  : 4/4 correct  (9 s)
+k4_ts_bp  float32  : 4/4 correct  (12 s)
+k4_ts_bp  float16  : 4/4 correct  (246 s)
+k4_ts_bp  bfloat16 : 0/4 correct  (18 s)
+k2_ts_bp  float64  : 4/4 correct  (17 s)
+k2_ts_bp  float32  : 4/4 correct  (24 s)
+k2_ts_bp  float16  : 4/4 correct  (510 s)
+k2_ts_bp  bfloat16 : 0/4 correct  (55 s)
+k1_ts_bp  float64  : 4/4 correct  (54 s)
+k1_ts_bp  float32  : 4/4 correct  (102 s)
+k1_ts_bp  float16  : 4/4 correct  (1218 s)
+k1_ts_bp  bfloat16 : 4/4 correct  (66 s)
+
+| Network | float64 | float32 | float16 | bfloat16 |
+|---|---:|---:|---:|---:|
+| original | 4 / 4 | 0 / 4 | 0 / 4 | 0 / 4 |
+| K=32 | 4 / 4 | 0 / 4 | 0 / 4 | 0 / 4 |
+| K=16 | 4 / 4 | 3 / 4 | 0 / 4 | 0 / 4 |
+| K=8 | 4 / 4 | 4 / 4 | 0 / 4 | 0 / 4 |
+| K=4 | 4 / 4 | 4 / 4 | 0 / 4 | 0 / 4 |
+| K=2 | 4 / 4 | 4 / 4 | 0 / 4 | 0 / 4 |
+| K=1 | 4 / 4 | 4 / 4 | 0 / 4 | 1 / 4 |
+| k8_bp | 4 / 4 | 4 / 4 | 0 / 4 | 0 / 4 |
+| k4_bp | 4 / 4 | 4 / 4 | 4 / 4 | 0 / 4 |
+| k2_bp | 4 / 4 | 4 / 4 | 4 / 4 | 0 / 4 |
+| k1_bp | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 |
+| k8_ts_bp | 4 / 4 | 4 / 4 | 0 / 4 | 0 / 4 |
+| k4_ts_bp | 4 / 4 | 4 / 4 | 4 / 4 | 0 / 4 |
+| k2_ts_bp | 4 / 4 | 4 / 4 | 4 / 4 | 0 / 4 |
+| k1_ts_bp | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 |

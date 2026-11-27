@@ -1,0 +1,6 @@
+satlib: reference None, 79.9 s per run
+  {"reference_correct": null, "seconds_per_run": 79.9, "d_model": 188, "layers": 5, "A_max_activation_noise": 1e-05, "D_max_weight_noise": 0.01, "B2_reorder_exact": true, "B_dense_obfuscation": true, "E_float32": true, "seconds_total": 3024.3}
+
+| Network | reference correct | A: max activation noise | D: max weight noise | B2 reorder | B dense obfuscation | E float32 |
+|---|---|---:|---:|---|---|---|
+| satlib | – | 1e-05 | 1e-02 | exact | exact | exact |

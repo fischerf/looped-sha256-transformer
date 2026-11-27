@@ -1,0 +1,45 @@
+maze: reference correct, 0.4 s per run
+  {"reference_correct": true, "seconds_per_run": 0.38, "d_model": 35, "layers": 1, "A_max_activation_noise": 0.0001, "D_max_weight_noise": 0.001, "B2_reorder_exact": true, "B_dense_obfuscation": true, "E_float32": true, "seconds_total": 23.9}
+hanoi: reference correct, 0.0 s per run
+  {"reference_correct": true, "seconds_per_run": 0.02, "d_model": 264, "layers": 1, "A_max_activation_noise": 0.01, "D_max_weight_noise": 1e-07, "B2_reorder_exact": true, "B_dense_obfuscation": true, "E_float32": true, "seconds_total": 0.9}
+checker: reference correct, 0.2 s per run
+  {"reference_correct": true, "seconds_per_run": 0.24, "d_model": 1367, "layers": 1, "A_max_activation_noise": 0.001, "D_max_weight_noise": 0.0001, "B2_reorder_exact": true, "B_dense_obfuscation": true, "E_float32": true, "seconds_total": 24.1}
+parity: reference correct, 0.2 s per run
+  {"reference_correct": true, "seconds_per_run": 0.21, "d_model": 6, "layers": 1, "A_max_activation_noise": null, "D_max_weight_noise": null, "B2_reorder_exact": false, "B_dense_obfuscation": false, "E_float32": false, "seconds_total": 1.3}
+chains: reference correct, 0.0 s per run
+  {"reference_correct": true, "seconds_per_run": 0.01, "d_model": 10, "layers": 1, "A_max_activation_noise": null, "D_max_weight_noise": null, "B2_reorder_exact": false, "B_dense_obfuscation": false, "E_float32": false, "seconds_total": 0.0}
+graph: reference correct, 0.0 s per run
+  {"reference_correct": true, "seconds_per_run": 0.03, "d_model": 21, "layers": 3, "A_max_activation_noise": null, "D_max_weight_noise": null, "B2_reorder_exact": false, "B_dense_obfuscation": false, "E_float32": false, "seconds_total": 0.2}
+boolean_expressions: reference None, 0.1 s per run
+  {"reference_correct": null, "seconds_per_run": 0.08, "d_model": 73, "layers": 2, "A_max_activation_noise": 1e-05, "D_max_weight_noise": 1e-06, "B2_reorder_exact": true, "B_dense_obfuscation": true, "E_float32": true, "seconds_total": 4.3}
+dyck_languages: reference None, 0.0 s per run
+  {"reference_correct": null, "seconds_per_run": 0.02, "d_model": 24, "layers": 2, "A_max_activation_noise": 0.0001, "D_max_weight_noise": 1e-05, "B2_reorder_exact": true, "B_dense_obfuscation": true, "E_float32": true, "seconds_total": 1.2}
+clrs_lcs_length: reference None, 0.2 s per run
+  {"reference_correct": null, "seconds_per_run": 0.15, "d_model": 227, "layers": 4, "A_max_activation_noise": 1e-06, "D_max_weight_noise": 1e-08, "B2_reorder_exact": true, "B_dense_obfuscation": true, "E_float32": true, "seconds_total": 7.2}
+clrs_scc: reference None, 5.3 s per run
+  {"reference_correct": null, "seconds_per_run": 5.28, "d_model": 641, "layers": 7, "A_max_activation_noise": 1e-06, "D_max_weight_noise": 1e-07, "B2_reorder_exact": true, "B_dense_obfuscation": true, "E_float32": true, "seconds_total": 314.9}
+clrs_mst_prim: reference None, 0.3 s per run
+  {"reference_correct": null, "seconds_per_run": 0.29, "d_model": 43, "layers": 5, "A_max_activation_noise": null, "D_max_weight_noise": null, "B2_reorder_exact": true, "B_dense_obfuscation": false, "E_float32": false, "seconds_total": 1.8}
+sha256_original: reference correct, 0.5 s per run
+  {"reference_correct": true, "seconds_per_run": 0.49, "d_model": 353, "layers": 4, "A_max_activation_noise": 1e-14, "D_max_weight_noise": null, "B2_reorder_exact": false, "B_dense_obfuscation": false, "E_float32": false, "seconds_total": 7.2}
+sha256_k16: reference correct, 0.6 s per run
+  {"reference_correct": true, "seconds_per_run": 0.6, "d_model": 363, "layers": 6, "A_max_activation_noise": 1e-09, "D_max_weight_noise": 1e-14, "B2_reorder_exact": true, "B_dense_obfuscation": false, "E_float32": true, "seconds_total": 23.7}
+sha256_k8: reference correct, 0.8 s per run
+  {"reference_correct": true, "seconds_per_run": 0.83, "d_model": 369, "layers": 10, "A_max_activation_noise": 1e-07, "D_max_weight_noise": 1e-10, "B2_reorder_exact": true, "B_dense_obfuscation": true, "E_float32": true, "seconds_total": 47.5}
+
+| Network | reference correct | A: max activation noise | D: max weight noise | B2 reorder | B dense obfuscation | E float32 |
+|---|---|---:|---:|---|---|---|
+| maze | yes | 1e-04 | 1e-03 | exact | exact | exact |
+| hanoi | yes | 1e-02 | 1e-07 | exact | exact | exact |
+| checker | yes | 1e-03 | 1e-04 | exact | exact | exact |
+| parity | yes | < 1e-16 | < 1e-16 | breaks | breaks | breaks |
+| chains | yes | < 1e-16 | < 1e-16 | breaks | breaks | breaks |
+| graph | yes | < 1e-16 | < 1e-16 | breaks | breaks | breaks |
+| boolean_expressions | – | 1e-05 | 1e-06 | exact | exact | exact |
+| dyck_languages | – | 1e-04 | 1e-05 | exact | exact | exact |
+| clrs_lcs_length | – | 1e-06 | 1e-08 | exact | exact | exact |
+| clrs_scc | – | 1e-06 | 1e-07 | exact | exact | exact |
+| clrs_mst_prim | – | < 1e-16 | < 1e-16 | exact | breaks | breaks |
+| sha256_original | yes | 1e-14 | < 1e-16 | breaks | breaks | breaks |
+| sha256_k16 | yes | 1e-09 | 1e-14 | exact | breaks | exact |
+| sha256_k8 | yes | 1e-07 | 1e-10 | exact | exact | exact |

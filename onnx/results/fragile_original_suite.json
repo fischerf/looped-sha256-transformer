@@ -1,0 +1,196 @@
+{
+ "model": "sha256_original_f64_FRAGILE_not_for_use.onnx",
+ "metadata": {
+  "network": "sha256",
+  "loops_rule": "{\"const\": 0, \"lin\": 64, \"div\": 64, \"log2\": 0}",
+  "dtype": "float64",
+  "d_model": "353",
+  "workspace_tokens": "73",
+  "max_message_bytes": "1975",
+  "alphabet": "[\"\", \"0\", \"1\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\", \"8\", \"9\", \"a\", \"b\", \"c\", \"d\", \"e\", \"f\"]",
+  "layers": "4",
+  "weights": "sparse",
+  "warning": "FRAGILE, FOR RESEARCH ONLY: this network has no numerical headroom and gives wrong SHA-256 digests when a runtime changes the order of its additions (measured: ONNX Runtime with its default threading, 8 of 119 messages wrong). Do not use it to compute hashes; use the K = 8 model. See onnx/README.md."
+ },
+ "onnxruntime": "1.32.0",
+ "numpy": "2.5.5",
+ "python": "3.12.2",
+ "seed": 0,
+ "threads": 0,
+ "correct": 16,
+ "total": 17,
+ "seconds": 80.0,
+ "messages": [
+  {
+   "kind": "suite",
+   "bytes": 0,
+   "loops": 128,
+   "ok": true,
+   "seconds": 0.661,
+   "margin": 1.9999961853027344,
+   "message_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "max_abs_logit_diff_vs_runner": 5.245208740234375e-06
+  },
+  {
+   "kind": "suite",
+   "bytes": 3,
+   "loops": 128,
+   "ok": true,
+   "seconds": 0.632,
+   "margin": 1.9999961853027344,
+   "message_sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+   "max_abs_logit_diff_vs_runner": 3.337860107421875e-06
+  },
+  {
+   "kind": "suite",
+   "bytes": 18,
+   "loops": 128,
+   "ok": true,
+   "seconds": 0.971,
+   "margin": 1.9999967302594879,
+   "message_sha256": "d003ac33f9bdf53195c9ae2f0f14fb38e5269a6c23e943870483f31d7dd82d38",
+   "max_abs_logit_diff_vs_runner": 1.6348702560620154e-06
+  },
+  {
+   "kind": "suite",
+   "bytes": 24,
+   "loops": 128,
+   "ok": true,
+   "seconds": 1.162,
+   "margin": 1.9999980926513672,
+   "message_sha256": "d4192d3b01dfa9f5b08388f13e5c7492e3cfdc5611bf8c77784dc97523f03efb",
+   "max_abs_logit_diff_vs_runner": 1.430511474609375e-06
+  },
+  {
+   "kind": "suite",
+   "bytes": 43,
+   "loops": 128,
+   "ok": true,
+   "seconds": 1.459,
+   "margin": 1.9999961853027344,
+   "message_sha256": "d7a8fbb307d7809469ca9abcb0082e4f8d5651e46d3cdb762d02d0bf37c9e592",
+   "max_abs_logit_diff_vs_runner": 3.814697265625e-06
+  },
+  {
+   "kind": "suite",
+   "bytes": 1,
+   "loops": 128,
+   "ok": true,
+   "seconds": 0.734,
+   "margin": 1.9999961853027344,
+   "message_sha256": "084fed08b978af4d7d196a7446a86b58009e636b611db16211b65a9aadff29c5",
+   "max_abs_logit_diff_vs_runner": 3.814697265625e-06
+  },
+  {
+   "kind": "suite",
+   "bytes": 54,
+   "loops": 128,
+   "ok": true,
+   "seconds": 1.624,
+   "margin": 1.9999961853027344,
+   "message_sha256": "160bbf14b458c877b7049e7cb5771dd653930f97d20bdd8ee795c16062906233",
+   "max_abs_logit_diff_vs_runner": 3.814697265625e-06
+  },
+  {
+   "kind": "suite",
+   "bytes": 55,
+   "loops": 128,
+   "ok": true,
+   "seconds": 1.625,
+   "margin": 1.9999961853027344,
+   "message_sha256": "e7313d333c272e639f790978283f9eb392e843d0f29b7016828bb1daa4aac70b",
+   "max_abs_logit_diff_vs_runner": 1.9073486328125e-06
+  },
+  {
+   "kind": "suite",
+   "bytes": 56,
+   "loops": 192,
+   "ok": false,
+   "seconds": 2.559,
+   "margin": 1.9999961853027344,
+   "message_sha256": "4324d65f3c103567f5589c710bc08f8523f929a9272e3af36fc968e52abc6c27",
+   "got": "7a4bc0328f15c8acfe0a46e781775e146e58087f19b5ca63a601027e11e246ab",
+   "max_abs_logit_diff_vs_runner": 8.0
+  },
+  {
+   "kind": "suite",
+   "bytes": 57,
+   "loops": 192,
+   "ok": true,
+   "seconds": 2.5,
+   "margin": 1.9999980926513672,
+   "message_sha256": "35df609437dcfea3279283ab79fd554e2bf78f8f7ae2de532d8ee300b09e8f73",
+   "max_abs_logit_diff_vs_runner": 1.6689300537109375e-06
+  },
+  {
+   "kind": "suite",
+   "bytes": 63,
+   "loops": 192,
+   "ok": true,
+   "seconds": 2.813,
+   "margin": 1.9999961853027344,
+   "message_sha256": "81c80242132f230c3bd41b3e63bbcff16107339549214a99614ff26664625055",
+   "max_abs_logit_diff_vs_runner": 3.814697265625e-06
+  },
+  {
+   "kind": "suite",
+   "bytes": 64,
+   "loops": 192,
+   "ok": true,
+   "seconds": 2.721,
+   "margin": 1.9999961853027344,
+   "message_sha256": "39e3d7b6b5d075d37d053ad89b24b41bef4f3c29760c84447cab3f3be1882241",
+   "max_abs_logit_diff_vs_runner": 3.337860107421875e-06
+  },
+  {
+   "kind": "suite",
+   "bytes": 65,
+   "loops": 192,
+   "ok": true,
+   "seconds": 2.808,
+   "margin": 1.9999961853027344,
+   "message_sha256": "aacca6ff74fdbb296d165a45cecfa04e5127bc008770fbbdd48006f2d2fae95e",
+   "max_abs_logit_diff_vs_runner": 1.9073486328125e-06
+  },
+  {
+   "kind": "suite",
+   "bytes": 119,
+   "loops": 192,
+   "ok": true,
+   "seconds": 4.44,
+   "margin": 2.0,
+   "message_sha256": "9ce7368e4daf32341631b492e80359dc9f594b48453cd0dd5bf0b19279cc177e",
+   "max_abs_logit_diff_vs_runner": 0.0
+  },
+  {
+   "kind": "suite",
+   "bytes": 120,
+   "loops": 256,
+   "ok": true,
+   "seconds": 6.09,
+   "margin": 2.0,
+   "message_sha256": "7836b787757e95e58b3ca5aec90b1b004e8deba1e50e9675af9cabf1a13a04b5",
+   "max_abs_logit_diff_vs_runner": 0.0
+  },
+  {
+   "kind": "suite",
+   "bytes": 127,
+   "loops": 256,
+   "ok": true,
+   "seconds": 6.358,
+   "margin": 2.0,
+   "message_sha256": "a8d23e75d936f303d248888d9b165ee543f4cbafcad3c9dd2a79bd84faa11d07",
+   "max_abs_logit_diff_vs_runner": 0.0
+  },
+  {
+   "kind": "suite",
+   "bytes": 128,
+   "loops": 256,
+   "ok": true,
+   "seconds": 6.655,
+   "margin": 2.0,
+   "message_sha256": "d2742f1f4ac6bb7ca2b239ee18402ba8b3f9f8e652d2a72973c2b9ba11c08cf6",
+   "max_abs_logit_diff_vs_runner": 0.0
+  }
+ ]
+}

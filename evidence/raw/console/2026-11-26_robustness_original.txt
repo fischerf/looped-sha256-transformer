@@ -1,0 +1,49 @@
+A  noise sigma 1e-16: correct 3/3
+A  noise sigma 1e-15: correct 3/3
+A  noise sigma 1e-14: correct 3/3
+A  noise sigma 1e-13: correct 0/3
+A  noise sigma 1e-12: correct 0/3
+A  noise sigma 1e-11: correct 0/3
+A  noise sigma 1e-10: correct 0/3
+A  noise sigma 1e-9: correct 0/3
+A  noise sigma 1e-8: correct 0/3
+A  noise sigma 1e-7: correct 0/3
+A  noise sigma 1e-6: correct 0/3
+A  noise sigma 1e-5: correct 0/3
+A  noise sigma 1e-4: correct 0/3
+A  noise sigma 1e-3: correct 0/3
+A  noise sigma 1e-2: correct 0/3
+B  obfuscation seed 0: nonzero 0.0043 -> 1.0000; correct {'abc': False, '(empty)': False, 'Grüße aus München': False, 'xxxxxxxxxxxxxxxxxxxx': False}
+B  obfuscation seed 1: nonzero 0.0043 -> 1.0000; correct {'abc': False, '(empty)': False, 'Grüße aus München': False, 'xxxxxxxxxxxxxxxxxxxx': False}
+B  obfuscation seed 2: nonzero 0.0043 -> 1.0000; correct {'abc': False, '(empty)': False, 'Grüße aus München': False, 'xxxxxxxxxxxxxxxxxxxx': False}
+C  lane / constant             :  27 of 110 faults changed the digest
+C  lane / scratch              :  16 of  87 faults changed the digest
+C  lane / state                :  40 of  99 faults changed the digest
+C  other token / constant      :   2 of  53 faults changed the digest
+C  other token / scratch       :   0 of  20 faults changed the digest
+C  other token / state         :   0 of  31 faults changed the digest
+D  weight noise eps 1e-16: correct 0/3
+D  weight noise eps 1e-15: correct 0/3
+D  weight noise eps 1e-14: correct 0/3
+D  weight noise eps 1e-13: correct 0/3
+D  weight noise eps 1e-12: correct 0/3
+D  weight noise eps 1e-11: correct 0/3
+D  weight noise eps 1e-10: correct 0/3
+J:\Github\LoopedWSP\sha256\experiments\robustness.py:63: RuntimeWarning: overflow encountered in matmul
+  h = h + np.maximum(h @ L["W1"] + L["b1"], 0.0) @ L["W2"] + L["b2"]
+J:\Github\LoopedWSP\sha256\experiments\robustness.py:63: RuntimeWarning: invalid value encountered in matmul
+  h = h + np.maximum(h @ L["W1"] + L["b1"], 0.0) @ L["W2"] + L["b2"]
+D  weight noise eps 1e-9: correct 0/3
+D  weight noise eps 1e-8: correct 0/3
+D  weight noise eps 1e-7: correct 0/3
+D  weight noise eps 1e-6: correct 0/3
+D  weight noise eps 1e-5: correct 0/3
+D  weight noise eps 1e-4: correct 0/3
+D  weight noise eps 1e-3: correct 0/3
+D  weight noise eps 1e-2: correct 0/3
+
+real	3m39.172s
+user	0m0.000s
+sys	0m0.016s
+
+[exited with code 0]

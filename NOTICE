@@ -1,0 +1,9 @@
+looped-sha256-transformer
+Copyright 2026 Florian Fischer. All rights reserved.
+
+No license has been granted yet; the license is still to be decided. Until then, no permission to copy, modify or
+redistribute this work is given beyond what the law allows.
+
+This repository builds on Looped Weight-Space Programming (Elsayed, Heakl, Shaker, Khan, Khan and Claude Opus 5.5,
+MBZUAI, 2026; https://github.com/mbzuai-oryx/LoopedWSP), released under the MIT license. That project is not copied
+into this repository. It is referenced as the git submodule external/LoopedWSP and keeps its own license.

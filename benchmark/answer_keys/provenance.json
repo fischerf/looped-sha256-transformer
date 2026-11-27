@@ -1,0 +1,11 @@
+{
+ "source": "sha256\\limbs\\k8",
+ "seed": 2026,
+ "texts": [
+  "",
+  "abc",
+  "Gr\u00fc\u00dfe aus M\u00fcnchen \u2014 \u65e5\u672c\u8a9e \ud83d\ude42",
+  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "The quick brown fox jumps over the lazy dog"
+ ]
+}

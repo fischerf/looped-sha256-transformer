@@ -1,0 +1,3 @@
+[submodule "external/LoopedWSP"]
+	path = external/LoopedWSP
+	url = https://github.com/mbzuai-oryx/LoopedWSP

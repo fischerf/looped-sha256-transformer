@@ -1,0 +1,18 @@
+texts of [3, 55, 119, 247, 600] bytes
+
+transformer numpy CPU float64: 3 B 0.42s, 55 B 0.78s, 119 B 2.59s, 247 B 11.17s, 600 B 97.52s
+transformer torch CPU float64: 3 B 0.62s, 55 B 0.82s, 119 B 1.33s, 247 B 3.46s, 600 B 23.17s
+transformer torch GPU float64: 3 B 0.79s, 55 B 0.79s, 119 B 1.24s, 247 B 2.04s, 600 B 9.31s
+transformer torch GPU float32: 3 B 0.80s WRONG, 55 B 0.79s WRONG, 119 B 1.53s WRONG, 247 B 1.96s WRONG, 600 B 3.99s WRONG
+
+| | 3 B (128 loops) | 55 B (128 loops) | 119 B (192 loops) | 247 B (320 loops) | 600 B (704 loops) |
+|---|---:|---:|---:|---:|---:|
+| hashlib (C, OpenSSL) | 0.67 µs | 0.68 µs | 0.73 µs | 0.76 µs | 0.97 µs |
+| SHA-256 in pure Python | 164.42 µs | 179.75 µs | 346.24 µs | 664.43 µs | 1.6 ms |
+| transformer numpy CPU float64 | 424.4 ms (×6e+05) | 775.8 ms (×1e+06) | 2.59 s (×4e+06) | 11.17 s (×1e+07) | 97.52 s (×1e+08) |
+| transformer torch CPU float64 | 615.9 ms (×9e+05) | 817.0 ms (×1e+06) | 1.33 s (×2e+06) | 3.46 s (×5e+06) | 23.17 s (×2e+07) |
+| transformer torch GPU float64 | 793.1 ms (×1e+06) | 789.7 ms (×1e+06) | 1.24 s (×2e+06) | 2.04 s (×3e+06) | 9.31 s (×1e+07) |
+| transformer torch GPU float32 | 797.3 ms, wrong | 794.8 ms, wrong | 1.53 s, wrong | 1.96 s, wrong | 3.99 s, wrong |
+| counted FLOPs per hash (runner/flops.py) | 8.2e+09 | 1.4e+10 | 3.2e+10 | 9.4e+10 | 4.9e+11 |
+
+[exited with code 0]

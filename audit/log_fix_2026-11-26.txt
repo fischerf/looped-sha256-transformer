@@ -1,0 +1,23 @@
+parity: reference correct, 0.2 s per run
+  {"reference_correct": true, "seconds_per_run": 0.15, "d_model": 6, "layers": 1, "A_max_activation_noise": 0.0001, "D_max_weight_noise": 1e-05, "B2_reorder_exact": true, "B_dense_obfuscation": true, "E_float32": true, "seconds_total": 10.1}
+chains: reference correct, 0.0 s per run
+  {"reference_correct": true, "seconds_per_run": 0.01, "d_model": 10, "layers": 1, "A_max_activation_noise": 1e-05, "D_max_weight_noise": 0.0001, "B2_reorder_exact": true, "B_dense_obfuscation": true, "E_float32": true, "seconds_total": 0.1}
+graph: reference correct, 0.0 s per run
+  {"reference_correct": true, "seconds_per_run": 0.05, "d_model": 21, "layers": 3, "A_max_activation_noise": 1e-05, "D_max_weight_noise": 0.1, "B2_reorder_exact": true, "B_dense_obfuscation": true, "E_float32": true, "seconds_total": 1.9}
+
+| Network | reference correct | A: max activation noise | D: max weight noise | B2 reorder | B dense obfuscation | E float32 |
+|---|---|---:|---:|---|---|---|
+| maze | yes | 1e-04 | 1e-03 | exact | exact | exact |
+| hanoi | yes | 1e-02 | 1e-07 | exact | exact | exact |
+| checker | yes | 1e-03 | 1e-04 | exact | exact | exact |
+| parity | yes | 1e-04 | 1e-05 | exact | exact | exact |
+| chains | yes | 1e-05 | 1e-04 | exact | exact | exact |
+| graph | yes | 1e-05 | 1e-01 | exact | exact | exact |
+| boolean_expressions | – | 1e-05 | 1e-06 | exact | exact | exact |
+| dyck_languages | – | 1e-04 | 1e-05 | exact | exact | exact |
+| clrs_lcs_length | – | 1e-06 | 1e-08 | exact | exact | exact |
+| clrs_scc | – | 1e-06 | 1e-07 | exact | exact | exact |
+| clrs_mst_prim | – | < 1e-16 | < 1e-16 | exact | breaks | breaks |
+| sha256_original | yes | 1e-14 | < 1e-16 | breaks | breaks | breaks |
+| sha256_k16 | yes | 1e-09 | 1e-14 | exact | breaks | exact |
+| sha256_k8 | yes | 1e-07 | 1e-10 | exact | exact | exact |

@@ -1,0 +1,10 @@
+numpy 2.4.6, torch 2.8.0+cu126 (CPU, 8 threads)
+
+| Network | Texts | numpy32 (runner) | numpy32q | torch32 (CPU) | wrong: numpy32 / numpy32q / torch32 (bytes) |
+|---|---|---:|---:|---:|---|
+| k32 | robustness texts | 0 / 4 | 0 / 4 | 0 / 4 | 3, 0, 20, 120 / 3, 0, 20, 120 / 3, 0, 20, 120 |
+| k32 | ladder texts | 0 / 4 | 0 / 4 | 0 / 4 | 0, 3, 39, 56 / 0, 3, 39, 56 / 0, 3, 39, 56 |
+| k16 | robustness texts | 0 / 4 | 4 / 4 | 4 / 4 | 3, 0, 20, 120 / none / none |
+| k16 | ladder texts | 0 / 4 | 3 / 4 | 3 / 4 | 0, 3, 39, 56 / 56 / 56 |
+| k8 | robustness texts | 4 / 4 | 4 / 4 | 4 / 4 | none / none / none |
+| k8 | ladder texts | 4 / 4 | 4 / 4 | 4 / 4 | none / none / none |

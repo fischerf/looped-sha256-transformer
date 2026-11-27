@@ -1,0 +1,272 @@
+## Recorded
+2026-11-26T13:10:23.803629+01:00
+
+## Git commit
+5a45772d94162143d9c5c0b575e104e612913740 Thu Nov 26 12:54:26 2026 +0100 sha256: limb family with designable headroom; paper draft revised
+
+## Git status (uncommitted changes)
+?? evidence/
+
+## OS
+Windows-11-10.0.26300-SP0 | 10.0.26300 | AMD64
+
+## CPU
+Name                      : 11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz
+NumberOfCores             : 8
+NumberOfLogicalProcessors : 16
+MaxClockSpeed             : 2304
+
+## GPUs (Windows)
+Name          : AMD Radeon RX 7900 XTX
+DriverVersion : 32.0.31021.5001
+AdapterRAM    : 4293918720
+
+Name          : Intel(R) UHD Graphics
+DriverVersion : 30.0.101.1029
+AdapterRAM    : 1073741824
+
+Name          : NVIDIA GeForce RTX 3060 Laptop GPU
+DriverVersion : 32.0.16.1074
+AdapterRAM    : 4293918720
+
+## Memory
+68448727040
+
+## nvidia-smi
+Thu Nov 26 13:10:26 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 610.74                 KMD Version: 610.74        CUDA UMD Version: 13.3     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 3060 ...  WDDM  |   00000000:01:00.0  On |                  N/A |
+| N/A   63C    P3             23W /  105W |    1801MiB /   6144MiB |     29%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            1744    C+G   C:\Windows\explorer.exe               N/A      |
+|    0   N/A  N/A            6212    C+G   ...Chrome\Application\chrome.exe      N/A      |
+|    0   N/A  N/A            7444    C+G   ...ta\Local\Programs\Zed\Zed.exe      N/A      |
+|    0   N/A  N/A            8540    C+G   ...IA app\CEF\NVIDIA Overlay.exe      N/A      |
+|    0   N/A  N/A           10564    C+G   ...UI3Apps\PowerToys.Peek.UI.exe      N/A      |
+|    0   N/A  N/A           10636    C+G   ...indows\System32\ShellHost.exe      N/A      |
+|    0   N/A  N/A           11304    C+G   ...Chrome\Application\chrome.exe      N/A      |
+|    0   N/A  N/A           13520    C+G   ...2txyewy\CrossDeviceResume.exe      N/A      |
+|    0   N/A  N/A           14248    C+G   ....0.4370.33\msedgewebview2.exe      N/A      |
+|    0   N/A  N/A           15480    C+G   ..._cw5n1h2txyewy\SearchHost.exe      N/A      |
+|    0   N/A  N/A           15548    C+G   ...y\StartMenuExperienceHost.exe      N/A      |
+|    0   N/A  N/A           15608    C+G   ...IA app\CEF\NVIDIA Overlay.exe      N/A      |
+|    0   N/A  N/A           17068    C+G   ...8bbwe\PhoneExperienceHost.exe      N/A      |
+|    0   N/A  N/A           18396    C+G   ....0.4370.33\msedgewebview2.exe      N/A      |
+|    0   N/A  N/A           18952    C+G   ...App_cw5n1h2txyewy\LockApp.exe      N/A      |
+|    0   N/A  N/A           21700    C+G   ...5n1h2txyewy\TextInputHost.exe      N/A      |
+|    0   N/A  N/A           22000    C+G   ...D\CNext\CNext\AMDRSSrcExt.exe      N/A      |
+|    0   N/A  N/A           22272    C+G   ...Toys\PowerToys.FancyZones.exe      N/A      |
+|    0   N/A  N/A           22464    C+G   ...8bbwe\Microsoft.CmdPal.UI.exe      N/A      |
+|    0   N/A  N/A           23352    C+G   ...xyewy\ShellExperienceHost.exe      N/A      |
+|    0   N/A  N/A           26808    C+G   ...Files\Notepad++\notepad++.exe      N/A      |
++-----------------------------------------------------------------------------------------+
+
+## hipInfo
+--------------------------------------------------------------------------------
+device#                           0
+Name:                             AMD Radeon RX 7900 XTX
+pciBusID:                         7
+pciDeviceID:                      0
+pciDomainID:                      0
+multiProcessorCount:              48
+maxThreadsPerMultiProcessor:      2048
+isMultiGpuBoard:                  0
+clockRate:                        2371 Mhz
+memoryClockRate:                  1250 Mhz
+memoryBusWidth:                   384
+totalGlobalMem:                   23.98 GB
+totalConstMem:                    2147483647
+sharedMemPerBlock:                64.00 KB
+canMapHostMemory:                 1
+regsPerBlock:                     196608
+warpSize:                         32
+l2CacheSize:                      6291456
+computeMode:                      0
+maxThreadsPerBlock:               1024
+maxThreadsDim.x:                  1024
+maxThreadsDim.y:                  1024
+maxThreadsDim.z:                  1024
+maxGridSize.x:                    2147483647
+maxGridSize.y:                    65536
+maxGridSize.z:                    65536
+major:                            11
+minor:                            0
+concurrentKernels:                1
+cooperativeLaunch:                0
+cooperativeMultiDeviceLaunch:     0
+isIntegrated:                     0
+maxTexture1D:                     16384
+maxTexture2D.width:               16384
+maxTexture2D.height:              16384
+maxTexture3D.width:               2048
+maxTexture3D.height:              2048
+maxTexture3D.depth:               2048
+hostNativeAtomicSupported:        0
+isLargeBar:                       0
+asicRevision:                     0
+maxSharedMemoryPerMultiProcessor: 64.00 KB
+clockInstructionRate:             1000.00 Mhz
+arch.hasGlobalInt32Atomics:       1
+arch.hasGlobalFloatAtomicExch:    1
+arch.hasSharedInt32Atomics:       1
+arch.hasSharedFloatAtomicExch:    1
+arch.hasFloatAtomicAdd:           1
+arch.hasGlobalInt64Atomics:       1
+arch.hasSharedInt64Atomics:       1
+arch.hasDoubles:                  1
+arch.hasWarpVote:                 1
+arch.hasWarpBallot:               1
+arch.hasWarpShuffle:              1
+arch.hasFunnelShift:              0
+arch.hasThreadFenceSystem:        1
+arch.hasSyncThreadsExt:           0
+arch.hasSurfaceFuncs:             0
+arch.has3dGrid:                   1
+arch.hasDynamicParallelism:       0
+gcnArchName:                      gfx1100
+maxAvailableVgprsPerThread:       256 DWORDs
+peers:                            
+non-peers:                        device#0 
+
+memInfo.total:                    23.98 GB
+memInfo.free:                     23.84 GB (99%)
+
+## Python
+3.12.2 (tags/v3.12.2:6abddd9, Feb  6 2024, 21:26:36) [MSC v.1937 64 bit (AMD64)]
+executable: ~\.venvs\torch-rocm\Scripts\python.exe
+
+## pip freeze
+filelock==4.3.1
+fsspec==2026.9.0
+Jinja2==3.1.6
+MarkupSafe==3.0.4
+mpmath==1.3.0
+networkx==3.7
+numpy==2.5.5
+rocm @ https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm-7.2.1.tar.gz#sha256=9084902eaa69213a00a90784ad89e6e5fe73c702df0cc6cc3a70d777c7a6142b
+rocm-sdk-core @ https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm_sdk_core-7.2.1-py3-none-win_amd64.whl#sha256=f68989d48df71cbfc3cb68bf705dc37c0f56e9666feddb59a1a0f5ff7539fe1c
+rocm-sdk-devel @ https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm_sdk_devel-7.2.1-py3-none-win_amd64.whl#sha256=19e6ee67e13432b7c1e8a4077df795dcb1239546ae314700c4b4d97e5b4b8f63
+rocm-sdk-libraries-custom @ https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm_sdk_libraries_custom-7.2.1-py3-none-win_amd64.whl#sha256=c7fe0b0731af8896093ff69e11496830d3cb6a4aed73e895c60b7cbdc200be92
+setuptools==84.2.1
+sympy==1.14.0
+torch @ https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/torch-2.9.1%2Brocm7.2.1-cp312-cp312-win_amd64.whl#sha256=e88bf270163b48f7f27f7ea3db5ffb3be4ba107301933022bcb3c6ddedfeeabb
+typing_extensions==4.16.0
+
+## torch (GPU 0 visible)
+{"torch": "2.9.1+rocm7.2.1", "cuda": null, "hip": "7.2.53211-158bd99533", "available": true, "devices": ["AMD Radeon RX 7900 XTX"]}
+
+## numpy
+{
+  "Compilers": {
+    "c": {
+      "name": "msvc",
+      "linker": "link",
+      "version": "19.44.35230",
+      "commands": "cl"
+    },
+    "cython": {
+      "name": "cython",
+      "linker": "cython",
+      "version": "3.3.1",
+      "commands": "cython"
+    },
+    "c++": {
+      "name": "msvc",
+      "linker": "link",
+      "version": "19.44.35230",
+      "commands": "cl"
+    }
+  },
+  "Machine Information": {
+    "host": {
+      "cpu": "x86_64",
+      "family": "x86_64",
+      "endian": "little",
+      "system": "windows"
+    },
+    "build": {
+      "cpu": "x86_64",
+      "family": "x86_64",
+      "endian": "little",
+      "system": "windows"
+    }
+  },
+  "Build Dependencies": {
+    "blas": {
+      "name": "scipy-openblas",
+      "found": true,
+      "version": "0.3.34.237.2",
+      "detection method": "pkgconfig",
+      "include directory": "C:/Users/runneradmin/AppData/Local/Temp/cibw-run-4tkbs59h/cp312-win_amd64/build/venv/Lib/site-packages/scipy_openblas64/include",
+      "lib directory": "C:/Users/runneradmin/AppData/Local/Temp/cibw-run-4tkbs59h/cp312-win_amd64/build/venv/Lib/site-packages/scipy_openblas64/lib",
+      "openblas configuration": "OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=24",
+      "pc file directory": "D:/a/numpy-release/numpy-release/.openblas"
+    },
+    "lapack": {
+      "name": "scipy-openblas",
+      "found": true,
+      "version": "0.3.34.237.2",
+      "detection method": "pkgconfig",
+      "include directory": "C:/Users/runneradmin/AppData/Local/Temp/cibw-run-4tkbs59h/cp312-win_amd64/build/venv/Lib/site-packages/scipy_openblas64/include",
+      "lib directory": "C:/Users/runneradmin/AppData/Local/Temp/cibw-run-4tkbs59h/cp312-win_amd64/build/venv/Lib/site-packages/scipy_openblas64/lib",
+      "openblas configuration": "OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=24",
+      "pc file directory": "D:/a/numpy-release/numpy-release/.openblas"
+    }
+  },
+  "Python Information": {
+    "path": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\build-env-sczvyqrc\\Scripts\\python.exe",
+    "version": "3.12"
+  },
+  "SIMD Extensions": {
+    "baseline": [
+      "X86_V2"
+    ],
+    "found": [
+      "X86_V3"
+    ]
+  }
+}
+~\.venvs\torch-rocm\Lib\site-packages\numpy\__config__.py:155: UserWarning: Install `pyyaml` for better output
+  warnings.warn("Install `pyyaml` for better output", stacklevel=1)
+
+## hipcc
+HIP version: 7.2.53211-158bd99533
+AMD clang version 22.0.0git (https://github.com/ROCm/llvm-project.git d6e2ccedeaf305be049cf7d11dbf039aa10cc5eb+PATCHED:093518e8e59892fbc4b55b6652dec090672d32ff)
+Target: x86_64-pc-windows-msvc
+Thread model: posix
+InstalledDir: ~\.venvs\torch-rocm\Lib\site-packages\_rocm_sdk_core\lib\llvm\bin
+
+## gcc (MSYS2 ucrt64)
+gcc.exe (Rev5, Built by MSYS2 project) 15.1.0
+Copyright (C) 2025 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+## OpenSSL (MSYS2 ucrt64)
+OpenSSL 3.5.0 8 Apr 2025 (Library: OpenSSL 3.5.0 8 Apr 2025)
+built on: Wed Apr  9 05:19:40 2025 UTC
+platform: mingw64
+options:  bn(64,64)
+compiler: gcc -m64 -Wall -O3 -DL_ENDIAN -DOPENSSL_PIC -DUNICODE -D_UNICODE -DWIN32_LEAN_AND_MEAN -D_MT -DOPENSSL_BUILDING_OPENSSL -DZLIB -DZLIB_SHARED -DNDEBUG -DOPENSSLBIN="\\"/ucrt64/bin\\""
+OPENSSLDIR: "/ucrt64/etc/ssl"
+ENGINESDIR: "/ucrt64/lib/engines-3"
+MODULESDIR: "/ucrt64/lib/ossl-modules"
+Seeding source: os-specific
+CPUINFO: OPENSSL_ia32cap=0xfffaf38fffebffff:0x18405fc6f3bfa7a9:0x00000000bc100510:0x0000000000000000:0x0000000000000000
+
+## Environment variables (GPU selection)
+CUDA_VISIBLE_DEVICES=1
+HIP_VISIBLE_DEVICES=0

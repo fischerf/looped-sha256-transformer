@@ -1,0 +1,62 @@
+Novelty survey, 2026-11-27 (arXiv API; full texts via arxiv.org/pdf, pdftotext, case-insensitive regex counts).
+Queries: ti/abs "weight-space programming" and "weight space programming", "looped weight-space", "LoopedWSP",
+"SHA-256"/"SHA256" AND transformer, "hash function" AND transformer AND weights, cryptographic AND transformer AND
+hand, "looped transformer" AND hash, "compiled transformer" AND cryptograph: 77 unique papers. The 30 papers
+without weight-space programming were judged from title and abstract (all off-topic: blockchain, watermarking,
+malware detection, quantum cryptography, ...). The papers below were searched in full text; every hit for sha,
+crypto and looped was read in context. Result: none builds SHA-256 or another cryptographic function.
+Columns: sha = sha-256/sha-1/sha-3 mentions, hash, crypto = cryptograph/cipher, looped = looped/weight-sharing/
+weight-tied/recurrent, 16bit = float16/bfloat16, precision = numerical precision/float64/bit-exact.
+Further checks: Loom (arXiv 2604.08816) and its repository mkturkcan/Loom (no SHA-256 or cryptographic program),
+ALTA (arXiv 2410.18077, no SHA-256 or hash).
+
+arXiv id      words sha hash crypto looped 16bit prec  title
+1506.04449     6013   0   71      0      7     0    1  Compressing Convolutional Neural Networks
+2507.11137    10769   2   71      1      1     0    0  Hashed Watermark as a Filter: Defeating Forging and Overwriting Attacks in Weight-based Neural Network Watermarking
+2611.05341    11015   0    0      1      0     0    0  Weight-space programming for auditing clinical decision networks
+2611.04268     3281   0    0      0      0     0    0  Weight-Space Programming for Improving Image-Restoration Diffusion Models: Technical Conjectures and a Recursive Improvement Loop
+2611.08070    10045   0    1      0      0     0    0  Can an LLM Actually Reason and Program about Neural Network's Weights or is it just memorization on steroids? Exploring "Weight-Space Programming"
+2611.07319     3819   0    3      0      1     0    0  WeightLoop: Weight-Space Programming with Experimental Feedback
+2611.09382    10102   0    0      0      2    33    0  Exploring Weight-Space Programming: Capabilities, Generalization, and Limitations
+2611.09271    24271   0    0      0      2     0    0  Zero-Shot Weight-Space Programming Across a Difficulty-Graded Ladder of Two-Player Games
+2611.09559     5895   0    1      0      0     0    0  Can a Language Model Write the Weights? An Empirical Study of LLM-Written Scoring Networks for Column Generation and MILP Branching, with a Bus-Driver Scheduling Application
+2611.09376    12578   1   10      0      0     0    0  Can LLMs Debug Robots by Editing Their Weights?
+2611.12954     7205   0    0      0      0     0    0  Physics2Weight: Direct Neural Network Architecture and Weight Generation from Physical Laws Using Large Language Models
+2611.11604     9196   0    0      0      0     0    0  Weight-Space Programming of Policies and Their Verification via Model Checking
+2611.11537     9549   0    0      0      0     0    0  Weight-Space Programming of Variational Quantum Circuits: Large Language Models Write Quantum Circuit Parameters Without an Optimizer
+2611.12066     8166   0    0      0      1     0    0  Weight-Space Programming for Medical Imaging: Do We Still Need Training Data?
+2611.13758     7373   0    0      0      0     0    0  Mixed Signals: Weight-Space Programming for EEG and ECG
+2611.14210    15473   0    2      0      0    27    3  Tree-Ising: Repairing Language Models with Bit-Level Ising Edits
+2611.17395     5895   0    0      0      0     0    0  Can LLMs Write Backdoors? An Empirical Security Study of Weight-Space Programming
+2611.16981    19417   0    0      0     20     0    0  Compiling Known Rules into Compact Neural Agents: Weight-Space Programming on Unseen Games
+2611.18114    21372   0    5      0      1     0    3  Interpretable weight-space programming builds transparent transformers and brain encoding models
+2611.18553     5184   0    3      1      0     0    0  WeightBench: Evaluating Language Models as Weight-Space Programmers
+2611.19292    14866   1    0      1      0     0    0  Zero-Shot Weight-Space Programming for Prediction and Classification of Target Variables in Structured Datasets
+2611.20174    14335   2    2      0      0     0    0  Weights & Caches: LLMs Can Program Tabular Foundation Models
+2611.21958    17897   0    0      0      0     0    0  Weight-space programming for tractor guidance controller: large language models natively write neural network weights that steer a real tractor
+2611.21449     8177   0    0      0      0     0    0  Replicating and Extending Weight-Space Programming: Frontier LLMs Compile Programs into Weights and Read Input Layers
+2611.20953    30120   0    0      0      1     4    1  Same Fix, Different Weights: Replicating Weight-Space Programming with Claude
+2611.20566     5892   0    0      0      0     2    0  Weight-Space Programming Changes How an LLM Uses Python for Computational Biology
+2611.21432     1889   0    0      0      0     0    0  Just sort it! A note on the LP behind rank-one anti-loop edits
+2611.23615     8038   0    0      0      0    17    0  Weight Space Programming for Vision Language Model Repair
+2611.22228    15716   0    0      0      0     0    1  What Does Weight-Space Programming Add to Diffusion Editing? Program Construction versus Score-Guided Refinement
+2611.22055    17548   0    7      0      1     0    0  Weight-Space Programming Doesn't Need Transformers
+2611.22013    42048   0    0      0      0     0    0  Weight-Space Programming for Materials Science
+2611.24330     8402   0    0      0      0     0    0  Can Weight-Space Programming Alter Learned Ethical Priorities?
+2611.26841    20794   0    0      0      0     3    0  Weight-Space Programming Writes In-Context Learning and Matches Fine-Tuning in Language Models
+2611.26408    16202   0    1      0      0     0    0  Training Vision Models for LLM-Driven Weight-Space Programming
+2611.25476    19050   0    0      0      2     0    0  WeightCode: Installing New Capabilities into Neural Networks via Weight-Space Programming
+2611.27425    10166   0    0      0      0     3    0  TrojanMaxxing: One-shotting VLM Backdoors with Weight-Space Programming
+2611.27089     9461   0    1      0      1     2    0  Writing Weights or Training Them? Spatial Reasoning through Weight-Space Programming and Low-Rank Adaptation
+2611.27079    16618   0    1      0      0     0    0  Weight-space programming and mechanistic interpretability for model editing in particle physics
+2611.27920     7573   0    1      0      0     0    0  Autonomous Parameter Surgery: How LLMs Implant Selective Backdoors into Language Models
+2611.28833    11793   0    1      0      0     2    0  Self-WSP: Can Language Models Improve Themselves Through Weight-Space Programming?
+2611.29455     3821   0    0      0      1     1    0  PAWP-TTS: Phoneme-Aware Weight Programming for Compact Bilingual English-Nepali Speech Synthesis
+2611.31233    32880   0    1      0      0     0    3  TowerBridge: Bridging the Dual-Encoder Modality Gap via Weight-Space Programming
+2611.29882    19190   1    0      0      0    15    1  Reparameterizing Your Object Detectors for Weight Space Programming
+2611.31117    32590   0    2      0      0     0    0  Self-Upgrading Embodied Agents
+2611.33031    11405   0    0      0      0     0    0  Can a Frontier LLM Repair a Quantized Network by Tool-Free Weight-Space Programming?
+2611.31715     1841   0    0      0      0     0    0  Sparks of Weight-Space Programming for Robot Foundation Models
+2611.34612    14646   0    2      0      9     1    0  Do We Really Need an LLM for Weight-Space Programming? A Deterministic Forward-Only Paradigm and Its Capability Boundaries
+2611.33973    10796   0    0      0      0     0    0  Kolpona: An Agentic Framework with Gradient-Free Neuron Programming for RTL Generation
+2611.33972    20550   0    0      0      0     1    0  Fine-Tuning Without Gradients? Closed-Form, LLM-Written Classifiers on a Frozen Encoder

@@ -1,0 +1,25 @@
+onnxruntime 1.24.1 (Python 3.12.2, Windows-11-10.0.26300-SP0); 17 messages per cell
+sha256_k8_f32.onnx         threads 0  all       17/17
+sha256_k8_f32.onnx         threads 0  extended  17/17
+sha256_k8_f32.onnx         threads 0  basic     17/17
+sha256_k8_f32.onnx         threads 0  disabled  17/17
+sha256_k8_f32.onnx         threads 1  all       17/17
+sha256_k8_f32.onnx         threads 1  extended  17/17
+sha256_k8_f32.onnx         threads 1  basic     17/17
+sha256_k8_f32.onnx         threads 1  disabled  17/17
+sha256_k8_f64.onnx         threads 0  all       17/17
+sha256_k8_f64.onnx         threads 0  extended  17/17
+sha256_k8_f64.onnx         threads 0  basic     17/17
+sha256_k8_f64.onnx         threads 0  disabled  17/17
+sha256_k8_f64.onnx         threads 1  all       17/17
+sha256_k8_f64.onnx         threads 1  extended  17/17
+sha256_k8_f64.onnx         threads 1  basic     17/17
+sha256_k8_f64.onnx         threads 1  disabled  17/17
+sha256_original_f64.onnx   threads 0  all       16/17
+sha256_original_f64.onnx   threads 0  extended  16/17
+sha256_original_f64.onnx   threads 0  basic     16/17
+sha256_original_f64.onnx   threads 0  disabled  16/17
+sha256_original_f64.onnx   threads 1  all       17/17
+sha256_original_f64.onnx   threads 1  extended  17/17
+sha256_original_f64.onnx   threads 1  basic     17/17
+sha256_original_f64.onnx   threads 1  disabled  17/17
