@@ -12,6 +12,8 @@ a str as UTF-8 and then makes one token per byte, so here the same tokens are ma
 
 The messages run in an order shuffled with the seed, so a partial run covers the whole range of lengths. Each result
 is appended as one JSON line at once, and a rerun with the same --out skips what is already there (resumable).
+--budget-s ends a segment cleanly: no new message is started after that many seconds (random_messages_campaign.py
+runs whole test plans in such segments).
 Only the digest, a flag and the time are stored; a wrong message is stored in hex as well, to reproduce it.
 """
 import argparse
@@ -91,6 +93,7 @@ def main():
     ap.add_argument("--seed", type=int, default=20261128)
     ap.add_argument("--out")
     ap.add_argument("--limit", type=int, help="stop after this many new messages (timing)")
+    ap.add_argument("--budget-s", type=float, help="start no new message after this many seconds (segmented runs)")
     ap.add_argument("--summary", nargs="+")
     a = ap.parse_args()
     if a.summary:
@@ -132,6 +135,10 @@ def main():
     n_ok = n_run = 0
     t_all = time.perf_counter()
     for L, r in todo:
+        if a.budget_s is not None and time.perf_counter() - t_all > a.budget_s:
+            print(f"budget of {a.budget_s:.0f} s reached: {n_run} run in this segment, "
+                  f"{len(todo) - n_run} left; rerun the same command to continue", flush=True)
+            break
         msg = message(a.seed, L, r)
         T = np.asarray(byte_tokens(msg, ws), dtype=np.int64)
         R = looped.loops(net["cfg"]["loops"], T.shape[0])
