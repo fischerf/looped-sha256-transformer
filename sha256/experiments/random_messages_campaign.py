@@ -8,7 +8,7 @@
 A segment works through the plan's tests in order, resuming each one from its JSON-lines file, and stops starting
 new messages when its budget is used up (the message in progress finishes: at most about a minute on the longest
 messages). After each segment the GPU rests for --pause-s seconds. The plan's defaults: on the RX 7900 XTX 20-minute
-segments and 10-minute pauses, because the card runs too hot otherwise (the user's instruction, 2026-11-28).
+segments and 1-minute pauses, because the card runs too hot otherwise (the user's instruction, 2026-11-28).
 To stop after the current segment, create random_messages/STOP (it is removed at the next start); stopping by force
 loses at most the message in progress. Run the same command again to continue.
 Every segment appends one line to random_messages/segments_<plan>.txt and its console output to the test's log.
@@ -32,7 +32,7 @@ N_LENGTHS = 1976                                        # every length 0..1975, 
 
 PLANS = {
     "xtx-float64": {"python": ROCM_PY, "env": {"HIP_VISIBLE_DEVICES": "0", "CUDA_VISIBLE_DEVICES": "0"},
-                    "budget_s": 1200, "pause_s": 600,
+                    "budget_s": 1200, "pause_s": 60,
                     "tests": [("original_torch64_all_lengths", "..", "torch64"),
                               ("k8_torch64_all_lengths", "../limbs/k8", "torch64"),
                               ("k8_bp_torch64_all_lengths", "../limbs/k8_bp", "torch64")]},
