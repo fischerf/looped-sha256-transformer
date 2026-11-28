@@ -204,7 +204,9 @@ limit of K = 8 (above).
 ### Also in this repository
 
 - **The networks as ONNX files** ([`onnx/`](onnx/)): one self-contained file per network (weights, tokenizer, loop
-  and readout), usable from any language with an ONNX runtime; message bytes in, digest out. K = 8 is correct on all
+  and readout), usable from any language with an ONNX runtime; message bytes in, digest out. The files are small:
+  414 kB for K = 8 in float64 and 315 kB in float32 (413,590 and 315,267 bytes), because the 24,286 nonzero weights
+  are stored sparsely. K = 8 is correct on all
   119 test messages up to 1,975 bytes, in float64 and float32, on ONNX Runtime's CPU path (its GPU paths are
   untested; with the runner's fused GPU attention, K = 8 in float32 fails above 1,600 bytes). The original network, exported the same way in
   float64, is wrong on 8 of 119 with ONNX Runtime's default threading and right with one thread: float64 alone does

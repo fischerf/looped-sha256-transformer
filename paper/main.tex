@@ -485,7 +485,8 @@ between 1{,}600 and 1{,}694 bytes was not narrowed down. In float64 (the runner'
 \end{itemize}
 
 \paragraph{float64 is not enough: an ONNX export.} We exported the networks to self-contained ONNX files (tokenizer,
-loop and readout in the graph; \code{onnx/}) and ran them in ONNX Runtime 1.32.0 on the CPU, with default settings,
+loop and readout in the graph; \code{onnx/}); with sparse weights, the file of $\K = 8$ has 414\,kB in float64 and
+315\,kB in float32. We ran them in ONNX Runtime 1.32.0 on the CPU, with default settings,
 on 119 messages: 17 fixed ones, 100 random ones of up to 300 bytes and two of 600 and 1{,}975 bytes.
 \begin{itemize}
   \item $\K = 8$ is correct on all 119, in float64 and in float32. On the 17 fixed messages its float64 logits are

@@ -3,17 +3,17 @@
 Author: [Florian Fischer](https://fischerf.github.io/) ([GitHub](https://github.com/fischerf/)). All rights reserved; the license is still
 to be decided (see `NOTICE`).
 
-A network is exported to **one self-contained ONNX file** (about 0.3–0.4 MB). The file holds the weights, the
+A network is exported to **one self-contained ONNX file** of only 315–414 kB. The file holds the weights, the
 tokenizer, the loop and the readout, so any ONNX runtime can run it: message bytes in, SHA-256 hex digest out. No
 code from this repository is needed to use it; ONNX Runtime exists for Python, C, C++, C#, Java, JavaScript (Node.js
 and the browser), Rust and others.
 
 The models to use are in [`models/`](models/):
 
-| File | Network | Precision | Status |
-|---|---|---|---|
-| [`models/sha256_k8_f64.onnx`](models/) | limb network K = 8 | float64 | **recommended**: correct in every runtime and setting tested |
-| [`models/sha256_k8_f32.onnx`](models/) | limb network K = 8 | float32 | correct in every runtime and setting tested (CPU only); also runs where float64 kernels are missing, but see the warning on long messages below |
+| File | Network | Precision | Size | Status |
+|---|---|---|---|---|
+| [`models/sha256_k8_f64.onnx`](models/) | limb network K = 8 | float64 | 413,590 bytes | **recommended**: correct in every runtime and setting tested |
+| [`models/sha256_k8_f32.onnx`](models/) | limb network K = 8 | float32 | 315,267 bytes | correct in every runtime and setting tested (CPU only); also runs where float64 kernels are missing, but see the warning on long messages below |
 
 > **Not for use:** [`research_only/sha256_original_f64_FRAGILE_not_for_use.onnx`](research_only/) is the original
 > network, exported only so that the finding below can be reproduced. It gives **wrong digests** in ONNX Runtime with
