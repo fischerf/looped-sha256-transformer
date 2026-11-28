@@ -11,3 +11,4 @@ package-lock.json
 CLAUDE.md
 .claude/
 sha256/experiments/random_messages/STOP
+sha256/experiments/stream/DONE.txt

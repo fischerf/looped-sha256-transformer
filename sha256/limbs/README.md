@@ -28,6 +28,7 @@ the H update and the output. The tokenizer is the same, and the same generic run
 python build_limbs.py --bits 32 16 8 4 2 1             # writes k32/ ... k1/ (dims.json: every dimension's name)
 python build_limbs.py --bits 8 4 2 1 --two-sided        # variant: two-sided clear       -> k8_ts/ ...
 python build_limbs.py --bits 8 4 2 1 --bin-pos          # variant: binary position lookup -> k8_bp/ ... (both: k8_ts_bp/)
+python build_limbs.py --bits 8 --stream                 # variant: streaming, one call per chunk -> k8_st/ (see below)
 python -I ../../external/LoopedWSP/weights/more_networks/runner/looped.py k8 ../example_input.txt
 python ../experiments/robustness.py --net ../limbs/k8 --out results_k8.json
 ```
@@ -90,3 +91,57 @@ Limits:
   step units of the sums are too sharp. The variant `--bin-pos` (folders `k<K>_bp/`, `k<K>_ts_bp/`) replaces the
   lookup by a binary one. Then K = 4 and 2 are exact in float16, and K = 1 in float16 and bfloat16 (4 short texts;
   K = 1 in bfloat16 also on 600 bytes). K = 8 still fails 16 bits.
+
+## Streaming variant (`--stream`, folder `k8_st/`)
+
+One call of the network hashes at most 1,975 bytes (the runner's context holds 2,048 tokens). The streaming variant
+hashes a message chunk by chunk, with one runner call per chunk:
+
+```bash
+python build_limbs.py --bits 8 --stream                                  # writes k8_st/
+python stream_hash.py --net k8_st FILE --blocks 4 --backend torch32       # hash a file; prints the digest
+python stream_hash.py --net k8_st --test 0,64,1000,5000 --blocks 1 4      # random messages against hashlib
+```
+
+- **Text in, text out.** The text is the chaining value H (64 lowercase hex digits; the IV for the first chunk), the
+  number of message bits before the chunk (16 hex digits, a multiple of 512) and the chunk
+  ([`stream_tokenizer.py`](stream_tokenizer.py)). The network writes the new chaining value as 64 hex digits, which
+  are the first 64 characters of the next call's text. After the last chunk they are the digest.
+- **Update or last chunk.** A chunk of a positive multiple of 64 bytes (at most 30 blocks) is an update: its blocks
+  are hashed without padding. Any other chunk is the last one and is padded with the total length; after the first
+  chunk it must be shorter than 64 bytes. A message whose length is a multiple of 64 therefore ends with an empty
+  chunk.
+- **What the network does.** The tokenizer only places characters: the hex digits of H go into an extra token field
+  on the 64 output slots, those of the count into a second field on workspace tokens 1–16. Their embeddings turn an
+  ASCII hex digit into its 4 bits. One initial loop (phase `phI`) before round 0 lets lane i gather bit i of every
+  input word (8 heads) and writes it into a–h and H, instead of the IV in the embedding. Two heads bring the count's
+  bytes to the length-field tokens, where they are added to the bits of 8 L; they never overlap, because the count
+  is a multiple of 512 and a last chunk after the first is shorter than 64 bytes. A block that starts exactly at the
+  0x80 token, other than the first block, is skipped; that makes a whole-block chunk an update.
+- **What the loop outside does.** [`stream_hash.py`](stream_hash.py) cuts the data into chunks, passes each output
+  back in and counts 8 × the bytes already hashed. It does no SHA-256 arithmetic; every call is the runner's
+  unchanged forward pass (`looped.forward_numpy` / `forward_torch`).
+- **Size.** 10 layers per loop, as K = 8; d_model 453; 25,224 nonzero weights (K = 8: 24,286). The default builds
+  stay byte-identical.
+
+Results (random messages, `numpy.random.default_rng([20261128, L, 0])`, the same bytes as message (L, 0) of
+`../experiments/random_messages.py`; files in [`../experiments/stream/`](../experiments/stream/), run by
+`run_stream_tests.cmd`):
+
+| Test | File | Result |
+|---|---|---|
+| fused float32 (`torch32`, RTX 3060 Laptop), 16 lengths from 0 to 10,000 B, 1 and 4 blocks per call | `stream_torch32.jsonl` | 32 / 32 correct |
+| fused float32, 100,000 B, 8 blocks per call (197 calls, 1,721 s) | `stream_torch32_100000.jsonl` | correct |
+| control: fused float32, the whole message in one call, 1,000 / 1,694 / 1,975 B | `stream_torch32_single.jsonl` | correct / **wrong** / **wrong** |
+| float64 (`numpy`, CPU), 17 lengths from 0 to 1,000 B, 1, 2 and 4 blocks per call | `stream_numpy.jsonl` | 51 / 51 correct |
+| float64 (`numpy`, CPU), the whole message in one call, 3 / 55 / 56 / 130 B | `stream_numpy_single.jsonl` | 4 / 4 correct |
+
+- **Precision independent of the message length.** A call holds at most its chunk plus 73 workspace tokens, so the
+  quadratic position lookup keeps the scores of a short message. In one call this network fails in fused float32 from
+  1,694 bytes on, as K = 8 does; streamed it is correct on every length tested, up to 100,000 bytes.
+- **Time per call** on the RTX 3060 in fused float32: about 2.2 s for 1 block (R = 192), 4.7 s for 4 blocks
+  (R = 384), 8.8 s for 8 blocks (R = 640). The total grows linearly with the message length.
+- **Not new:** chaining blocks through the chaining value is how SHA-256 is defined. The variant makes the network's
+  own text output carry that value from one call to the next.
+- **Limits:** one random message per length; 1, 2, 4 and 8 blocks per call tested (up to 30 are allowed); one
+  machine.

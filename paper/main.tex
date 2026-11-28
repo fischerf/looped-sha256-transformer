@@ -17,6 +17,7 @@
 \usepackage{siunitx}
 \usepackage{array}
 \usepackage{tabularx}
+\usepackage{xltabular}
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{tikz}
@@ -96,7 +97,8 @@ a binary, well-defined measurement: a perturbation either leaves all 256 bits un
   \item \textbf{A looped transformer that computes SHA-256} (\cref{sec:construction}). Every weight is set by a
         formula; the network runs on the unchanged generic runner of Looped Weight-Space Programming
         \citep{elsayed2026looped}, pads its own input and chains blocks. It is exact in float64 on four runtimes and
-        two GPU vendors.
+        two GPU vendors. A streaming variant hashes longer messages one chunk per call, with its own output as the
+        next call's state (tested up to 100{,}000 bytes, \cref{sec:stream}).
   \item \textbf{The precision price of exact programs} (\cref{sec:original}). The straightforward construction works
         but sits on a knife edge, for two identifiable reasons: dynamic range and large cancelling values.
   \item \textbf{A dial for robustness} (\cref{sec:limbs}). The limb width $\K \in \{32,16,8,4,2,1\}$ trades depth for
@@ -502,6 +504,50 @@ In onnxruntime-node 1.31.1 with default options the original was wrong on all 17
 runtime fuses each query product and its division by $\sqrt{d_k}$ into one operator, and the fused graph fails the
 same way when run in the Python runtime.
 
+\subsection{Streaming: one call per chunk}\label{sec:stream}
+One call hashes at most 1{,}975 bytes, because the runner's position table holds 2{,}048 positions. A streaming
+variant of $\K = 8$ (builder option \code{--stream}) hashes a message in chunks, one runner call per chunk. Its text
+is the chaining value $H$ as 64 hex digits (the initial value for the first chunk), the number of message bits before
+the chunk as 16 hex digits, and the chunk; it writes the new chaining value as 64 hex digits, which are the first 64
+characters of the next call's text. After the last chunk they are the digest.
+\begin{itemize}
+  \item \textbf{In the network.} The tokenizer only places the hex characters into two extra token fields, whose
+        embeddings turn a character into its 4 bits. One initial loop lets each bit lane gather its bit of the eight
+        input words (8 heads) and writes them into $a..h$ and $H$; two heads add the count to the length field. A
+        chunk of a positive multiple of 64 bytes is an update, hashed without padding; any other chunk is the last one
+        and is padded with the total length. The network makes this decision itself.
+  \item \textbf{Outside the network.} The loop around the runner cuts the data into chunks, passes each output back
+        in and counts the bits already hashed; it does no SHA-256 arithmetic. Every call is the runner's unchanged
+        forward pass.
+  \item \textbf{Size.} 10 layers per loop, $d_\text{model} = 453$, 25{,}224 nonzero weights (24{,}286 for $\K = 8$).
+\end{itemize}
+Chaining blocks through an intermediate hash value is how SHA-256 is defined \citep{fips180-4}; the variant only lets
+the network carry that value from one call to the next in its own text output. Its numerical consequence is the point: a
+call holds at most its chunk and the 73 workspace tokens, so the position lookup keeps the scores of a short message
+however long the message is. \Cref{tab:stream} shows the measurements on random messages (the same generator as
+above). In fused float32, the whole message in one call fails from 1{,}694 bytes on, as for $\K = 8$; streamed, every
+message is correct, up to 100{,}000 bytes. On the RTX 3060 a call takes about 2.2\,s for one block and 8.8\,s for
+eight blocks, so the time grows linearly with the length.
+
+\begin{table}[t]
+\centering
+\caption{The streaming variant on random messages (one message per length; \code{sha256/experiments/stream/}).
+Fused float32 is the runner's \code{torch32} backend on the RTX 3060, float64 its \code{numpy} backend on the CPU.}
+\label{tab:stream}
+\small
+\begin{tabularx}{\linewidth}{Xr}
+\toprule
+Test & Correct \\
+\midrule
+Fused float32, 16 lengths of 0--10{,}000 bytes, 1 and 4 blocks per call & 32 / 32 \\
+Fused float32, 100{,}000 bytes, 8 blocks per call (197 calls, 1{,}721\,s) & 1 / 1 \\
+Fused float32, the whole message in one call: 1{,}000, 1{,}694 and 1{,}975 bytes & \textbf{1 / 3} \\
+float64, 17 lengths of 0--1{,}000 bytes, 1, 2 and 4 blocks per call & 51 / 51 \\
+float64, the whole message in one call, 3--130 bytes & 4 / 4 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 % ===============================================================================================================
 \section{Why 16-bit formats fail}\label{sec:sixteen}
 % ===============================================================================================================
@@ -788,7 +834,8 @@ inference. Both are proposals.
         (\cref{sec:second}).
   \item \textbf{More of 16 bits.} The binary lookup on the longest messages (1{,}975 bytes) in float16 and bfloat16; a
         smaller gate $G$, which would loosen the bound of $\K + 6.5$ significant bits; tensor-core paths, which
-        accumulate in float32 but round their inputs to 16 bits.
+        accumulate in float32 but round their inputs to 16 bits. Streaming (\cref{sec:stream}) with the binary
+        lookup and $\K \le 4$ would keep every call as short as the messages on which 16 bits were exact; not built.
   \item \textbf{An analytic tolerance.} Derive the noise tolerance as a function of $\K$ and compare it with
         \cref{tab:dial}.
   \item \textbf{A stronger argument for correctness.} Thousands of random messages; per-round tests from random
@@ -817,7 +864,8 @@ inference. Both are proposals.
         One message per length is a sample, not an exhaustive test. In fused float32 ($\K = 8$) the test over every
         length was stopped after 18 messages and replaced by samples; in float64 and in fused float32, $\K = 8$ and
         its binary-lookup variant were tested only on samples (13 lengths in float64; 45 and 20 random messages in
-        fused float32). A component-wise margin
+        fused float32). The streaming variant was tested on one random message per length, at 23 lengths up to
+        100{,}000 bytes, with 1, 2, 4 and 8 blocks per call. A component-wise margin
         argument and tests from
         random internal states are proposed, not done.
   \item All results concern weights written by formula. They say nothing about trained networks, whose weights and
@@ -838,7 +886,9 @@ inference. Both are proposals.
 % ===============================================================================================================
 A transformer written by hand can compute SHA-256 bit-exactly, in a loop, on a generic runtime. Doing so has a precise
 numerical price, and that price can be designed: the limb width moves the network from a float64-only knife edge to
-a float32-exact, order- and obfuscation-robust program, with a fused GPU attention kernel up to 1{,}600 bytes. The
+a float32-exact, order- and obfuscation-robust program, with a fused GPU attention kernel up to 1{,}600 bytes in one
+call; hashed in chunks, with its own output as the state between calls, it stays exact there up to the 100{,}000
+bytes tested. The
 limits that remain can be traced to two named components for 16-bit formats and to one unit type for the noise
 plateau, which turns them into design targets. Both fixes we have built so far work as predicted: a binary position
 lookup makes the network exact in float16 and, at $\K = 1$, in bfloat16, on the short messages tested, and lifts the
@@ -880,7 +930,7 @@ SHA-256 transformer preceded this one, for the inspiration to do further work on
 
 \appendix
 \section{Status of every claim}\label{app:status}
-\begin{tabularx}{\linewidth}{Xl}
+\begin{xltabular}{\linewidth}{X>{\raggedright\arraybackslash}p{0.34\linewidth}}
 \toprule
 Claim & Status \\
 \midrule
@@ -893,6 +943,7 @@ $\K = 16$ in float32 depends on where the scores are scaled by $1/\sqrt{d_k}$ & 
 ONNX export: $\K = 8$ correct; original float64 depends on threads and runtime & measured, 119 messages; matrix 17 \\
 $\K = 8$ in fused float32 fails from 1{,}694 bytes; cause: the message-fetch head & measured, 45 random messages \\
 Binary lookup fixes fused float32 on long messages ($\K = 8$) & measured, 21 messages \\
+Streaming variant correct in fused float32 up to 100{,}000 bytes, and in float64 & measured, 33 and 51 runs \\
 Random messages over every length in fused float32 ($\K = 8$, binary lookup) & samples only (13 lengths) \\
 Random messages over every length in float64, original network & measured, 1{,}976 messages \\
 Random messages in float64, $\K = 8$ with and without binary lookup & measured, 13 lengths each \\
@@ -909,7 +960,7 @@ Weight-noise plateau; tensor cores; analytic tolerance & not done \\
 Smaller gate $G$ (looser $\K$ bound for 16 bits) & proposed \\
 Interpretability benchmark evaluation; fine-tuning; process supervision & proposed \\
 \bottomrule
-\end{tabularx}
+\end{xltabular}
 
 \section{The network as a test for ML systems}\label{app:testing}
 \small

@@ -4,9 +4,11 @@ A transformer whose weights are **written by formula, not trained**, computes SH
 
 - **What it is.** One block of 4 standard transformer layers (softmax attention and ReLU MLPs) is applied again and
   again. Each pass is one SHA-256 compression round.
-- **What it does.** The network pads the message itself, handles messages of up to 1,975 bytes (31 blocks; tested
-  on one random message of every length from 0 to 1,975 bytes, all 1,976 correct in float64) and writes the 64 hex
-  digits of the digest.
+- **What it does.** The network pads the message itself, handles messages of up to 1,975 bytes in one call (31
+  blocks; tested on one random message of every length from 0 to 1,975 bytes, all 1,976 correct in float64) and
+  writes the 64 hex digits of the digest.
+- **Longer messages.** A streaming variant hashes a message chunk by chunk: its output, the chaining value as 64 hex
+  digits, is the start of its next input. Tested up to 100,000 bytes ([below](#longer-messages-a-streaming-variant)).
 - **How it runs.** It needs no special operators: it runs on a generic transformer runtime with numpy or PyTorch, on
   a CPU and on NVIDIA and AMD GPUs.
 - **How it is checked.** Every answer is compared with Python's `hashlib`.
@@ -200,6 +202,38 @@ of the position, so its scores stay below 264 for any message length. Every weig
 The 4 texts are short (up to 56 bytes). K = 1 in bfloat16 is also correct on a 600-byte message; the maximal length
 of 1,975 bytes has not been run yet. With fused GPU attention in float32, the binary lookup also removes the length
 limit of K = 8 (above).
+
+### Longer messages: a streaming variant
+
+One call hashes at most 1,975 bytes, because the runner's context holds 2,048 tokens. `build_limbs.py --bits 8
+--stream` builds a variant, [`sha256/limbs/k8_st/`](sha256/limbs/k8_st/), that hashes a message chunk by chunk, the way
+SHA-256 itself is defined (each block updates a 256-bit chaining value):
+
+- **Input:** the chaining value as 64 hex digits, the number of bits already hashed as 16 hex digits, then the chunk.
+- **Output:** the new chaining value as 64 hex digits, which is exactly the start of the next call's input. After the
+  last chunk it is the digest.
+- **Inside the network:** it reads the bits of the chaining value and of the count from their hex digits, adds the
+  count into the length field, and decides itself whether a chunk is an update (a positive multiple of 64 bytes, not
+  padded) or the last chunk (padded).
+- **Outside:** [`stream_hash.py`](sha256/limbs/stream_hash.py) only cuts the data into chunks, passes each output back
+  in and counts the bits; it does no SHA-256 arithmetic. Every call is the runner's unchanged forward pass.
+
+| Test, random messages ([`sha256/experiments/stream/`](sha256/experiments/stream/)) | Result |
+|---|---|
+| fused float32 (`torch32`, RTX 3060): 16 lengths from 0 to 10,000 bytes, 1 and 4 blocks per call | ✓ 32 / 32 |
+| fused float32: one message of 100,000 bytes, 8 blocks per call (197 calls, 29 minutes) | ✓ correct |
+| control, fused float32, the whole message in one call: 1,000 / 1,694 / 1,975 bytes | ✓ / ✗ / ✗ |
+| float64 (numpy, CPU): 17 lengths from 0 to 1,000 bytes, 1, 2 and 4 blocks per call | ✓ 51 / 51 |
+| float64 (numpy, CPU): the whole message in one call, 3 to 130 bytes | ✓ 4 / 4 |
+
+- **Precision no longer depends on the message length.** Each call holds only its chunk plus 73 workspace tokens, so
+  the scores of the position lookup stay as small as for a short message. In one call, K = 8 fails in fused float32
+  from 1,694 bytes on (the control row); streamed, it is correct up to 100,000 bytes.
+- **The cost is linear in the length.** On the RTX 3060 a call of 1 block takes about 2.2 s, a call of 8 blocks
+  about 8.8 s (17 ms per byte).
+- **What is not new:** chaining blocks through a chaining value is the standard construction of SHA-256. The variant
+  only makes the network read and write that value as text. It has 25,224 nonzero weights (938 more than K = 8) and
+  one extra loop per call, which reads the chaining value.
 
 ### Also in this repository
 

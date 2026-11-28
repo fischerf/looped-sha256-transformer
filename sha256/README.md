@@ -29,7 +29,7 @@ Needs Python 3 and numpy. Use the float64 backends (`numpy`, `torch64`); see "Pr
 | Weights | 1,250,802 entries, 22,079 nonzero |
 | Loops | R = 64 · ⌈n / 64⌉ = 64 · (number of blocks + 1), n = bytes + 73 |
 | One loop | one SHA-256 compression round |
-| Input | any UTF-8 text up to 1,975 bytes (the position table holds 2,048 positions) |
+| Input | any UTF-8 text up to 1,975 bytes (the position table holds 2,048 positions); the streaming variant [`limbs/k8_st`](limbs/README.md#streaming-variant---stream-folder-k8_st) hashes longer messages in chunks, one call per chunk |
 | Output | the 64 hex digits, written by 64 workspace tokens |
 | Tested | 26 of 26 texts from 0 to 207 bytes, plus 5 benchmark texts up to 600 bytes (10 blocks), identical to `hashlib.sha256`; the padded message for 251 lengths up to the maximum; one random message for every length from 0 to 1,975 bytes in float64 (runner's `torch64`, RX 7900 XTX), 1,976 of 1,976 correct (`experiments/random_messages/original_torch64_all_lengths.jsonl`) |
 

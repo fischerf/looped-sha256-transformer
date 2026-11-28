@@ -56,6 +56,11 @@ Started 2026-11-27.
 
 - [ ] **Repeat the novelty survey** right before submitting (last one: 2026-11-27, `literature_survey_2026-11-27.txt`).
   The field produced about 45 papers on weight-space programming in November 2026 alone.
+- [ ] **Streaming variant (Section "Streaming: one call per chunk", added 2026-11-28):** the paper claims no novelty
+  for it, only the measurements. Before claiming any, search in full text for written or compiled transformers that
+  process input in chunks with a state passed between calls, and compare with learned segment recurrence
+  (e.g. Transformer-XL, Recurrent Memory Transformer; not yet checked against the primary sources). An arXiv
+  abstract search on 2026-11-28 found no written transformer that hashes in chunks.
 - [ ] Read Newhouse's `HandCrafted.ipynb` itself (only the repository was checked), or drop the detail it supports.
 - [ ] Every number in the paper agrees with the README, the claim-to-file table in `evidence/README.md` and the raw
   results; no `\pending`.

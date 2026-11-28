@@ -1,0 +1,4 @@
+L=3 blocks=None calls=1 ok 1.4s (1/1 correct)
+L=55 blocks=None calls=1 ok 2.5s (2/2 correct)
+L=56 blocks=None calls=1 ok 4.7s (3/3 correct)
+L=130 blocks=None calls=1 ok 8.4s (4/4 correct)

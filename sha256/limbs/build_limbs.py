@@ -4,6 +4,20 @@
   python build_limbs.py --bits 16        writes k16/: network.json, weights.npz, tokenizer.py, dims.json
   python build_limbs.py --bits 8 --two-sided   writes k8_ts/: every clear or move unit mirrored by relu(-x)
   python build_limbs.py --bits 8 --bin-pos     writes k8_bp/: binary position lookup, no pos^2 (both: k8_ts_bp/)
+  python build_limbs.py --bits 8 --stream      writes k8_st/: the streaming variant (stream_tokenizer.py, stream_hash.py)
+
+Streaming variant: one call hashes one chunk of a message of any length. The text is the chaining value H (64 hex
+digits), the number of bits already hashed (16 hex digits, a multiple of 512) and the chunk; the output is the new
+chaining value, which is the first 64 characters of the next call's text. Changes against the default build:
+  * the tokenizer puts the input hex digits of H on the 64 output slots and those of the count on workspace tokens
+    1..16, as two extra fields; their embeddings turn an ASCII hex digit into its 4 bits
+  * one initial loop (phase phI) before round 0: 8 heads let lane i gather bit i of each input word, and layer M2
+    writes it into a..h and H (instead of the IV in the embedding); R = 64 (blocks + 1) leaves room for that loop
+  * 2 heads bring the count's bytes to the length-field tokens, where they are added to the bits of 8 L (they never
+    overlap: the count is a multiple of 512 and a last chunk after the first is shorter than 64 bytes)
+  * a block that starts exactly at the 0x80 token, other than the first block, is skipped: a chunk of a positive
+    multiple of 64 bytes is an update without padding
+Positions stay below the chunk length plus 73 however long the message is, so the attention scores stay bounded.
 
 The original network (../build.py) adds 32-bit words in one step: lane j is weighted 2^j, so the sums reach 2^35 and
 the bit extraction uses step units with pre-activations up to ~1e11 that cancel only when summed next to each other.
@@ -38,6 +52,7 @@ OUT0, END0 = 9, 9
 BETA_ROT, BETA_POS, BETA_LEN = 4000.0, 60.0, 100.0
 BETA_SUM, BETA_CAR = 100.0, 100.0
 BETA_BIN, NCTR = 24.0, 10       # binary position lookup (--bin-pos): scores are multiples of 24 up to 264
+BETA_ST, BETA_CNT = 400.0, 100.0  # streaming variant (--stream): state gather and count gather
 C_EMPTY = 100.0
 G0 = 16.0                       # gate for the operand units (pre-activations of order 1)
 
@@ -80,7 +95,7 @@ class Dims:
         return self.ix[name]
 
 
-def build(Kb, two_sided=False, bin_pos=False):
+def build(Kb, two_sided=False, bin_pos=False, stream=False):
     assert 32 % Kb == 0
     M = 32 // Kb
     RAMP = 2.0 ** (Kb + 1)
@@ -106,6 +121,17 @@ def build(Kb, two_sided=False, bin_pos=False):
         D(nm)
     if bin_pos:                                        # bits of the byte offset, and a binary counter k = ptr / 4
         for nm in ["off0", "off1"] + [f"ctr{j}" for j in range(NCTR)]:
+            D(nm)
+    if stream:
+        # constants: the lane's nibble bit q = i % 4 and nibble angle (7 - i // 4) / 8 (query of the state gather);
+        # the output slot's nibble angle (o % 8) / 8 (key); count digit d on workspace token 1 + d; the two hex fields
+        for nm in ([f"nq{q}" for q in range(4)] + ["lqc", "lqs", "nc", "ns"] + [f"cnt{d}" for d in range(16)]
+                   + [f"sx{q}" for q in range(4)] + [f"cx{q}" for q in range(4)]):
+            D(nm)
+        for nm in ["phI", "first"]:                    # state: the initial loop, and "still in the first block"
+            D(nm)
+        for nm in (["e0s", "ini"] + [f"sg{k}{q}" for k in range(8) for q in range(4)] + [f"stb{k}" for k in range(8)]
+                   + [f"cgh{q}" for q in range(4)] + [f"cgl{q}" for q in range(4)]):
             D(nm)
     DM = len(D.ix)
     D.frozen = True
@@ -162,8 +188,28 @@ def build(Kb, two_sided=False, bin_pos=False):
                 r[D(f"topm{m}")] = 1
         for t in range(64):
             r[D(f"kc{t}")] = bit(K_CONST[t], i)
-        for k in range(8):
-            r[D(f"r{REG[k]}")] = r[D(f"H{k}")] = bit(IV[k], i)
+        if not stream:                                 # the streaming variant reads H from its input instead
+            for k in range(8):
+                r[D(f"r{REG[k]}")] = r[D(f"H{k}")] = bit(IV[k], i)
+        else:
+            th = 2 * math.pi * (7 - i // 4) / 8
+            r[D(f"nq{i % 4}")], r[D("lqc")], r[D("lqs")] = 1, math.cos(th), math.sin(th)
+    extra_emb = []
+    if stream:
+        E_slot[:, D("ph0")], E_slot[:, D("phI")], E_slot[:, D("first")] = 0, 1, 1
+        for j in range(WS):
+            r = E_slot[1 + j]
+            if OUT0 <= j < OUT0 + 64:                  # output slot o: also holds input hex digit o of H
+                th = 2 * math.pi * ((j - OUT0) % 8) / 8
+                r[D("nc")], r[D("ns")] = math.cos(th), math.sin(th)
+            if 1 <= j <= 16:                           # count digit d = j - 1
+                r[D(f"cnt{j - 1}")] = 1
+        for name in ("sx", "cx"):                      # fields 3 and 4: an ASCII code, 0 = none
+            E = np.zeros((128, DM))
+            for v, ch in enumerate("0123456789abcdef"):
+                for q in range(4):
+                    E[ord(ch), D(f"{name}{q}")] = bit(v, q)
+            extra_emb.append(E)
 
     # ------------------------------------------------------------ layer helpers
     class Attn:
@@ -225,6 +271,7 @@ def build(Kb, two_sided=False, bin_pos=False):
 
     # ---- layer 0: operands (as in ../build.py, operand units gated to the lanes)
     A0, M0 = Attn(), MLP()
+    end_v = [("endc", "efs")] + ([("is0", "e0s")] if stream else [])   # e0s: the block starts at the 0x80 token
     for s, r in ROT:
         src = {"e": "re", "a": "ra"}.get(s, s)
         A0.head(2, 1, "none", rot_query(r), LANE_KEY, [(src, f"x{s}{r}")])
@@ -232,7 +279,7 @@ def build(Kb, two_sided=False, bin_pos=False):
         # Quadratic lookup: score 2 beta t pos - beta pos^2 peaks at pos = t, with values up to beta t^2.
         A0.head(2, 8, "none", {"ptr": [2 * BETA_POS, 0], "off": [2 * BETA_POS, 0], "one": [0, -BETA_POS]}, POS_KEY,
                 [(f"vb{m}", f"fb{m}") for m in range(8)] + [(f"lenb{m}", f"fb{m}") for m in range(8)])
-        A0.head(2, 1, "none", {"ptr": [2 * BETA_POS, 0], "one": [0, -BETA_POS]}, POS_KEY, [("endc", "efs")])
+        A0.head(2, len(end_v), "none", {"ptr": [2 * BETA_POS, 0], "one": [0, -BETA_POS]}, POS_KEY, end_v)
     else:
         # Binary lookup: key = the position bits as +-1, query = beta * (the bits of t = 4 k + off as +-1), so the score
         # is beta (PB - 2 * Hamming(t, pos)): at most PB beta, gap 2 beta, independent of the message length. The low
@@ -250,8 +297,19 @@ def build(Kb, two_sided=False, bin_pos=False):
 
         A0.head(PB, 8, "none", bin_query(True), key,
                 [(f"vb{m}", f"fb{m}") for m in range(8)] + [(f"lenb{m}", f"fb{m}") for m in range(8)])
-        A0.head(PB, 1, "none", bin_query(False), key, [("endc", "efs")])
+        A0.head(PB, len(end_v), "none", bin_query(False), key, end_v)
     A0.head(1, PB, "none", {"one": [BETA_LEN]}, {"is0": [1]}, [(f"pb{b}", f"Lb{b}") for b in range(PB)])
+    if stream:
+        # State gather: lane i reads, for each word k, the input hex digit 8 k + 7 - i // 4 from the output slots:
+        # score BETA_ST (cos of the nibble-angle difference + [slot of word k]); gap >= 0.29 BETA_ST.
+        for k in range(8):
+            A0.head(3, 4, "none", {"lqc": [BETA_ST, 0, 0], "lqs": [0, BETA_ST, 0], "one": [0, 0, BETA_ST]},
+                    {"nc": [1, 0, 0], "ns": [0, 1, 0], f"osel{k}": [0, 0, 1]}, [(f"sx{q}", f"sg{k}{q}") for q in range(4)])
+        # Count gather: the token of length byte k (pf_k) reads count digits 2 k (high nibble) and 2 k + 1 (low).
+        for half, tgt in ((0, "cgh"), (1, "cgl")):
+            q = {f"pf{k}": [BETA_CNT if c == 2 * k + half else 0 for c in range(16)] for k in range(8)}
+            kk = {f"cnt{d}": [1 if c == d else 0 for c in range(16)] for d in range(16)}
+            A0.head(16, 4, "none", q, kk, [(f"cx{q_}", f"{tgt}{q_}") for q_ in range(4)])
 
     def parity3(xs, out):
         for b, c in ((0, 1), (-1, -2), (-2, 2)):
@@ -290,9 +348,23 @@ def build(Kb, two_sided=False, bin_pos=False):
             b = 8 * (7 - k) + m - 3
             if 0 <= b < PB:
                 M0.unit({f"pf{k}": 1, f"thm{k}": 1, f"Lb{b}": 1}, -2, {f"lenb{m}": 1})
+            if stream:                                 # + the count's bits (they never overlap those of 8 L)
+                cg = f"cgh{m - 4}" if m >= 4 else f"cgl{m}"
+                M0.unit({f"pf{k}": 1, f"thm{k}": 1, cg: 1}, -2, {f"lenb{m}": 1})
         M0.unit({f"lenb{m}": 1}, 0, {f"lenb{m}": -1})
+    if stream:
+        M0.unit({"phI": 1}, 0, {"phI": -1, "ph0": 1, "ini": 1})     # the initial loop: then round 0
+        for k in range(8):                             # the lane's bit of input word k
+            for q in range(4):
+                M0.unit({f"sg{k}{q}": 1, f"nq{q}": 1, "phI": 1}, -2, {f"stb{k}": 1})
+        # A block that starts exactly at the 0x80 token after the first block does not exist: a chunk of a positive
+        # multiple of 64 bytes is an update (no padding); any other chunk is the last one and is padded.
+        M0.unit({"ph0": 1, "e0s": 1, "first": -1, "done": -1}, -1, {"done": 1})
+        M0.unit({"first": 1, "ph63": 1}, -1, {"first": -1})
     M0.clear(*[f"x{s}{r}" for s, r in ROT], *[f"fb{m}" for m in range(8)], "efs", *[f"Lb{b}" for b in range(PB)],
-             *[f"gth{q}{k}" for q in range(4) for k in range(8)], *[f"nib{q}" for q in range(4)])
+             *[f"gth{q}{k}" for q in range(4) for k in range(8)], *[f"nib{q}" for q in range(4)],
+             *(["e0s", *[f"sg{k}{q}" for k in range(8) for q in range(4)], *[f"cgh{q}" for q in range(4)],
+                *[f"cgl{q}" for q in range(4)]] if stream else []))
     layers.append((A0, M0))
 
     # ---- the additions: M passes of (sum head, MLP), with a carry head between passes
@@ -348,6 +420,11 @@ def build(Kb, two_sided=False, bin_pos=False):
     for k in range(8):
         M2.unit({f"r{REG[k]}": 1, "gl": 1}, -1, {f"H{k}": 1})
         M2.unit({f"H{k}": 1, "gl": 1}, -1, {f"H{k}": -1})
+    if stream:                                         # initial loop: a..h and H <- the input chaining value
+        for k in range(8):
+            M2.unit({f"r{REG[k]}": 1, "ini": 1}, -1, {f"r{REG[k]}": -1})
+            M2.unit({f"stb{k}": 1, "ini": 1}, -1, {f"r{REG[k]}": 1, f"H{k}": 1})
+        M2.clear("ini", *[f"stb{k}" for k in range(8)])
     M2.clear("gl")
     layers.append((None, M2))
     A3, M3 = Attn(), MLP()
@@ -373,6 +450,8 @@ def build(Kb, two_sided=False, bin_pos=False):
         return a
 
     arrays = {"emb.0": E_byte, "emb.1": E_pos, "emb.2": E_slot, "out.W": W_out, "out.b": b_out}
+    for f, E in enumerate(extra_emb, start=3):
+        arrays[f"emb.{f}"] = E
     cfg_layers = []
     for l, (A, Mx) in enumerate(layers):
         dff = len(Mx.b1)
@@ -387,13 +466,13 @@ def build(Kb, two_sided=False, bin_pos=False):
         arrays[f"L{l}.b2"] = np.zeros(DM)
         cfg_layers.append({"heads": A.heads if A is not None else [], "d_ff": dff})
     meta = {"bits": Kb, "limbs": M, **({"two_sided_clear": True} if two_sided else {}),
-            **({"binary_position_lookup": True} if bin_pos else {}), "d_model": DM, "lanes": {str(i): p for i, p in lane_pos.items()},
+            **({"binary_position_lookup": True} if bin_pos else {}), **({"stream": True} if stream else {}), "d_model": DM, "lanes": {str(i): p for i, p in lane_pos.items()},
             "carry_tokens": {str(m): p for m, p in carry_pos.items()}, "ramp": RAMP}
     return arrays, cfg_layers, D.ix, meta
 
 
-def write(Kb, out, two_sided=False, bin_pos=False):
-    arrays, cfg_layers, dims, meta = build(Kb, two_sided, bin_pos)
+def write(Kb, out, two_sided=False, bin_pos=False, stream=False):
+    arrays, cfg_layers, dims, meta = build(Kb, two_sided, bin_pos, stream)
     os.makedirs(out, exist_ok=True)
     store, nonzero, total = {}, 0, 0
     for k, a in arrays.items():
@@ -402,13 +481,19 @@ def write(Kb, out, two_sided=False, bin_pos=False):
         store[k + ".shape"], store[k + ".idx"], store[k + ".val"] = np.array(a.shape), idx.astype(np.int64), flat[idx]
         nonzero, total = nonzero + len(idx), total + flat.size
     np.savez_compressed(os.path.join(out, "weights.npz"), **store)
+    fields = ["byte (256 = blank)", "position", "slot (0 = text, 1 + j = workspace token j)"]
+    if stream:
+        fields += ["input hex digit of H (ASCII code; 0 = none)", "input hex digit of the bit count (ASCII code; 0 = none)"]
     cfg = {"d_model": meta["d_model"],
-           "fields": ["byte (256 = blank)", "position", "slot (0 = text, 1 + j = workspace token j)"],
+           "fields": fields,
            "layers": cfg_layers, "loops": {"const": 0, "lin": 64, "div": 64, "log2": 0},
            "alphabet": [""] + list("0123456789abcdef")}
     json.dump(cfg, open(os.path.join(out, "network.json"), "w"), indent=1)
     json.dump({"dims": dims, **meta}, open(os.path.join(out, "dims.json"), "w"), indent=1)
-    src = open(os.path.join(HERE, "..", "tokenizer.py")).read()            # the same tokenizer as the original
+    if stream:
+        src = open(os.path.join(HERE, "stream_tokenizer.py")).read()
+    else:
+        src = open(os.path.join(HERE, "..", "tokenizer.py")).read()        # the same tokenizer as the original
     open(os.path.join(out, "tokenizer.py"), "w").write(src)
     print(f"K = {Kb}: {meta['limbs']} limbs, d_model {meta['d_model']}, {len(cfg_layers)} layers "
           f"{[(len(L['heads']), L['d_ff']) for L in cfg_layers]}, weights {total:,} ({nonzero:,} nonzero)")
@@ -421,7 +506,9 @@ if __name__ == "__main__":
                     help="mirror every clear or move unit with relu(-x); adds _ts to the folder name")
     ap.add_argument("--bin-pos", action="store_true",
                     help="binary position lookup instead of the quadratic one (no pos^2); adds _bp to the folder name")
+    ap.add_argument("--stream", action="store_true",
+                    help="streaming variant: chaining value and bit count in, new chaining value out; adds _st")
     a = ap.parse_args()
     for kb in a.bits:
-        name = f"k{kb}" + ("_ts" if a.two_sided else "") + ("_bp" if a.bin_pos else "")
-        write(kb, os.path.join(HERE, name), a.two_sided, a.bin_pos)
+        name = f"k{kb}" + ("_st" if a.stream else "") + ("_ts" if a.two_sided else "") + ("_bp" if a.bin_pos else "")
+        write(kb, os.path.join(HERE, name), a.two_sided, a.bin_pos, a.stream)
