@@ -294,6 +294,7 @@ Check & Result \\
 Original: texts of 0--207 bytes, including block boundaries and UTF-8 & 26 / 26 \\
 Original: benchmark texts up to the maximum of 1{,}975 bytes (31 blocks), every float64 backend & all correct \\
 Original: padded message built by the network, lengths 0--1{,}975 bytes & 251 / 251 \\
+Original: random messages, one for every length 0--1{,}975 bytes, float64 (RX 7900 XTX) & 1{,}976 / 1{,}976 \\
 Original: batch of 1{,}024 messages of 600 bytes on an AMD RX 7900 XTX & 1{,}024 / 1{,}024 \\
 Original: readout at $R$, $2R$ and $4R$ loops & identical \\
 Limb variants $\K = 32, 16, 8$: 7 texts in float64 & 7 / 7 each \\
@@ -808,9 +809,11 @@ inference. Both are proposals.
 \begin{itemize}
   \item All measurements come from one machine. Robustness thresholds rest on the 4 texts of set R and 3 seeds; the 16-bit
         analysis rests on the 4 short texts of set L; the audit on one input per network.
-  \item Correctness is tested on about 1{,}300 messages, most of them with the original network, not proven. The test
-        with random messages over every length was stopped after 43 messages ($\K = 8$, fused float32); in float64,
-        $\K = 8$ and its binary-lookup variant were tested only on a sample of 13 lengths. A component-wise margin
+  \item Correctness is tested on about 3{,}300 messages, most of them with the original network, not proven: among
+        them one random message for every length from 0 to 1{,}975 bytes, all correct in float64 (original network).
+        One message per length is a sample, not an exhaustive test. In fused float32 ($\K = 8$) the test over every
+        length was stopped after 43 messages; in float64, $\K = 8$ and its binary-lookup variant were tested only on
+        a sample of 13 lengths. A component-wise margin
         argument and tests from
         random internal states are proposed, not done.
   \item All results concern weights written by formula. They say nothing about trained networks, whose weights and
@@ -887,7 +890,7 @@ ONNX export: $\K = 8$ correct; original float64 depends on threads and runtime &
 $\K = 8$ in fused float32 fails from 1{,}694 bytes; cause: the message-fetch head & measured, 43 random messages \\
 Binary lookup fixes fused float32 on long messages ($\K = 8$) & measured, 11 messages \\
 Random messages over every length in fused float32 ($\K = 8$, binary lookup) & stopped early; not done \\
-Random messages over every length in float64, original network & running \\
+Random messages over every length in float64, original network & measured, 1{,}976 messages \\
 Random messages in float64, $\K = 8$ with and without binary lookup & measured, 13 lengths each \\
 Causes of the 16-bit failure (position lookup, step units) & measured, set L per $\K$ \\
 Cause of the activation-noise plateau (one-sided clear) & measured ($\K = 1$; residue for $\K = 8, 2, 1$) \\

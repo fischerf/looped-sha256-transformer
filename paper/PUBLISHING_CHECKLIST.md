@@ -73,8 +73,8 @@ Started 2026-11-27.
 - [ ] Random-message correctness tests (thousands of messages) and per-round tests from random internal states.
   Started 2026-11-28 (`sha256/experiments/random_messages.py`) and stopped early: 43 messages, K = 8 with fused
   float32 GPU attention fails from 1,694 bytes (paper, Section 6). In float64 on the RX 7900 XTX (the user's
-  decision, 2026-11-28): the original over every length is running (`random_messages_campaign.py --plan
-  xtx-float64`); K = 8 and `k8_bp` only as a sample of 13 lengths, 13 / 13 correct each. Still to do: the sweep over
+  decision, 2026-11-28): the original over every length, 1,976 / 1,976 correct (`random_messages_campaign.py
+  --plan xtx-float64`); K = 8 and `k8_bp` only as a sample of 13 lengths, 13 / 13 correct each. Still to do: the sweep over
   every length 0–1,975 for `k8` and `k8_bp` in `torch32` on the RTX 3060 (plan `rtx-float32`). Decide whether `k8_bp` should replace `k8` in `onnx/models/`, and test the float32 ONNX file on GPU
   execution providers.
 - [ ] Larger samples for the noise thresholds (more texts and seeds).

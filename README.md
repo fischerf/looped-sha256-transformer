@@ -5,7 +5,8 @@ A transformer whose weights are **written by formula, not trained**, computes SH
 - **What it is.** One block of 4 standard transformer layers (softmax attention and ReLU MLPs) is applied again and
   again. Each pass is one SHA-256 compression round.
 - **What it does.** The network pads the message itself, handles messages of up to 1,975 bytes (31 blocks; tested
-  across that range) and writes the 64 hex digits of the digest.
+  on one random message of every length from 0 to 1,975 bytes, all 1,976 correct in float64) and writes the 64 hex
+  digits of the digest.
 - **How it runs.** It needs no special operators: it runs on a generic transformer runtime with numpy or PyTorch, on
   a CPU and on NVIDIA and AMD GPUs.
 - **How it is checked.** Every answer is compared with Python's `hashlib`.

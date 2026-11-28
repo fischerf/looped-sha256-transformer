@@ -31,7 +31,7 @@ Needs Python 3 and numpy. Use the float64 backends (`numpy`, `torch64`); see "Pr
 | One loop | one SHA-256 compression round |
 | Input | any UTF-8 text up to 1,975 bytes (the position table holds 2,048 positions) |
 | Output | the 64 hex digits, written by 64 workspace tokens |
-| Tested | 26 of 26 texts from 0 to 207 bytes, plus 5 benchmark texts up to 600 bytes (10 blocks), identical to `hashlib.sha256`; the padded message for 251 lengths up to the maximum |
+| Tested | 26 of 26 texts from 0 to 207 bytes, plus 5 benchmark texts up to 600 bytes (10 blocks), identical to `hashlib.sha256`; the padded message for 251 lengths up to the maximum; one random message for every length from 0 to 1,975 bytes in float64 (runner's `torch64`, RX 7900 XTX), 1,976 of 1,976 correct (`experiments/random_messages/original_torch64_all_lengths.jsonl`) |
 
 ## Tokens
 
