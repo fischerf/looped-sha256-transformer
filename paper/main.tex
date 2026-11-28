@@ -529,6 +529,13 @@ above). In fused float32, the whole message in one call fails from 1{,}694 bytes
 message is correct, up to 100{,}000 bytes. On the RTX 3060 a call takes about 2.2\,s for one block and 8.8\,s for
 eight blocks, so the time grows linearly with the length.
 
+The variant is also exported to ONNX with the same exporter (inputs: the digits of the state and of the count, and the
+chunk's bytes; output: the new state). In ONNX Runtime 1.32.0 on the CPU the float32 file is correct on 40 of 40
+streamed random messages of 20 lengths up to 10{,}000 bytes (1 and 2 blocks per call), on 2{,}000 bytes with 30 blocks
+per call, and on 100{,}000 bytes (782 calls of 2 blocks, 2{,}534\,s); the float64 file is correct on 16 of 16 up to
+1{,}975 bytes (\code{onnx/results/stream/}). On the CPU small chunks are cheaper: 25--26\,ms per byte with 2 blocks
+per call against 327\,ms with 30, because the attention cost of a call grows with the square of its tokens.
+
 \begin{table}[t]
 \centering
 \caption{The streaming variant on random messages (one message per length; \code{sha256/experiments/stream/}).
@@ -865,7 +872,8 @@ inference. Both are proposals.
         length was stopped after 18 messages and replaced by samples; in float64 and in fused float32, $\K = 8$ and
         its binary-lookup variant were tested only on samples (13 lengths in float64; 45 and 20 random messages in
         fused float32). The streaming variant was tested on one random message per length, at 23 lengths up to
-        100{,}000 bytes, with 1, 2, 4 and 8 blocks per call. A component-wise margin
+        100{,}000 bytes, with 1, 2, 4 and 8 blocks per call; its ONNX export only on ONNX Runtime's CPU path, at
+        21 lengths up to 100{,}000 bytes. A component-wise margin
         argument and tests from
         random internal states are proposed, not done.
   \item All results concern weights written by formula. They say nothing about trained networks, whose weights and
@@ -944,6 +952,7 @@ ONNX export: $\K = 8$ correct; original float64 depends on threads and runtime &
 $\K = 8$ in fused float32 fails from 1{,}694 bytes; cause: the message-fetch head & measured, 45 random messages \\
 Binary lookup fixes fused float32 on long messages ($\K = 8$) & measured, 21 messages \\
 Streaming variant correct in fused float32 up to 100{,}000 bytes, and in float64 & measured, 33 and 51 runs \\
+Streaming variant as ONNX: float32 correct up to 100{,}000 bytes, float64 up to 1{,}975 bytes (CPU) & measured, 42 and 16 runs \\
 Random messages over every length in fused float32 ($\K = 8$, binary lookup) & samples only (13 lengths) \\
 Random messages over every length in float64, original network & measured, 1{,}976 messages \\
 Random messages in float64, $\K = 8$ with and without binary lookup & measured, 13 lengths each \\

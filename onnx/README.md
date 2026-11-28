@@ -3,7 +3,7 @@
 Author: [Florian Fischer](https://fischerf.github.io/) ([GitHub](https://github.com/fischerf/)). All rights reserved; the license is still
 to be decided (see `NOTICE`).
 
-A network is exported to **one self-contained ONNX file** of only 315–414 kB. The file holds the weights, the
+A network is exported to **one self-contained ONNX file** of only 315–437 kB. The file holds the weights, the
 tokenizer, the loop and the readout, so any ONNX runtime can run it: message bytes in, SHA-256 hex digest out. No
 code from this repository is needed to use it; ONNX Runtime exists for Python, C, C++, C#, Java, JavaScript (Node.js
 and the browser), Rust and others.
@@ -14,6 +14,8 @@ The models to use are in [`models/`](models/):
 |---|---|---|---|---|
 | [`models/sha256_k8_f64.onnx`](models/) | limb network K = 8 | float64 | 413,590 bytes | **recommended**: correct in every runtime and setting tested |
 | [`models/sha256_k8_f32.onnx`](models/) | limb network K = 8 | float32 | 315,267 bytes | correct in every runtime and setting tested (CPU only); also runs where float64 kernels are missing, but see the warning on long messages below |
+| [`models/sha256_k8_stream_f64.onnx`](models/) | streaming variant of K = 8 (`k8_st`), one call per chunk | float64 | 437,274 bytes | messages longer than one call, chunk by chunk; see [Streaming](#streaming-long-messages-chunk-by-chunk) |
+| [`models/sha256_k8_stream_f32.onnx`](models/) | streaming variant of K = 8 (`k8_st`), one call per chunk | float32 | 334,955 bytes | messages longer than one call, chunk by chunk; see [Streaming](#streaming-long-messages-chunk-by-chunk) |
 
 > **Not for use:** [`research_only/sha256_original_f64_FRAGILE_not_for_use.onnx`](research_only/) is the original
 > network, exported only so that the finding below can be reproduced. It gives **wrong digests** in ONNX Runtime with
@@ -49,6 +51,53 @@ maximal message length, the author (`author`, `author_url`, `author_github`) and
 description (`doc_string`) ends with the author and the license as well. The author fields were added after the
 measurements below; the graphs are byte-identical to the measured ones (checked), only the metadata and the
 description changed. Longer messages are rejected by the runtime (the position lookup has 2,048 entries).
+
+## Streaming: long messages, chunk by chunk
+
+The streaming models hash a message chunk by chunk, one model call per chunk, so the message no longer has to fit
+into one call and the file never has to be in memory as a whole. Each call gets the chaining value and returns the
+next one; the network is `sha256/limbs/k8_st` ([`../sha256/limbs/README.md`](../sha256/limbs/README.md#streaming-variant---stream-folder-k8_st)).
+
+```bash
+python onnx/stream_onnx.py big_file.bin                         # prints the SHA-256 of the file (2 blocks per call)
+python onnx/stream_onnx.py --test 0,64,1000,5000 --blocks 1 8    # random messages against hashlib
+```
+
+| Name | Type | Meaning |
+|---|---|---|
+| input `state` | uint8 [64] | the chaining value as 64 lowercase hex digits (ASCII codes); for the first chunk the SHA-256 initial value `6a09e667bb67ae853c6ef372a54ff53a510e527f9b05688c1f83d9ab5be0cd19` |
+| input `count` | uint8 [16] | the number of message bits before this chunk as 16 lowercase hex digits (ASCII codes); a multiple of 512 |
+| input `chunk` | uint8 [n] | the chunk's bytes: a positive multiple of 64 bytes (at most 1,920, 30 blocks) is an update; anything else is the last chunk (after the first chunk 0 to 63 bytes; a message whose length is a multiple of 64 ends with an empty chunk) |
+| output `digest` | uint8 [64] | the new chaining value as 64 hex digits, the next call's `state`; after the last chunk, the SHA-256 digest |
+| outputs `logits`, `loops` | | as above |
+
+The loop around the model ([`stream_onnx.py`](stream_onnx.py)) does no SHA-256 arithmetic: it reads
+the next chunk, passes the model's output back in as `state` and counts the bits. Reading the hex digits, the length
+field, the padding, the decision between update and last chunk, and the compression all happen in the model. The
+graph does not check the rules for `count` and `chunk`; a caller that breaks them gets a wrong digest. The metadata
+carries `mode: stream`, `max_chunk_bytes` and `max_update_blocks`.
+
+**Measured** (ONNX Runtime 1.32.0 for Python, CPU, default threads; random messages
+`numpy.random.default_rng([20261128, L, 0])`, the same bytes as in `sha256/experiments/stream/`; every digest compared
+with `hashlib`; [`results/stream/`](results/stream/), script `run_stream_onnx_tests.cmd`):
+
+| Model | Messages | Blocks per update call | Correct |
+|---|---|---|---|
+| stream, float32 | 20 lengths from 0 to 10,000 bytes (every padding boundary around 55, 56, 63, 64, 119, 120, 127, 128, 191 and 192 bytes; 1,000, 1,694, 1,975, 2,000, 5,000, 10,000) | 1 and 2 | **40/40** |
+| stream, float32 | 2,000 bytes | 30 (the maximum) | **1/1** |
+| stream, float32 | 100,000 bytes (782 calls) | 2 | **1/1** |
+| stream, float64 | 16 lengths from 0 to 1,975 bytes (the same boundaries; 1,000, 1,975) | 2 | **16/16** |
+
+So 58 of 58 streamed messages are correct, among them 1,694 and 1,975 bytes, where the one-call K = 8 network fails
+in PyTorch's fused float32 attention (on ONNX Runtime's CPU path the one-call float32 file was correct at 1,975 bytes
+as well; see the warning below). Only the CPU was tested, not GPU execution providers.
+
+**Speed: use small chunks.** One call costs R loops over n + 73 tokens, and attention grows with the square of the
+tokens, so large chunks are slow. Median time per update call in float32: 1.9 s for 1 block (R = 192), 3.2 s for
+2 blocks (R = 256), 651 s for 30 blocks (R = 2,048). Per byte that is 30 ms with 1 block, 25–26 ms with 2 blocks
+(100,000 bytes in 2,534 s) and 327 ms with 30 blocks (2,000 bytes in 654 s). float64 with 2 blocks: 79 ms per byte
+(1,975 bytes in 157 s). `stream_onnx.py` therefore uses 2 blocks per call by default, the fastest of the settings
+measured here. This is a demonstration of a transformer computing SHA-256, not a fast hash.
 
 ## What the graph contains
 
@@ -147,6 +196,7 @@ result on the fixed suite: 16/17 with the same failing message, 17/17 with 1 thr
 | `runtime_matrix.py`, `examples/node/runtime_matrix.mjs` | correctness at every optimization level and thread setting |
 | `fusion_probe.py`, `examples/node/save_optimized.mjs` | why the original fails in onnxruntime-node |
 | `example.py`, `examples/node/index.mjs` | minimal use from Python and from Node.js |
+| `stream_onnx.py` | the host loop for the streaming models: hash a file chunk by chunk, or `--test` random messages |
 | `models/` | the exported models to use |
 | `research_only/` | the fragile original network, only to reproduce the finding |
 | `results/` | JSON results and logs of the runs above |
@@ -157,6 +207,8 @@ Rebuild the models (needs `onnx` and `numpy`; the export is deterministic, so th
 ```bash
 python onnx/export_onnx.py --net sha256/limbs/k8 --dtype float64 --out onnx/models/sha256_k8_f64.onnx
 python onnx/export_onnx.py --net sha256/limbs/k8 --dtype float32 --out onnx/models/sha256_k8_f32.onnx
+python onnx/export_onnx.py --net sha256/limbs/k8_st --dtype float64 --out onnx/models/sha256_k8_stream_f64.onnx
+python onnx/export_onnx.py --net sha256/limbs/k8_st --dtype float32 --out onnx/models/sha256_k8_stream_f32.onnx
 python onnx/export_onnx.py --net sha256          --dtype float64 \
        --out onnx/research_only/sha256_original_f64_FRAGILE_not_for_use.onnx
 ```

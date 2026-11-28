@@ -231,6 +231,12 @@ SHA-256 itself is defined (each block updates a 256-bit chaining value):
   from 1,694 bytes on (the control row); streamed, it is correct up to 100,000 bytes.
 - **The cost is linear in the length.** On the RTX 3060 a call of 1 block takes about 2.2 s, a call of 8 blocks
   about 8.8 s (17 ms per byte).
+- **As ONNX:** the variant is also exported ([`onnx/models/sha256_k8_stream_f32.onnx`](onnx/README.md#streaming-long-messages-chunk-by-chunk),
+  335 kB, and a float64 file, 437 kB), with a host loop [`onnx/stream_onnx.py`](onnx/stream_onnx.py) that reads a
+  file chunk by chunk and needs only numpy and onnxruntime. On ONNX Runtime's CPU path the float32 file is correct
+  on 42 of 42 streamed random messages up to 100,000 bytes, the float64 file on 16 of 16 up to 1,975 bytes. Of the
+  settings measured on the CPU (1, 2 and 30 blocks per call), 2 blocks are fastest: about 25 ms per byte, 100,000
+  bytes in 42 minutes.
 - **What is not new:** chaining blocks through a chaining value is the standard construction of SHA-256. The variant
   only makes the network read and write that value as text. It has 25,224 nonzero weights (938 more than K = 8) and
   one extra loop per call, which reads the chaining value.
@@ -240,7 +246,7 @@ SHA-256 itself is defined (each block updates a 256-bit chaining value):
 - **The networks as ONNX files** ([`onnx/`](onnx/)): one self-contained file per network (weights, tokenizer, loop
   and readout), usable from any language with an ONNX runtime; message bytes in, digest out. The files are small:
   414 kB for K = 8 in float64 and 315 kB in float32 (413,590 and 315,267 bytes), because the 24,286 nonzero weights
-  are stored sparsely. K = 8 is correct on all
+  are stored sparsely. The streaming variant is exported too (see above). K = 8 is correct on all
   119 test messages up to 1,975 bytes, in float64 and float32, on ONNX Runtime's CPU path (its GPU paths are
   untested; with the runner's fused GPU attention, K = 8 in float32 fails above 1,600 bytes). The original network, exported the same way in
   float64, is wrong on 8 of 119 with ONNX Runtime's default threading and right with one thread: float64 alone does

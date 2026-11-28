@@ -1,0 +1,2 @@
+model sha256_k8_stream_f32.onnx (float32); onnxruntime 1.32.0, numpy 2.5.5, Python 3.12.2, Windows-11-10.0.26300-SP0; threads default
+L=100000 blocks=2 calls=782 ok 2534.3s (1/1 correct)

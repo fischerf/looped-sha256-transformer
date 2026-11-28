@@ -16,6 +16,13 @@ Inside the graph, exactly as in external/LoopedWSP/weights/more_networks/runner/
            h += relu(h W1 + b1) W2 + b2
   readout  argmax over the alphabet (lowest index on ties); positions whose symbol is "" are dropped
 
+Streaming networks (build_limbs.py --stream, e.g. sha256/limbs/k8_st; detected by their 5 token fields) get the
+inputs of ../sha256/limbs/stream_tokenizer.py instead of 'message':
+  state    uint8 [64]   ASCII codes of the chaining value's 64 hex digits (the IV for the first chunk)
+  count    uint8 [16]   ASCII codes of the 16 hex digits of the message bits before the chunk
+  chunk    uint8 [n]    the chunk's bytes
+and 'digest' is the new chaining value, the next call's 'state' (onnx/stream_onnx.py runs the loop over chunks).
+
 Precision: --dtype float64 (default) holds the same arithmetic as the runner's numpy backend. float32 is exact only
 for the limb networks with K <= 8 (measured: precision ladder, experiment E); the original network and K = 32 fail
 silently in float32. The query is scaled before the product, as in torch and in the audit (see README).
@@ -98,6 +105,19 @@ def check_tokenizer(net_dir, cfg):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     ws, npos = int(mod.WS), int(mod.NPOS)
+    if len(cfg["fields"]) == 5:                # the streaming variant (build_limbs.py --stream)
+        rng = np.random.default_rng(0)
+        for L, bits in [(0, 0), (3, 0), (200, 0), (64, 512), (128, 1024), (0, 4096), (63, 2 ** 40)]:
+            chunk = rng.integers(0, 256, L, dtype=np.uint8).tobytes()
+            state = "".join(rng.choice(list("0123456789abcdef"), 64))
+            count = f"{bits:016x}"
+            want = [(x, i, 0, 0, 0) for i, x in enumerate(chunk)] + [
+                (256, L + j, 1 + j, ord(state[j - 9]) if 9 <= j < 73 else 0, ord(count[j - 1]) if 1 <= j <= 16 else 0)
+                for j in range(ws)]
+            got = [tuple(t) for t in mod.tokens_from_bytes(state, count, chunk)]
+            assert got == want, "stream tokenizer differs from the one the graph builds"
+        assert ws == 73, "the graph places H on workspace tokens 9..72 and the count on 1..16"
+        return ws, npos
     assert len(cfg["fields"]) == 3, "expected the fields (byte, position, slot)"
     for text in ["", "abc", "äöü €", "x" * 200]:
         b = text.encode("utf-8")
@@ -121,9 +141,12 @@ def build(net_dir, dtype, sparse):
     g = Graph(npd, sparse)
     i64 = lambda name, v: g.const(name, np.asarray(v, dtype=np.int64))
 
+    stream = len(cfg["fields"]) == 5
+    msg = "chunk" if stream else "message"
+
     # ---------------------------------------------------------------- tokens (the network's tokenizer, in-graph)
-    byte = g.op("Cast", ["message"], "byte", to=TensorProto.INT64)
-    n = g.op("Shape", ["message"], "n")                                         # [1]
+    byte = g.op("Cast", [msg], "byte", to=TensorProto.INT64)
+    n = g.op("Shape", [msg], "n")                                               # [1]
     N = g.op("Add", [n, i64("WS", [ws])], "N")                                  # [1]  tokens incl. workspace
     N0 = g.op("Squeeze", [N, i64("axis0", [0])], "N_scalar")
     tok_byte = g.op("Concat", [byte, i64("ws_byte", np.full(ws, 256))], "tok_byte", axis=0)
@@ -135,6 +158,16 @@ def build(net_dir, dtype, sparse):
     h = g.op("Gather", [g.w("emb.byte", net["emb"][0]), tok_byte], "emb_byte", axis=0)
     h = g.op("Add", [h, g.op("Gather", [g.w("emb.position", net["emb"][1]), tok_pos], "emb_pos", axis=0)], "h0")
     h = g.op("Add", [h, g.op("Gather", [g.w("emb.slot", net["emb"][2]), tok_slot], "emb_slot", axis=0)], "h0")
+    if stream:
+        # Fields 3 and 4 (stream_tokenizer.py): the ASCII codes of H's 64 hex digits on workspace tokens 9..72, those
+        # of the count's 16 hex digits on workspace tokens 1..16, 0 on every other token.
+        st = g.op("Cast", ["state"], "state_codes", to=TensorProto.INT64)
+        ct = g.op("Cast", ["count"], "count_codes", to=TensorProto.INT64)
+        tok_s = g.op("Concat", [zeros_n, i64("ws_zeros9", np.zeros(9)), st], "tok_state", axis=0)
+        tok_c = g.op("Concat", [zeros_n, i64("ws_zeros1", np.zeros(1)), ct, i64("ws_zeros56", np.zeros(56))],
+                     "tok_count", axis=0)
+        h = g.op("Add", [h, g.op("Gather", [g.w("emb.state", net["emb"][3]), tok_s], "emb_state", axis=0)], "h0")
+        h = g.op("Add", [h, g.op("Gather", [g.w("emb.count", net["emb"][4]), tok_c], "emb_count", axis=0)], "h0")
 
     # ---------------------------------------------------------------- loop count R
     div = int(rule["div"])
@@ -203,9 +236,13 @@ def build(net_dir, dtype, sparse):
     g.nodes.append(H.make_node("Compress", [chars, keep], ["digest"], name="digest_out"))
     g.nodes.append(H.make_node("Identity", [R], ["loops"], name="loops_out"))
 
+    inputs = [H.make_tensor_value_info(msg, TensorProto.UINT8, ["n"])]
+    if stream:
+        inputs = [H.make_tensor_value_info("state", TensorProto.UINT8, [64]),
+                  H.make_tensor_value_info("count", TensorProto.UINT8, [16])] + inputs
     graph = H.make_graph(
         g.nodes, "looped_transformer",
-        [H.make_tensor_value_info("message", TensorProto.UINT8, ["n"])],
+        inputs,
         [H.make_tensor_value_info("digest", TensorProto.UINT8, ["d"]),
          H.make_tensor_value_info("logits", tpd, ["N", len(alphabet)]),
          H.make_tensor_value_info("loops", TensorProto.INT64, [])],
@@ -215,10 +252,25 @@ def build(net_dir, dtype, sparse):
     rel = os.path.relpath(net_dir, ROOT).replace("\\", "/")
     model.doc_string = ("Looped transformer with weights written by formula (no training). Input: message bytes "
                         f"(uint8, at most {npos - ws}). Output 'digest': ASCII codes of the emitted string.")
+    if stream:
+        model.doc_string = (
+            "Looped transformer with weights written by formula (no training); streaming SHA-256, one call per chunk. "
+            "Inputs: 'state' = ASCII codes of the chaining value's 64 lowercase hex digits (the SHA-256 IV "
+            "6a09e667...5be0cd19 for the first chunk); 'count' = ASCII codes of 16 lowercase hex digits, the number "
+            "of message bits before the chunk (a multiple of 512); 'chunk' = the chunk's bytes. A chunk of a positive "
+            "multiple of 64 bytes (at most 30 blocks) is an update; any other chunk is the last one (after the first "
+            "chunk shorter than 64 bytes; a message whose length is a multiple of 64 ends with an empty chunk). "
+            "Output 'digest': the new chaining value as 64 ASCII hex digits, the next call's 'state'; after the last "
+            "chunk, the SHA-256 digest of the whole message. The caller must keep to these rules; the graph does "
+            "not check them.")
     meta = {"network": rel, "dtype": dtype,
             "max_message_bytes": str(npos - ws), "workspace_tokens": str(ws), "loops_rule": json.dumps(rule),
+            **({"mode": "stream", "max_chunk_bytes": str(npos - ws), "max_update_blocks": str((npos - ws) // 64)}
+               if stream else {}),
             "alphabet": json.dumps(alphabet), "d_model": str(cfg["d_model"]), "layers": str(len(cfg["layers"])),
             "weights": "sparse" if sparse else "dense", **AUTHOR}
+    if stream:                                 # the limit is per chunk, not per message
+        del meta["max_message_bytes"]
     model.doc_string += f" Author: {AUTHOR['author']} ({AUTHOR['author_url']}). {AUTHOR['license']}."
     if rel in FRAGILE:                         # the warning travels with the file (metadata, Netron's description)
         meta["warning"] = FRAGILE[rel]

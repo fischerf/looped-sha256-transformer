@@ -12,5 +12,6 @@ CLAUDE.md
 .claude/
 sha256/experiments/random_messages/STOP
 sha256/experiments/stream/DONE.txt
+onnx/results/stream/DONE.txt
 # private publishing checklist (local only)
 paper/PUBLISHING_CHECKLIST.md
