@@ -144,6 +144,9 @@ What the table shows:
   message bytes looks them up with scores of up to 2.5·10⁸ and a gap of 60, and float32 spaces such numbers 16
   apart. Computing only that head in float64 fixes it, and so does the binary position lookup below (11 of 11
   messages of 1,600 to 1,975 bytes). The test over every length was stopped early; the exact boundary is open.
+  In float64 (the runner's `torch64`, RX 7900 XTX), K = 8 and K = 8 with binary lookup were each correct on a sample
+  of 13 random messages of 0 to 1,975 bytes, including the messages of 1,694, 1,800 and 1,975 bytes that fail in
+  fused float32.
 - **K = 16 is marginal in float32.** The column uses the runner's float32 backend, which is wrong on all 4 texts.
   A forward pass that differs only in where it scales the attention scores by 1/√dk is correct on all 4 (paper,
   section "The limb dial").

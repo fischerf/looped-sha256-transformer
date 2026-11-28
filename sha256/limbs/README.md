@@ -51,6 +51,7 @@ says otherwise. A, D and E are counted as correct runs out of 3 seeds.
 | float32, longer texts (60, 65, 131, 269, 674 B; numpy32; protocol `evidence/tests/*limbs_k8_float32_longer_texts.txt`) | – | – | – | **5 / 5 correct** |
 | float32 on the GPU, runner's `torch32` (fused attention), RTX 3060 Laptop, 3 / 119 / 600 B | wrong | – | – | **3 / 3 correct** |
 | the same, random messages (`experiments/random_messages/`): 0–1,600 B / 1,694–1,975 B | – | – | – | 30 / 30 correct / **0 / 13 correct** |
+| float64, runner's `torch64`, RX 7900 XTX, random messages at 13 lengths of 0–1,975 B (`k8_torch64_samples.jsonl`) | – | – | – | 13 / 13 correct |
 | Time per hash of 600 B, RTX 3060 Laptop: float64 / float32 | 8.7 s / wrong | – | – | 17.6 s / **6.1 s** |
 
 What this shows:

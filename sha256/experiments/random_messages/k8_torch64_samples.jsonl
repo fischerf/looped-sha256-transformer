@@ -1,0 +1,14 @@
+{"meta": {"net": "../limbs/k8", "backend": "torch64", "device": "AMD Radeon RX 7900 XTX", "torch": "2.9.1+rocm7.2.1", "numpy": "2.5.5", "python": "3.12.2", "seed": 20261128, "lengths": "0,1,55,56,64,119,120,600,1000,1600,1694,1800,1975", "reps": 1, "n_jobs": 13, "tokenizer_check_texts": 36, "started": "2026-11-28 13:51:19"}}
+{"L": 1, "r": 0, "R": 128, "output": "8254c329a92850f6d539dd376f4816ee2764517da5e0235514af433164480d7a", "correct": true, "s": 2.251}
+{"L": 1800, "r": 0, "R": 1920, "output": "4e867d1b8cf94e79e678ee1115545ac6eb185664476ebc8bd0de6b8d0e96ff51", "correct": true, "s": 42.82}
+{"L": 0, "r": 0, "R": 128, "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "correct": true, "s": 0.824}
+{"L": 56, "r": 0, "R": 192, "output": "e8627d6e899cffa4204262006196c8f860f34fdc56ad0c314102b1ecb9c4ce23", "correct": true, "s": 1.183}
+{"L": 1600, "r": 0, "R": 1728, "output": "edbe4ae38312dba2bd2b31f91a5f3689992369cc32a606ba79c44fdd2e9e5603", "correct": true, "s": 33.836}
+{"L": 1975, "r": 0, "R": 2048, "output": "583e2d9bf2627e2ea8ae59a1c35d58fe40787b9c4c9692a5645b18fec2e9b27c", "correct": true, "s": 50.574}
+{"L": 119, "r": 0, "R": 192, "output": "cdaff45dba7f3035f4b83d38444d18d97a0326867bd92f06472b07cc5c2dcf35", "correct": true, "s": 1.179}
+{"L": 1694, "r": 0, "R": 1792, "output": "9a85a35f1fa9e422b6679b29e9ebcd9ce3520bdb0beffdcc249a6fd9110a0bb4", "correct": true, "s": 37.103}
+{"L": 600, "r": 0, "R": 704, "output": "9a860507a279cf423e1ae6c3535ce664f8c62aa33d5fdf95f1ae05fc169b8101", "correct": true, "s": 4.388}
+{"L": 120, "r": 0, "R": 256, "output": "7928800e59ef7a62a09f3e18a1ef888bdf4dafa04e1e89c35ecba299316041bf", "correct": true, "s": 1.529}
+{"L": 55, "r": 0, "R": 128, "output": "8e5d5b38b044e279265b3d0bce6458fa573ac4dfa4995d9e49b86a8c4a0bbc3c", "correct": true, "s": 0.816}
+{"L": 1000, "r": 0, "R": 1088, "output": "4810ff41c6e652201d4bec25b8ac5ae235de527c0105b023fdda8c801bb4b0df", "correct": true, "s": 9.971}
+{"L": 64, "r": 0, "R": 192, "output": "1ec0384cb3df9bf79a9263b93ee5cea6a3553bee9b8eb6f522ad60d3da4d9aa6", "correct": true, "s": 1.165}
