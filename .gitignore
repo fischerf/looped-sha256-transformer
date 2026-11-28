@@ -10,3 +10,4 @@ package-lock.json
 # local working notes of the coding assistant (not part of the published repository)
 CLAUDE.md
 .claude/
+sha256/experiments/random_messages/STOP
