@@ -1,0 +1,123 @@
+{
+ "net": "../limbs/k8",
+ "seed": 20261128,
+ "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+ "torch": "2.8.0+cu126",
+ "runs": [
+  {
+   "L": 1800,
+   "r": 0,
+   "control_bitwise_equal": true,
+   "runner_correct": false,
+   "s": 40.0
+  },
+  {
+   "L": 1800,
+   "r": 0,
+   "R": 1920,
+   "float64_heads": "(none)",
+   "correct": false,
+   "s": 21.0
+  },
+  {
+   "L": 1800,
+   "r": 0,
+   "R": 1920,
+   "float64_heads": "L0.h12,L0.h13",
+   "correct": true,
+   "s": 44.7,
+   "magnitudes_float64": {
+    "L0.h12": {
+     "max_abs_score": 221719680.0,
+     "min_gap": 59.99999997019768
+    },
+    "L0.h13": {
+     "max_abs_score": 221045760.0,
+     "min_gap": 59.99999997019768
+    }
+   }
+  },
+  {
+   "L": 1800,
+   "r": 0,
+   "R": 1920,
+   "float64_heads": "L0.h12",
+   "correct": true,
+   "s": 34.4,
+   "magnitudes_float64": {
+    "L0.h12": {
+     "max_abs_score": 221719680.0,
+     "min_gap": 59.99999997019768
+    }
+   }
+  },
+  {
+   "L": 1800,
+   "r": 0,
+   "R": 1920,
+   "float64_heads": "L0.h13",
+   "correct": false,
+   "s": 32.0,
+   "magnitudes_float64": {
+    "L0.h13": {
+     "max_abs_score": 221045760.0,
+     "min_gap": 59.99999997019768
+    }
+   }
+  },
+  {
+   "L": 1975,
+   "r": 0,
+   "R": 2048,
+   "float64_heads": "(none)",
+   "correct": false,
+   "s": 31.2
+  },
+  {
+   "L": 1975,
+   "r": 0,
+   "R": 2048,
+   "float64_heads": "L0.h12,L0.h13",
+   "correct": true,
+   "s": 62.5,
+   "magnitudes_float64": {
+    "L0.h12": {
+     "max_abs_score": 252395100.0,
+     "min_gap": 59.99999997019768
+    },
+    "L0.h13": {
+     "max_abs_score": 251658180.0,
+     "min_gap": 59.99999997019768
+    }
+   }
+  },
+  {
+   "L": 1975,
+   "r": 0,
+   "R": 2048,
+   "float64_heads": "L0.h12",
+   "correct": true,
+   "s": 49.9,
+   "magnitudes_float64": {
+    "L0.h12": {
+     "max_abs_score": 252395100.0,
+     "min_gap": 59.99999997019768
+    }
+   }
+  },
+  {
+   "L": 1975,
+   "r": 0,
+   "R": 2048,
+   "float64_heads": "L0.h13",
+   "correct": false,
+   "s": 46.2,
+   "magnitudes_float64": {
+    "L0.h13": {
+     "max_abs_score": 251658180.0,
+     "min_gap": 59.99999997019768
+    }
+   }
+  }
+ ]
+}

@@ -8,3 +8,4 @@ sha256/tokenizer.py -text
 sha256/limbs/*/tokenizer.py -text
 *.sh text eol=lf
 paper/latexmkrc text eol=lf
+sha256/experiments/random_messages/** -text

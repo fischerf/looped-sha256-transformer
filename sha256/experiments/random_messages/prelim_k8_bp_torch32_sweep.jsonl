@@ -1,0 +1,11 @@
+{"meta": {"net": "../limbs/k8_bp", "backend": "torch32", "device": "NVIDIA GeForce RTX 3060 Laptop GPU", "torch": "2.8.0+cu126", "numpy": "2.4.6", "python": "3.12.2", "seed": 20261128, "lengths": "1600,1800,1900,1950,1975", "reps": 2, "n_jobs": 10, "tokenizer_check_texts": 36, "started": "2026-11-28 00:48:54"}}
+{"L": 1600, "r": 0, "R": 1728, "output": "edbe4ae38312dba2bd2b31f91a5f3689992369cc32a606ba79c44fdd2e9e5603", "correct": true, "s": 15.956}
+{"L": 1975, "r": 1, "R": 2048, "output": "f463ab9ef7cbf7586d08874067f136db2b16ced4c363d7a682fafbb74dbc6f9a", "correct": true, "s": 28.992}
+{"L": 1950, "r": 1, "R": 2048, "output": "0c48c188b5f23e61e2f1bf942ce9f68bf3418c9f29944a181cf6f2ac51e645ef", "correct": true, "s": 30.47}
+{"L": 1800, "r": 1, "R": 1920, "output": "5069fd6c3c53e2d5aec437dc568d148406384c3342b2580bbd6c73365b29f631", "correct": true, "s": 24.149}
+{"L": 1900, "r": 1, "R": 1984, "output": "5c5b469a1bc45beebdf731defcec194d34986aa2851e6fb016873fec342e01dc", "correct": true, "s": 29.044}
+{"L": 1600, "r": 1, "R": 1728, "output": "7af6a78bc5d6e4fd3fe483c80785efd945585fb9b4ae33d2d86e5693c061f5ba", "correct": true, "s": 18.247}
+{"L": 1950, "r": 0, "R": 2048, "output": "39d38d49d8969b791355940f7987a0a6c22ba56936f7aede44e938c330aebdea", "correct": true, "s": 30.374}
+{"L": 1800, "r": 0, "R": 1920, "output": "4e867d1b8cf94e79e678ee1115545ac6eb185664476ebc8bd0de6b8d0e96ff51", "correct": true, "s": 22.79}
+{"L": 1975, "r": 0, "R": 2048, "output": "583e2d9bf2627e2ea8ae59a1c35d58fe40787b9c4c9692a5645b18fec2e9b27c", "correct": true, "s": 36.749}
+{"L": 1900, "r": 0, "R": 1984, "output": "61c1ea94bc93ffa60daa868582d70130e65d7cca6d53761addba9729a7656c4e", "correct": true, "s": 29.806}

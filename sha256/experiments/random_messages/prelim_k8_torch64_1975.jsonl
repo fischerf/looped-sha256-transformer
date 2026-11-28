@@ -1,0 +1,2 @@
+{"meta": {"net": "../limbs/k8", "backend": "torch64", "device": "NVIDIA GeForce RTX 3060 Laptop GPU", "torch": "2.8.0+cu126", "numpy": "2.4.6", "python": "3.12.2", "seed": 20261128, "lengths": "1975", "reps": 1, "n_jobs": 1, "tokenizer_check_texts": 36, "started": "2026-11-28 00:37:09"}}
+{"L": 1975, "r": 0, "R": 2048, "output": "583e2d9bf2627e2ea8ae59a1c35d58fe40787b9c4c9692a5645b18fec2e9b27c", "correct": true, "s": 256.382}
