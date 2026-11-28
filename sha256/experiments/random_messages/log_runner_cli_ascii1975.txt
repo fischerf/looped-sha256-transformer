@@ -1,0 +1,9 @@
+# Unchanged runner CLI, backend torch32 (fused float32 attention), RTX 3060 Laptop, 2026-11-28
+# Text: ascii1975.txt = 1,975 printable ASCII characters, numpy.random.default_rng([20261128, 1975, 99]).integers(32, 127, 1975)
+hashlib: 47f5a805e31846139c3fade1623f452ccab28ae696ec7e9377a4c61c6d0fd0b9
+--- k8
+{"n_chars": 1975, "n_tokens": 2048, "R": 2048, "flops": 12319289485312, "backend": "torch32"}
+06c18fbe6af4c9c1d668c3890e08f5a1312d7601f0f27c0f8a6fb68e374e7810
+--- k8_bp
+{"n_chars": 1975, "n_tokens": 2048, "R": 2048, "flops": 13062009333760, "backend": "torch32"}
+47f5a805e31846139c3fade1623f452ccab28ae696ec7e9377a4c61c6d0fd0b9

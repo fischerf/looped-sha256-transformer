@@ -68,7 +68,7 @@ hash and offers no shortcut for inverting it.
 | Loops | 64 · (blocks + 1) | 64 · (blocks + 1) |
 | d_model | 353 | 369 |
 | Nonzero weights | 22,079 | 24,286 |
-| Exact in | float64 | float64 and float32 (including fused GPU attention) |
+| Exact in | float64 | float64 and float32 (with fused GPU attention only up to 1,600 bytes) |
 
 - **Bit lanes.** Each 32-bit word lives in 32 "bit lanes", workspace tokens in which lane i holds bit i of every
   word.
@@ -137,7 +137,13 @@ as passed only if all 12 runs give the right digest.
 What the table shows:
 
 - **K = 8 is the turning point.** From there on the network survives a dense random rotation of its residual
-  stream, which turns every weight matrix fully dense, and it is exact in float32, including fused GPU attention.
+  stream, which turns every weight matrix fully dense, and it is exact in float32.
+- **But not with fused GPU attention on long messages.** With the runner's `torch32` backend (float32, fused
+  attention) on the RTX 3060, K = 8 was correct on all 30 random messages of 0 to 1,600 bytes and wrong on all 13
+  of 1,694 to 1,975 bytes (`sha256/experiments/random_messages/`). The cause, measured: the head that fetches the
+  message bytes looks them up with scores of up to 2.5·10⁸ and a gap of 60, and float32 spaces such numbers 16
+  apart. Computing only that head in float64 fixes it, and so does the binary position lookup below (11 of 11
+  messages of 1,600 to 1,975 bytes). The test over every length was stopped early; the exact boundary is open.
 - **K = 16 is marginal in float32.** The column uses the runner's float32 backend, which is wrong on all 4 texts.
   A forward pass that differs only in where it scales the attention scores by 1/√dk is correct on all 4 (paper,
   section "The limb dial").
@@ -187,13 +193,15 @@ of the position, so its scores stay below 264 for any message length. Every weig
 | K = 1 | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 |
 
 The 4 texts are short (up to 56 bytes). K = 1 in bfloat16 is also correct on a 600-byte message; the maximal length
-of 1,975 bytes has not been run yet.
+of 1,975 bytes has not been run yet. With fused GPU attention in float32, the binary lookup also removes the length
+limit of K = 8 (above).
 
 ### Also in this repository
 
 - **The networks as ONNX files** ([`onnx/`](onnx/)): one self-contained file per network (weights, tokenizer, loop
   and readout), usable from any language with an ONNX runtime; message bytes in, digest out. K = 8 is correct on all
-  119 test messages up to 1,975 bytes, in float64 and float32. The original network, exported the same way in
+  119 test messages up to 1,975 bytes, in float64 and float32, on ONNX Runtime's CPU path (its GPU paths are
+  untested; with the runner's fused GPU attention, K = 8 in float32 fails above 1,600 bytes). The original network, exported the same way in
   float64, is wrong on 8 of 119 with ONNX Runtime's default threading and right with one thread: float64 alone does
   not make it portable. In onnxruntime-node with default options it gets all 17 fixed test messages wrong. That file
   lies apart, in `onnx/research_only/`, and is marked as not for use.

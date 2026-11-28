@@ -71,4 +71,10 @@ Started 2026-11-27.
 - [ ] Re-quantising the constant indicators and the phase counter (the error-correction step of Giannou et al.) and
   measuring the noise tolerance again.
 - [ ] Random-message correctness tests (thousands of messages) and per-round tests from random internal states.
+  Started 2026-11-28 (`sha256/experiments/random_messages.py`) and stopped early: 43 messages, K = 8 with fused
+  float32 GPU attention fails from 1,694 bytes (paper, Section 6). Still to do: the sweep over every length 0–1,975
+  for `k8` and `k8_bp` in `torch32` (about 6–7 h each on the RTX 3060; resume with the same `--out`), and float64
+  for the original and K = 8 (256 s for one 1,975-byte message of K = 8 on the RTX 3060: sample, or use the RX
+  7900 XTX). Decide whether `k8_bp` should replace `k8` in `onnx/models/`, and test the float32 ONNX file on GPU
+  execution providers.
 - [ ] Larger samples for the noise thresholds (more texts and seeds).

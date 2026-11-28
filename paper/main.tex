@@ -62,10 +62,11 @@ that an exact soft-attention program needs measurable. The straightforward const
 fails silently in float32, tolerates activation noise only up to $\sci{-14}$, and can break when a single weight changes
 by one rounding step or when its MLP units are reordered. Splitting the 32-bit additions into limbs of $\K$ bits trades
 depth for numerical headroom. At $\K = 8$ the network tolerates about $\sci{6}$ times more activation noise, no longer
-depends on summation order, survives a dense random change of basis, and is exact in float32. Two components still
-prevent 16-bit formats: a position lookup whose scores grow with the square of the position, and step units that need
-about $\K + 6.5$ significant bits. With a binary lookup, $\K \le 4$ is exact in float16 and $\K = 1$ in bfloat16 on
-the short messages tested, as predicted beforehand. The noise tolerance saturates first because of leftovers that a
+depends on summation order, survives a dense random change of basis, and is exact in float32, with a fused GPU
+attention kernel only up to 1{,}600 bytes. Two components still prevent 16-bit formats: a position lookup whose scores
+grow with the square of the position, and step units that need about $\K + 6.5$ significant bits. With a binary
+lookup, $\K \le 4$ is exact in float16 and $\K = 1$ in bfloat16 on the short messages tested, as predicted
+beforehand, and $\K = 8$ in fused float32 also on long messages. The noise tolerance saturates first because of leftovers that a
 one-sided clear does not remove, then because of dimensions that are never re-quantised. Of the 14 networks published
 with Looped Weight-Space Programming, 13 are robust under the same tests: such fragility is not typical of written
 networks.
@@ -100,7 +101,7 @@ a binary, well-defined measurement: a perturbation either leaves all 256 bits un
         but sits on a knife edge, for two identifiable reasons: dynamic range and large cancelling values.
   \item \textbf{A dial for robustness} (\cref{sec:limbs}). The limb width $\K \in \{32,16,8,4,2,1\}$ trades depth for
         headroom over seven orders of magnitude of noise tolerance, and makes the network order-robust, obfuscation-robust
-        and exact in float32.
+        and exact in float32 (with a fused GPU attention kernel, up to 1{,}600 bytes).
   \item \textbf{A localisation of the remaining limits, and two fixes} (\cref{sec:sixteen,sec:saturation}): what
         breaks in float16 and bfloat16, and why narrower limbs stop helping. Replacing the position lookup by known
         binary position codes makes the network exact in float16 ($\K \le 4$) and bfloat16 ($\K = 1$) on the short
@@ -297,6 +298,9 @@ Original: batch of 1{,}024 messages of 600 bytes on an AMD RX 7900 XTX & 1{,}024
 Original: readout at $R$, $2R$ and $4R$ loops & identical \\
 Limb variants $\K = 32, 16, 8$: 7 texts in float64 & 7 / 7 each \\
 $\K = 8$ in float32: 12 texts up to 674 bytes (numpy), 3 texts up to 600 bytes (fused GPU attention) & all correct \\
+$\K = 8$ in float32, fused GPU attention, random messages of 0--1{,}600 bytes & 30 / 30 \\
+$\K = 8$ in float32, fused GPU attention, random messages of 1{,}694--1{,}975 bytes & \textbf{0 / 13} \\
+$\K = 8$ with binary lookup, fused float32, messages of 1{,}600--1{,}975 bytes & 11 / 11 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -431,7 +435,8 @@ the grid. Both curves level off for small $\K$ (\cref{sec:saturation}).}
   \item Gating and power-of-two denominators alone already remove the order sensitivity: $\K = 32$ passes the exact
         reordering.
   \item From $\K = 8$ on, the network survives the dense obfuscation and is exact in float32, including a fused GPU
-        attention kernel on the RTX 3060, where it runs 2.9 times faster than in float64.
+        attention kernel on the RTX 3060, where it runs 2.9 times faster than in float64; with that kernel, only up
+        to 1{,}600 bytes (see below).
   \item \textbf{The dial saturates.} Activation-noise tolerance stops at $\sci{-7}$ from $\K = 4$ on, weight-noise
         tolerance at $\sci{-6}$ from $\K = 2$ on. At $\sigma = \sci{-6}$, $\K = 1$ (0/12) is even worse than
         $\K = 2$ (8/12).
@@ -453,6 +458,24 @@ torch on the CPU, query scaled first (the precision ladder, \cref{tab:ladder}) &
 One operation decides it: where the attention scores are scaled by $1/\sqrt{d_k}$. The runner's \code{numpy32}
 scales after the product, as a fused GPU kernel does. $\K = 32$ is wrong and $\K = 8$ is correct in all three
 variants and on both sets.
+
+\paragraph{At $\K = 8$, fused float32 attention fails on long messages.} A test with messages of random bytes, each
+reproducible from a seed, its length and an index (\code{random\_messages.py}), ran the runner's \code{torch32} backend
+(float32, fused memory-efficient attention) on the RTX 3060. All 30 messages of 0 to 1{,}600 bytes were correct, all 13
+of 1{,}694 to 1{,}975 bytes wrong; one of them was run three times and failed each time. The boundary between 1{,}600 and
+1{,}694 bytes was not narrowed down, because the test over every length was stopped early. The same 1{,}975-byte
+message is correct in float64, and the unchanged runner reproduces the failure on a 1{,}975-byte ASCII text.
+\begin{itemize}
+  \item The cause is the quadratic position lookup of \cref{sec:sixteen}. In a copy of the \code{torch32} path that is
+        bitwise equal to the runner (\code{fused\_float32\_probe.py}), computing only layer 0's message-fetch head in
+        float64 makes the messages of 1{,}800 and 1{,}975 bytes correct; the end-check head alone does not. The fetch
+        head's scores reach $2.5\cdot\sci{8}$, with a smallest gap of 60 to the second-best key; float32 spaces
+        numbers of that size 16 apart.
+  \item The binary lookup of \cref{sec:binpos}, whose scores stay below 264, fixes it: with it, $\K = 8$ is correct
+        on the same 10 random messages of 1{,}600 to 1{,}975 bytes and on the ASCII text (11 of 11).
+  \item The ONNX export below is correct in float32 at 1{,}975 bytes on ONNX Runtime's CPU path; its GPU paths were
+        not tested.
+\end{itemize}
 
 \paragraph{float64 is not enough: an ONNX export.} We exported the networks to self-contained ONNX files (tokenizer,
 loop and readout in the graph; \code{onnx/}) and ran them in ONNX Runtime 1.32.0 on the CPU, with default settings,
@@ -550,7 +573,9 @@ formats. No adder is needed. The target is $t = 4k + \text{off}$: its two low bi
 fixed per lane token, and the others are a binary counter $k$ that one layer of ReLU units increments in every message
 round (bit $b$ changes by $U_{b-1} - 2U_b$, where $U_j = 1$ exactly when bits $0..j$ are all 1 in a message round).
 Neither $\text{pos}$ nor $\text{pos}^2$ is written into the residual stream any more. The builder option
-\code{--bin-pos} produces these networks; they are correct in float64 and float32.
+\code{--bin-pos} produces these networks; they are correct in float64 and float32, and at $\K = 8$ also with the fused
+GPU float32 kernel on long messages, where the quadratic lookup fails (11 of 11 from 1{,}600 to 1{,}975 bytes,
+\cref{sec:limbs}).
 
 We wrote down a prediction before running the precision ladder on them: $\K \le 4$ exact in float16, $\K = 1$ also
 in bfloat16, $\K = 8$ still failing. Every cell came out as predicted (\cref{tab:binpos}). The two components of the
@@ -779,7 +804,9 @@ inference. Both are proposals.
 \begin{itemize}
   \item All measurements come from one machine. Robustness thresholds rest on the 4 texts of set R and 3 seeds; the 16-bit
         analysis rests on the 4 short texts of set L; the audit on one input per network.
-  \item Correctness is tested on about 1{,}300 messages, most of them with the original network, not proven. A component-wise margin argument and tests from
+  \item Correctness is tested on about 1{,}300 messages, most of them with the original network, not proven. The test
+        with random messages over every length was stopped after 43 messages ($\K = 8$, fused float32) and has not
+        yet been run in float64. A component-wise margin argument and tests from
         random internal states are proposed, not done.
   \item All results concern weights written by formula. They say nothing about trained networks, whose weights and
         activations are distributed differently and which compute approximately; whether training keeps or finds
@@ -799,10 +826,11 @@ inference. Both are proposals.
 % ===============================================================================================================
 A transformer written by hand can compute SHA-256 bit-exactly, in a loop, on a generic runtime. Doing so has a precise
 numerical price, and that price can be designed: the limb width moves the network from a float64-only knife edge to
-a float32-exact, order- and obfuscation-robust program. The limits that remain can be traced to two named components
-for 16-bit formats and to one unit type for the noise plateau, which turns them into design targets. Both fixes we
-have built so far work as predicted: a binary position lookup makes the network exact in float16 and, at $\K = 1$, in
-bfloat16, on the short messages tested; a two-sided clear removes the accumulated leftovers and gains one decade of noise tolerance, after which
+a float32-exact, order- and obfuscation-robust program, with a fused GPU attention kernel up to 1{,}600 bytes. The
+limits that remain can be traced to two named components for 16-bit formats and to one unit type for the noise
+plateau, which turns them into design targets. Both fixes we have built so far work as predicted: a binary position
+lookup makes the network exact in float16 and, at $\K = 1$, in bfloat16, on the short messages tested, and lifts the
+length limit of fused float32; a two-sided clear removes the accumulated leftovers and gains one decade of noise tolerance, after which
 dimensions that are never re-quantised set the limit. Re-quantising them and a smaller gate are next.
 
 \paragraph{Reproducibility.} Code, networks, raw results, logs and checksums are in the accompanying repository,
@@ -851,6 +879,9 @@ Original: one weight changed by one rounding step can break the digest & measure
 Precision ladder float64 / float32 / float16 / bfloat16 & measured, set L \\
 $\K = 16$ in float32 depends on where the scores are scaled by $1/\sqrt{d_k}$ & measured, 3 variants, sets R and L \\
 ONNX export: $\K = 8$ correct; original float64 depends on threads and runtime & measured, 119 messages; matrix 17 \\
+$\K = 8$ in fused float32 fails from 1{,}694 bytes; cause: the message-fetch head & measured, 43 random messages \\
+Binary lookup fixes fused float32 on long messages ($\K = 8$) & measured, 11 messages \\
+Random messages over every length, float32 and float64 & stopped early; not done \\
 Causes of the 16-bit failure (position lookup, step units) & measured, set L per $\K$ \\
 Cause of the activation-noise plateau (one-sided clear) & measured ($\K = 1$; residue for $\K = 8, 2, 1$) \\
 Two-sided clear: correctness and residue & measured \\

@@ -13,7 +13,7 @@ The models to use are in [`models/`](models/):
 | File | Network | Precision | Status |
 |---|---|---|---|
 | [`models/sha256_k8_f64.onnx`](models/) | limb network K = 8 | float64 | **recommended**: correct in every runtime and setting tested |
-| [`models/sha256_k8_f32.onnx`](models/) | limb network K = 8 | float32 | correct in every runtime and setting tested; also runs where float64 kernels are missing |
+| [`models/sha256_k8_f32.onnx`](models/) | limb network K = 8 | float32 | correct in every runtime and setting tested (CPU only); also runs where float64 kernels are missing, but see the warning on long messages below |
 
 > **Not for use:** [`research_only/sha256_original_f64_FRAGILE_not_for_use.onnx`](research_only/) is the original
 > network, exported only so that the finding below can be reproduced. It gives **wrong digests** in ONNX Runtime with
@@ -77,7 +77,13 @@ loads the model. `export_onnx.py --dense` writes dense weights for runtimes with
   Section 6). In float64 it has even more headroom.
 
 So the recommended file is K = 8 in float64; K = 8 in float32 is the choice for runtimes or devices without float64
-kernels (many GPU execution providers, WebGPU). Neither 16-bit format works for K = 8 (precision ladder). The
+kernels (many GPU execution providers, WebGPU).
+
+> **Warning, float32 on long messages.** In PyTorch with the runner's fused float32 GPU attention, K = 8 is wrong on
+> every random message tested from 1,694 bytes on (13 of 13; correct on all 30 up to 1,600 bytes; paper, Section 6).
+> The cause is the quadratic position lookup, whose scores reach 2.5·10⁸ with a gap of 60. This ONNX file was
+> correct at 1,975 bytes on ONNX Runtime's CPU path, but GPU execution providers were not tested: there, check long
+> messages yourself. The binary-lookup variant `sha256/limbs/k8_bp` fixes it in PyTorch; it has not been exported. Neither 16-bit format works for K = 8 (precision ladder). The
 binary-position variants with K ≤ 4 (`sha256/limbs/k*_bp`) are exact in float16 in torch; they have not been
 exported to ONNX.
 
