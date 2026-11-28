@@ -319,7 +319,7 @@ You need Python 3 and numpy; torch is optional, for the GPU backends. To watch t
 | [`sha256/batch/`](sha256/batch/) | Throughput against conventional SHA-256 on CPU and GPU |
 | [`onnx/`](onnx/) | The networks as self-contained ONNX files, with exporter, checks and examples (Python, Node.js) |
 | [`docs/html/`](docs/html/) | Interactive visualisation: open `index.html` and follow SHA-256 from the digest down to a single ReLU unit |
-| [`paper/`](paper/) | The paper (LaTeX), its literature notes, the novelty survey and the publishing checklist |
+| [`paper/`](paper/) | The paper (LaTeX), its literature notes and the novelty survey |
 | [`audit/`](audit/) | The robustness tests applied to LoopedWSP's networks |
 | [`benchmark/`](benchmark/) | Interpretability benchmark, levels L0–L3, with answer keys |
 | [`evidence/`](evidence/) | Raw data, environment, dated test protocols and checksums |

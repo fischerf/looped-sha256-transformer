@@ -9,16 +9,13 @@ the earlier working draft `sha256/PAPER_DRAFT.md` on 2026-11-27; that file is in
 | `main.tex`, `references.bib` | The paper and its checked bibliography |
 | [`literature_notes.md`](literature_notes.md) | Reading notes on the related work, verbatim quotations, the wording of the novelty claim, the reassessment of the testing use |
 | [`literature_survey_2026-11-27.txt`](literature_survey_2026-11-27.txt) | The arXiv novelty survey: every paper searched, with hit counts |
-| [`PUBLISHING_CHECKLIST.md`](PUBLISHING_CHECKLIST.md) | What is still open before publication |
-| [`../evidence/README.md`](../evidence/README.md) | The file behind every claim of the paper | Placeholders for running experiments are
-marked with `\pending{...}` and render in orange.
+| [`../evidence/README.md`](../evidence/README.md) | The file behind every claim of the paper |
+
+Placeholders for running experiments are marked with `\pending{...}` and render in orange.
 
 Rules: every number in the paper is measured and has its source in the repository; anything proposed says so. Every
 entry in `references.bib` was checked against its primary source on 2026-11-27; a comment above each entry names
 the source. Check every new entry the same way before adding it.
-
-Before publishing, work through [`PUBLISHING_CHECKLIST.md`](PUBLISHING_CHECKLIST.md): author details, the
-statement on AI use that arXiv requires, code availability, arXiv logistics and final checks.
 
 ## Build
 
