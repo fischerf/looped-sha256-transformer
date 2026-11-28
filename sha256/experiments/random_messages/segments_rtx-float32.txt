@@ -1,0 +1,1 @@
+{"plan": "rtx-float32", "start": "2026-11-28 16:29:57", "budget_s": 6900, "tests": {"k8_torch32_samples": {"run": 13, "total": 13, "correct": 10, "exit": 0}, "k8_bp_torch32_samples": {"run": 13, "total": 13, "correct": 13, "exit": 0}}, "end": "2026-11-28 16:34:08", "seconds": 252}

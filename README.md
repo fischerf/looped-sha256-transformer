@@ -140,11 +140,12 @@ What the table shows:
 - **K = 8 is the turning point.** From there on the network survives a dense random rotation of its residual
   stream, which turns every weight matrix fully dense, and it is exact in float32.
 - **But not with fused GPU attention on long messages.** With the runner's `torch32` backend (float32, fused
-  attention) on the RTX 3060, K = 8 was correct on all 30 random messages of 0 to 1,600 bytes and wrong on all 13
+  attention) on the RTX 3060, K = 8 was correct on all 32 random messages of 0 to 1,600 bytes and wrong on all 13
   of 1,694 to 1,975 bytes (`sha256/experiments/random_messages/`). The cause, measured: the head that fetches the
   message bytes looks them up with scores of up to 2.5·10⁸ and a gap of 60, and float32 spaces such numbers 16
-  apart. Computing only that head in float64 fixes it, and so does the binary position lookup below (11 of 11
-  messages of 1,600 to 1,975 bytes). The test over every length was stopped early; the exact boundary is open.
+  apart. Computing only that head in float64 fixes it, and so does the binary position lookup below (21 of 21
+  messages of 0 to 1,975 bytes, 9 of them from 1,694 bytes on). The test over every length was stopped early and
+  replaced by samples; the exact boundary is open.
   In float64 (the runner's `torch64`, RX 7900 XTX), K = 8 and K = 8 with binary lookup were each correct on a sample
   of 13 random messages of 0 to 1,975 bytes, including the messages of 1,694, 1,800 and 1,975 bytes that fail in
   fused float32.

@@ -17,7 +17,9 @@ The plan sets the Python environment and the GPU for each test:
   xtx-float64  ROCm torch on the AMD RX 7900 XTX (HIP device 0), torch64: samples of 13 lengths for K = 8 and K = 8
                binary lookup, then the original over every length (the user's decision, 2026-11-28: the original
                over every length, K = 8 and K = 8 binary lookup in float64 only as samples)
-  rtx-float32  CUDA torch on the NVIDIA RTX 3060 Laptop (CUDA device 0), torch32: K = 8, K = 8 binary lookup
+  rtx-float32  CUDA torch on the NVIDIA RTX 3060 Laptop (CUDA device 0), torch32: the same 13 sample lengths for
+               K = 8 and K = 8 binary lookup (the user's decision, 2026-11-28: float32 only as samples; the stopped
+               sweep over every length, k8_torch32_all_lengths.jsonl with 18 messages, is kept as it is)
 (the runner's torch32 backend does not finish on ROCm: a 3-byte message ran for 5 minutes without a result).
 """
 import argparse
@@ -43,8 +45,8 @@ PLANS = {
                               ("original_torch64_all_lengths", "..", "torch64", ALL)]},
     "rtx-float32": {"python": sys.executable, "env": {"CUDA_VISIBLE_DEVICES": "0"},
                     "budget_s": 6900, "pause_s": 0,
-                    "tests": [("k8_torch32_all_lengths", "../limbs/k8", "torch32", ALL),
-                              ("k8_bp_torch32_all_lengths", "../limbs/k8_bp", "torch32", ALL)]},
+                    "tests": [("k8_torch32_samples", "../limbs/k8", "torch32", SAMPLES),
+                              ("k8_bp_torch32_samples", "../limbs/k8_bp", "torch32", SAMPLES)]},
 }
 
 

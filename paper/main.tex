@@ -299,9 +299,9 @@ Original: batch of 1{,}024 messages of 600 bytes on an AMD RX 7900 XTX & 1{,}024
 Original: readout at $R$, $2R$ and $4R$ loops & identical \\
 Limb variants $\K = 32, 16, 8$: 7 texts in float64 & 7 / 7 each \\
 $\K = 8$ in float32: 12 texts up to 674 bytes (numpy), 3 texts up to 600 bytes (fused GPU attention) & all correct \\
-$\K = 8$ in float32, fused GPU attention, random messages of 0--1{,}600 bytes & 30 / 30 \\
+$\K = 8$ in float32, fused GPU attention, random messages of 0--1{,}600 bytes & 32 / 32 \\
 $\K = 8$ in float32, fused GPU attention, random messages of 1{,}694--1{,}975 bytes & \textbf{0 / 13} \\
-$\K = 8$ with binary lookup, fused float32, messages of 1{,}600--1{,}975 bytes & 11 / 11 \\
+$\K = 8$ with binary lookup, fused float32, random messages of 0--1{,}975 bytes and a 1{,}975-byte text & 21 / 21 \\
 $\K = 8$, with and without binary lookup, float64 (RX 7900 XTX), random messages at 13 lengths of 0--1{,}975 bytes & 13 / 13 each \\
 \bottomrule
 \end{tabularx}
@@ -463,9 +463,10 @@ variants and on both sets.
 
 \paragraph{At $\K = 8$, fused float32 attention fails on long messages.} A test with messages of random bytes, each
 reproducible from a seed, its length and an index (\code{random\_messages.py}), ran the runner's \code{torch32} backend
-(float32, fused memory-efficient attention) on the RTX 3060. All 30 messages of 0 to 1{,}600 bytes were correct, all 13
-of 1{,}694 to 1{,}975 bytes wrong; one of them was run three times and failed each time. The boundary between 1{,}600 and
-1{,}694 bytes was not narrowed down, because the test over every length was stopped early. In float64 (the runner's
+(float32, fused memory-efficient attention) on the RTX 3060. All 32 messages of 0 to 1{,}600 bytes were correct, all 13
+of 1{,}694 to 1{,}975 bytes wrong. The failure is deterministic: three of the wrong messages, run again, gave the same
+wrong digests. The test over every length was stopped early and replaced by a sample of 13 lengths, so the boundary
+between 1{,}600 and 1{,}694 bytes was not narrowed down. In float64 (the runner's
 \code{torch64} backend, RX 7900 XTX), $\K = 8$ is correct on a sample of 13 random messages of 0 to 1{,}975 bytes
 (block boundaries, the middle, and 1{,}600, 1{,}694, 1{,}800 and 1{,}975 bytes), including the three messages of
 1{,}694, 1{,}800 and 1{,}975 bytes that fail in fused float32. The unchanged runner reproduces the failure on a
@@ -477,7 +478,8 @@ of 1{,}694 to 1{,}975 bytes wrong; one of them was run three times and failed ea
         head's scores reach $2.5\cdot\sci{8}$, with a smallest gap of 60 to the second-best key; float32 spaces
         numbers of that size 16 apart.
   \item The binary lookup of \cref{sec:binpos}, whose scores stay below 264, fixes it: with it, $\K = 8$ is correct
-        on the same 10 random messages of 1{,}600 to 1{,}975 bytes and on the ASCII text (11 of 11).
+        on 20 random messages of 0 to 1{,}975 bytes, 9 of them from 1{,}694 bytes on, and on the ASCII text (21 of
+        21).
   \item The ONNX export below is correct in float32 at 1{,}975 bytes on ONNX Runtime's CPU path; its GPU paths were
         not tested.
 \end{itemize}
@@ -579,7 +581,7 @@ fixed per lane token, and the others are a binary counter $k$ that one layer of 
 round (bit $b$ changes by $U_{b-1} - 2U_b$, where $U_j = 1$ exactly when bits $0..j$ are all 1 in a message round).
 Neither $\text{pos}$ nor $\text{pos}^2$ is written into the residual stream any more. The builder option
 \code{--bin-pos} produces these networks; they are correct in float64 and float32, and at $\K = 8$ also with the fused
-GPU float32 kernel on long messages, where the quadratic lookup fails (11 of 11 from 1{,}600 to 1{,}975 bytes,
+GPU float32 kernel on long messages, where the quadratic lookup fails (21 of 21 messages of 0 to 1{,}975 bytes,
 \cref{sec:limbs}).
 
 We wrote down a prediction before running the precision ladder on them: $\K \le 4$ exact in float16, $\K = 1$ also
@@ -812,8 +814,9 @@ inference. Both are proposals.
   \item Correctness is tested on about 3{,}300 messages, most of them with the original network, not proven: among
         them one random message for every length from 0 to 1{,}975 bytes, all correct in float64 (original network).
         One message per length is a sample, not an exhaustive test. In fused float32 ($\K = 8$) the test over every
-        length was stopped after 43 messages; in float64, $\K = 8$ and its binary-lookup variant were tested only on
-        a sample of 13 lengths. A component-wise margin
+        length was stopped after 18 messages and replaced by samples; in float64 and in fused float32, $\K = 8$ and
+        its binary-lookup variant were tested only on samples (13 lengths in float64; 45 and 20 random messages in
+        fused float32). A component-wise margin
         argument and tests from
         random internal states are proposed, not done.
   \item All results concern weights written by formula. They say nothing about trained networks, whose weights and
@@ -887,9 +890,9 @@ Original: one weight changed by one rounding step can break the digest & measure
 Precision ladder float64 / float32 / float16 / bfloat16 & measured, set L \\
 $\K = 16$ in float32 depends on where the scores are scaled by $1/\sqrt{d_k}$ & measured, 3 variants, sets R and L \\
 ONNX export: $\K = 8$ correct; original float64 depends on threads and runtime & measured, 119 messages; matrix 17 \\
-$\K = 8$ in fused float32 fails from 1{,}694 bytes; cause: the message-fetch head & measured, 43 random messages \\
-Binary lookup fixes fused float32 on long messages ($\K = 8$) & measured, 11 messages \\
-Random messages over every length in fused float32 ($\K = 8$, binary lookup) & stopped early; not done \\
+$\K = 8$ in fused float32 fails from 1{,}694 bytes; cause: the message-fetch head & measured, 45 random messages \\
+Binary lookup fixes fused float32 on long messages ($\K = 8$) & measured, 21 messages \\
+Random messages over every length in fused float32 ($\K = 8$, binary lookup) & samples only (13 lengths) \\
 Random messages over every length in float64, original network & measured, 1{,}976 messages \\
 Random messages in float64, $\K = 8$ with and without binary lookup & measured, 13 lengths each \\
 Causes of the 16-bit failure (position lookup, step units) & measured, set L per $\K$ \\

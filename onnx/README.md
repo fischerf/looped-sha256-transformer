@@ -80,7 +80,7 @@ So the recommended file is K = 8 in float64; K = 8 in float32 is the choice for 
 kernels (many GPU execution providers, WebGPU).
 
 > **Warning, float32 on long messages.** In PyTorch with the runner's fused float32 GPU attention, K = 8 is wrong on
-> every random message tested from 1,694 bytes on (13 of 13; correct on all 30 up to 1,600 bytes; paper, Section 6).
+> every random message tested from 1,694 bytes on (13 of 13; correct on all 32 up to 1,600 bytes; paper, Section 6).
 > The cause is the quadratic position lookup, whose scores reach 2.5·10⁸ with a gap of 60. This ONNX file was
 > correct at 1,975 bytes on ONNX Runtime's CPU path, but GPU execution providers were not tested: there, check long
 > messages yourself. The binary-lookup variant `sha256/limbs/k8_bp` fixes it in PyTorch; it has not been exported. Neither 16-bit format works for K = 8 (precision ladder). The

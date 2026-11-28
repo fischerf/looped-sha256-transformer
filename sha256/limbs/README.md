@@ -50,7 +50,7 @@ says otherwise. A, D and E are counted as correct runs out of 3 seeds.
 | **E** float32, runner's `numpy32` backend (4 texts) | wrong | wrong | wrong | **correct** |
 | float32, longer texts (60, 65, 131, 269, 674 B; numpy32; protocol `evidence/tests/*limbs_k8_float32_longer_texts.txt`) | – | – | – | **5 / 5 correct** |
 | float32 on the GPU, runner's `torch32` (fused attention), RTX 3060 Laptop, 3 / 119 / 600 B | wrong | – | – | **3 / 3 correct** |
-| the same, random messages (`experiments/random_messages/`): 0–1,600 B / 1,694–1,975 B | – | – | – | 30 / 30 correct / **0 / 13 correct** |
+| the same, random messages (`experiments/random_messages/`): 0–1,600 B / 1,694–1,975 B | – | – | – | 32 / 32 correct / **0 / 13 correct** |
 | float64, runner's `torch64`, RX 7900 XTX, random messages at 13 lengths of 0–1,975 B (`k8_torch64_samples.jsonl`) | – | – | – | 13 / 13 correct |
 | Time per hash of 600 B, RTX 3060 Laptop: float64 / float32 | 8.7 s / wrong | – | – | 17.6 s / **6.1 s** |
 
@@ -65,7 +65,7 @@ What this shows:
 - **float32.** K = 8 is exact in float32, including the GPU's fused float32 attention kernel, where it is 2.9×
   faster than float64, but with that kernel only up to 1,600 bytes: from 1,694 bytes on every random message tested
   is wrong. The cause is the message-fetch head of layer 0 (quadratic position lookup, scores up to 2.5·10⁸, gap 60;
-  `experiments/fused_float32_probe.py`). `k8_bp` (binary lookup) is correct there (11 of 11, 1,600–1,975 B).
+  `experiments/fused_float32_probe.py`). `k8_bp` (binary lookup) is correct there (21 of 21 messages of 0–1,975 B, 9 of them from 1,694 B on).
 - **Fault detection.** A fault in a lane's state changes the digest in about 70–78 % of cases for every variant.
   - Faults in the registers a–h were caught every time (19 of 19 across the variants).
   - Most of the misses fall on round-counter, length-byte or pointer dimensions that the computation ignores at that
