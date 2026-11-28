@@ -9,6 +9,7 @@ the earlier working draft `sha256/PAPER_DRAFT.md` on 2026-11-27; that file is in
 | `main.tex`, `references.bib` | The paper and its checked bibliography |
 | [`literature_notes.md`](literature_notes.md) | Reading notes on the related work, verbatim quotations, the wording of the novelty claim, the reassessment of the testing use |
 | [`literature_survey_2026-11-27.txt`](literature_survey_2026-11-27.txt) | The arXiv novelty survey: every paper searched, with hit counts |
+| [`literature_survey_2026-11-28.txt`](literature_survey_2026-11-28.txt) | The second arXiv search (precision, bit-exactness, constructed looped transformers): every query and hit |
 | [`../evidence/README.md`](../evidence/README.md) | The file behind every claim of the paper |
 
 Placeholders for running experiments are marked with `\pending{...}` and render in orange.

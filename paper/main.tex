@@ -79,7 +79,9 @@ networks.
 
 Constructions that make transformers execute algorithms, from RASP and Tracr \citep{weiss2021rasp,lindner2023tracr}
 to looped transformers as programmable computers \citep{giannou2023looped} and weight-space programming
-\citep{takehi2026wsp,elsayed2026looped}, rarely say how much numerical precision they need. The transformers that RASP
+\citep{takehi2026wsp,elsayed2026looped}, rarely say how much numerical precision they need; theoretical analyses
+state it as a bit count in an idealised fixed-point model with correct rounding after every operation
+\citep{saunshi2025latent}. The transformers that RASP
 compiles into use average-hard attention, which soft-attention transformers are not known to simulate exactly, and
 Tracr compiles a restricted subset of RASP into standard transformers with only approximate MLPs
 \citep{yang2024counting}. \citet{giannou2023looped} observe that earlier constructions for Turing completeness
@@ -123,7 +125,17 @@ tools (\cref{sec:uses}).
 
 \paragraph{Programs as transformers.} RASP \citep{weiss2021rasp} and Tracr \citep{lindner2023tracr} compile programs
 into transformer weights; \citet{giannou2023looped} show that a looped transformer can emulate a general-purpose
-instruction set; Universal Transformers \citep{dehghani2019universal} share weights across depth. Weight-space
+instruction set; Universal Transformers \citep{dehghani2019universal} share weights across depth.
+\citet{deluca2024graph} write looped transformers that run breadth- and depth-first search, Dijkstra's algorithm and
+strongly connected components, with 100\,\% accuracy on the CLRS graphs they test. They note that such simulations
+``exhibit a very low tolerance for computational errors''; their comparisons are differences of two ReLUs scaled by
+$1/\varepsilon$, the paired step units our networks also use, and their finite-precision limit is a bound on the
+number of nodes. \citet{saunshi2025latent} \emph{train} looped transformers: a block of $k$ layers looped $L$ times
+nearly matches a $kL$-layer model on synthetic reasoning tasks, for example 99.6--100\,\% (best of three seeds) on
+adding up to 32 three-digit numbers with one layer looped 12 times. \citet{roy2026causal} write a block with linear
+attention whose stacked identical copies execute a continuous causal-discovery solver; they prove a bound on its
+rounding error for a fixed kernel and accumulation order and check it in serial, unfused float16, float32 and float64
+arithmetic. Weight-space
 programming \citep{takehi2026wsp} lets language models read and write neural-network weights directly; its looped
 variant \citep{elsayed2026looped} has a language model write looped transformers that run on a generic runtime. We
 build on the latter: our networks use its format and its runner. ALTA \citep{shaw2025alta} compiles programs with
@@ -150,13 +162,18 @@ sublayers'', in effect one repeated block; they assume idealised hard attention,
 SHA-256 does not appear in their paper. AdderBoard \citep{adderboard} collects transformers with hand-coded weights
 that add two 10-digit numbers; some of its entries rely on float64.
 
-\paragraph{Our position.} Some of these works note in passing that a construction needs float64, but none of those we
-have read measures the precision a construction needs, its tolerance to noise, or its dependence on summation order.
-Executable looped transformers exist (Loom), but we found none that computes SHA-256. To our knowledge, ours is the
-first looped (weight-shared) transformer that has been built and run to compute SHA-256 bit-exactly. This rests on
-the works above, read in full, and on an arXiv search on 27 November 2026: all 47 papers on weight-space programming
-it returned, nearly all from November 2026, were searched in full text, and none builds SHA-256 or another
-cryptographic function.
+\paragraph{Our position.} Some of these works note in passing that a construction needs float64.
+\citet{roy2026causal} come closest to our question: they prove a bound on the rounding error of a written block for
+a real-valued update, for serial, unfused, left-to-right evaluation, and note that it does not ``supply a uniform
+guarantee for an unspecified kernel''. None of those we have read measures whether a discrete program stays
+bit-exact across number formats and runtime kernels, its tolerance to noise, or its dependence on summation order.
+Executable looped transformers with written weights exist \citep{turkcan2026loom,deluca2024graph}, but we found none
+that computes SHA-256. To our knowledge, ours is the first looped (weight-shared) transformer that has been built and
+run to compute SHA-256 bit-exactly. This rests on the works above, read in full, and on an arXiv search on 27 November
+2026: all 47 papers on weight-space programming it returned, nearly all from November 2026, were searched in full
+text, and none builds SHA-256 or another cryptographic function. A second search on 28 November 2026 (16 arXiv
+queries on precision, bit-exactness and constructed looped transformers, abstracts only) found the works on precision
+cited above and no cryptographic construction.
 
 % ===============================================================================================================
 \section{The construction}\label{sec:construction}

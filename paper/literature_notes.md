@@ -3,7 +3,8 @@
 The reading notes behind the related-work section of [`main.tex`](main.tex): what each work does, what it does not
 say, and verbatim quotations where they matter. The bibliography, with full author lists, venues and the source each
 entry was checked against, is [`references.bib`](references.bib). The novelty survey of 2026-11-27 is recorded in
-[`literature_survey_2026-11-27.txt`](literature_survey_2026-11-27.txt).
+[`literature_survey_2026-11-27.txt`](literature_survey_2026-11-27.txt), the second search of 2026-11-28 (precision
+and constructed looped transformers) in [`literature_survey_2026-11-28.txt`](literature_survey_2026-11-28.txt).
 
 Moved here from the former `sha256/PAPER_DRAFT.md` (Sections 7 and 9) on 2026-11-27. Everything below was checked
 against the primary sources on 2026-11-26 and 2026-11-27, unless it says otherwise. Quote only what was seen verbatim.
@@ -44,10 +45,78 @@ against the primary sources on 2026-11-26 and 2026-11-27, unless it says otherwi
     program"; the claim is about SHA-256 and the measured precision.
 - Mehta et al. (arXiv 2611.18114, November 2026): hand-written weight-space-programming transformers and brain
   encoding models. For a multiplication network they note "float64 is required (float32 breaks)". So other works
-  mention needing float64; none of those we read measures the precision, noise tolerance or order dependence.
+  mention needing float64. Roy and Karmakar (below) bound and measure the rounding error of a written block for a
+  real-valued update; none of those we read measures whether a discrete program stays bit-exact across number formats
+  and runtime kernels, its noise tolerance or its order dependence.
 - AdderBoard (<https://github.com/anadim/AdderBoard>, maintained by Dimitris Papailiopoulos): a leaderboard for the
   smallest transformer that adds two 10-digit numbers, with a category "Hand-coded — weights set analytically". Some
   hand-coded entries list float64 among their tricks.
+
+## Precision of constructed and looped transformers (read in full on 2026-11-28)
+
+Found by the second search (2026-11-28, [`literature_survey_2026-11-28.txt`](literature_survey_2026-11-28.txt)).
+All three were read in full from the arXiv PDFs (pdftotext); the quotations below were seen verbatim. Line breaks of
+the PDF text are not marked; exponents that the text extraction flattened are restored (10^5, not "105").
+
+- Back de Luca and Fountoulakis (arXiv 2402.01107v3, 2024; 55 pages; no venue named in the paper, none checked; no
+  code link), *Simulation of Graph Algorithms with Looped Transformers*.
+  - Written looped transformers (the same network hT applied in every loop, Algorithm 1: "while X[0,term] is false
+    do / X = hT (X, Ã)") with an extra attention head over the adjacency matrix, for BFS, DFS, Dijkstra and
+    Kosaraju's SCC (Thm. 6.1–6.4; 17, 17, 15 and 22 layers), plus a multitask model.
+  - Proofs use hardmax; the experiments use softmax with rounding layers adapted from Giannou et al. (Appendix B.1).
+  - Empirical validation (Appendix B.3, Table 1): 100 % for all four algorithms on the CLRS splits "Train (1000)",
+    "Validation (32)", "Test (32)" (16-node train/validation graphs, 64-node test graphs). Nothing is trained; "Train"
+    is the CLRS split name. Constants: "an angular increment δ set at 10^−2, a maximum value Ω of 10^5, and a
+    temperature parameter T at 10^−7".
+  - "In algorithmic tasks, simulations exhibit a very low tolerance for computational errors." They "adopt a more
+    conservative approach in setting parameters for δ̂ and ε" (no value of ε is given).
+  - The less-than function is "ε−1 ϕ (X[:, D] − X[:, C]) − ε−1 ϕ (X[:, D] − X[:, C] − ε)", a difference of two ReLUs
+    scaled by 1/ε: the paired step unit our networks use. The conditional selection
+    "if-else(c1 , c0 , γ) ≈ ϕ (c0 − γ Ω) + ϕ (c1 − (1 − γ) Ω)" does not cancel large outputs: the unselected branch is
+    pushed below zero by Ω and cut off by the ReLU ("any element larger than Ω breaks the simulation").
+  - Their "limit to simulation … due to finite precision" (abstract) is a capacity bound: Dijkstra "up to O(δ̂ −1 )
+    nodes and graph diameter of O(Ωε)", BFS, DFS and SCC up to "min(O(δ̂ −1 ), O(Ω))" nodes. There is no
+    floating-point error analysis, no number format is named, and no precision, noise, reordering or runtime test is
+    run.
+  - Appendix B.4 (training, not inference): "once Ω exceeds 50, the condition number of the Hessian rises above
+    10^16"; training from the construction plus noise of magnitude 10^−7 "failed to converge".
+- Saunshi, Dikkala, Li, Kumar and Reddi (ICLR 2025, arXiv 2502.17416v1; 27 pages), *Reasoning with Latent Thoughts: On
+  the Power of Looped Transformers*.
+  - All experimental models are trained; a "k-layer transformer looped L times", written (k ⊗ L), "nearly matches
+    the performance of a kL-layer non-looped model".
+  - Table 1, addition of n three-digit numbers: (1 ⊗ 12) reaches 99.9 / 100.0 / 99.9 / 99.6 % for n = 8 / 16 / 24 / 32.
+    These are best-of-three runs: "we run 3 different random seeds and pick the run with the maximum average accuracy".
+    Training mixture n ∈ {2, 4, 8, 16, 32}.
+  - Theory: "a constant-precision looped transformer" for group composition (Thm. 5.1); p-hop with "O(log n) bits of
+    precision" (Cor. 5.3, from Sanford et al.). The model of precision follows Li et al. (ICLR 2024, not read):
+    fixed-point numbers F_s, and "correct rounding is performed after every binary operation in the forward pass".
+    No construction is implemented or executed; no number format or hardware is named.
+  - Their constructions also switch units off with large constants ("subtracting … by a constant which is larger than
+    the maximum pre-activation in the hidden layer"), and positions are signed binary codes sbin_s(i), close to our
+    `--bin-pos`.
+- Roy and Karmakar (arXiv 2610.10395v1, 2026-10-07; 32 pages; code URL in footnote 1), *Executing Causal Structure
+  Learning with Linear-Attention Transformers*.
+  - A written block executes one update of a continuous causal-discovery solver (Poly-prox): "unnormalized linear
+    heads … without softmax or layer normalization", feedforward sublayers with a ReLU and a bilinear term. "The
+    weights are the same for every p ≤ pmax and every input". Stacked identical copies run successive updates
+    ("Stacking L blocks then reproduces the first L iterations"; the copies "can also share one parameter template");
+    they do not call their construction looped.
+  - Thm. 5.5 bounds the rounding error under an arithmetic model: "Fix the selector weights and layer schedule of
+    Appendix B, the matrix-product kernels, accumulation order and casts."
+  - Measured (F.1): maximum relative discrepancy 3.0 · 10^−15 in W against an independent reference. F.2: 135 cases in
+    float16/32/64, "Evaluation is serial, unfused and left-to-right"; maximum W errors 7.03 · 10^−4, 1.68 · 10^−7 and
+    2.14 · 10^−16. "The uniform range test passes 129/135 cases" refers to the bounds, not to the outputs.
+  - "Neither sampled containment nor this serial arithmetic certificate supplies a uniform guarantee for an
+    unspecified kernel." Quoted in the paper.
+  - Not tested: weight or activation noise on the transformer, reordering, basis changes, GPU or fused kernels, several
+    runtimes. bfloat16 appears only in one figure of their arithmetic replay (Fig. 7). Their "perturbation" tests
+    perturb start states.
+  - Close to our findings, not cited for them: Lemma E.1, a residual overwrite loses relative accuracy in binary32
+    ("fl(y − x) = −1 and fl(x − 1) = 0"); F.1, a scratch-reset defect contaminated later blocks (errors up to 0.101 in
+    the multiplier) until scratch was cleared explicitly.
+- Zhou and Lu (arXiv 2610.25998, 2026-10-19), *Internalizing Chain-of-thought into Looped Transformers*: abstract only;
+  constant-bit-size looped transformers in theory ("under the finite-precision kernel specified in this paper"). Not
+  cited.
 
 ## Cryptographic functions in transformers (prior art for SHA-256)
 
@@ -145,6 +214,14 @@ transformers, cryptographic hand-written transformers, and compiled looped trans
   detection, quantum cryptography and the like).
 - Relevant finds: Loom, ALTA and Mehta et al. (above).
 - Repeat the search before publishing: the field produced about 45 papers in one month.
+
+Second search (2026-11-28, [`literature_survey_2026-11-28.txt`](literature_survey_2026-11-28.txt)): 16 arXiv
+abstract queries on bit-exactness, precision, float32/float64, hand-coded or analytic weights, exact execution,
+compiled and constructed looped transformers, SHA-256 with transformers, and weight-space programming (44 hits, none
+newer than the survey of 2026-11-27); plus a keyword scan of the list `clutch-61/awesome-loop-transformers` (278
+papers; created 2026-11-02, one push, 0 stars when checked). Relevant finds: de Luca and Fountoulakis, Saunshi et al.,
+Roy and Karmakar (all read in full, above), Zhou and Lu (abstract). No cryptographic construction. Abstracts only: a
+full-text search was not done.
 
 ## The claim, and how to word it
 

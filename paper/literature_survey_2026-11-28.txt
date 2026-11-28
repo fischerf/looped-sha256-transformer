@@ -1,0 +1,226 @@
+Second literature search, 2026-11-28: precision, bit-exactness and constructed looped transformers.
+arXiv API (export.arxiv.org, search_query, sortBy=submittedDate descending, max_results=60), run from WSL.
+Abstracts only; no full-text search. Every title and abstract below was looked at; hits marked with a note
+were judged relevant enough to read further. Everything unmarked is off-topic (hardware, quantisation, KV
+caches, learned looped language models, physics, etc.). The 44 weight-space-programming hits contain no paper
+newer than the full-text survey of 2026-11-27 (literature_survey_2026-11-27.txt).
+16 queries, 174 hits, 158 unique papers.
+
+Also checked: arXiv 2502.17416 (Saunshi et al., ICLR 2025), READ IN FULL, cited (saunshi2025latent); it came
+from an external reading list, not from these queries. The list github.com/clutch-61/awesome-loop-transformers
+(README, 278 papers; created 2026-11-02, one push, 0 stars) was scanned for precision, exact, float, bit-,
+hand-, construct, compil, weight-space, analytic and programmable. Hits besides those above: de Luca and
+Fountoulakis (2402.01107) and Zhou and Lu (2610.25998); Huang et al. (2501.10688, hypergraph extension of de Luca
+and Fountoulakis; abstract only: theoretical guarantees, no precision measurement mentioned; not read); the rest
+concern learned models (quantisation, exact log-probabilities for RL, training).
+Read in full on 2026-11-28 (notes in literature_notes.md): 2402.01107v3, 2502.17416v1, 2610.10395v1.
+Result: no work builds SHA-256 or another cryptographic function; Roy and Karmakar bound and measure the
+rounding error of a written block for a real-valued update (serial, unfused); none measures bit-exactness of a
+discrete written program across number formats and runtime kernels, its noise tolerance or order dependence.
+
+
+Query: abs:"bit-exact" AND abs:transformer  (17)
+  2611.33983   2026-11-25  Quaternion-Tucker ZigZag Networks: Halving Transformer Backbone Parameters and Enabling Exact 2D Zero-Loss Continual Scaling
+  2611.00117   2026-10-28  AnchorKV: Lossless Key-Value Cache Reconstruction from Layer-Sparse Residual Anchors
+  2610.24468   2026-10-17  SENTRY: A Streaming Edge Network Trust Engine for Real-Time Audio Deepfake Detection
+  2610.04808   2026-10-03  Alkaid: A Compiler Framework for Ultra-Low-Latency Kernels on Hardware
+  2610.04211   2026-10-03  CurveCodec 2: Skeleton-agnostic animation compression with a learned entropy model
+  2609.30245   2026-09-24  Towards Practical Compression of 3D Gaussian Splatting
+  2608.27367   2026-08-27  Successive Capacity Growth: Task-Complexity-Driven Width and Depth Expansion for Vision Transformer Encoders in JEPA World Models
+  2608.23582   2026-08-06  Transformer Accelerator (TFA): A Macro-Op INT8 Hardware Chip for Transformer Inference and Machine Translation
+  2606.27345   2026-06-25  SCoPE: Sightline-Coordinate Positional Encoding for Video Diffusion Transformers
+  2606.14598   2026-06-12  Realizing Native INT8 Compute for Diffusion Transformers on Consumer GPUs: A Fused INT8 GEMM Kernel for Ideogram 4.0
+  2604.15408   2026-04-16  Dispatch-Aware Ragged Attention for Pruned Vision Transformers
+  2601.21279   2026-01-29  NEXUS: Bit-Exact ANN-to-SNN Equivalence via Neuromorphic Gate Circuits with Surrogate-Free Training
+  2512.07724   2025-12-08  The Native Spiking Microarchitecture: From Iontronic Primitives to Bit-Exact FP8 Arithmetic
+  2509.00778   2025-08-31  Energy Efficient Exact and Approximate Systolic Array Architecture for Matrix Multiplication
+  2506.11586   2025-06-13  SecONNds: Secure Outsourced Neural Network Inference on ImageNet
+  2009.07985   2020-09-17  Bit-Exact ECC Recovery (BEER): Determining DRAM On-Die ECC Functions by Exploiting DRAM Data Retention Characteristics
+  0411194      2004-11-29  Quantum Algorithm to Solve Satisfiability Problems
+
+Query: abs:"looped transformer" AND abs:precision  (9)
+  2611.05304   2026-11-03  LoopVQ: Sub 1-bit KV Cache Quantization for Looped Transformers
+  2611.04137   2026-11-03  LoopKV: Loop-Aware KV Cache Compression for Serving Looped Transformers
+  2610.25998   2026-10-19  Internalizing Chain-of-thought into Looped Transformers   [abstract only, not cited (theory, constant bit size)]
+  2610.10381   2026-10-07  ResidualQuant: KV Cache Quantization for Looped Transformers with 2-Bit Residuals
+  2606.20737   2026-06-17  Repeated Shared Access Enables Grokking, but Edit Propagation Depends on an Addressable Memory
+  2510.13117   2025-10-15  On the Reasoning Abilities of Masked Diffusion Language Models
+  2402.01107   2024-02-02  Simulation of Graph Algorithms with Looped Transformers   [READ IN FULL, cited (deluca2024graph)]
+  1809.04070   2018-09-10  Interstellar: Using Halide's Scheduling Language to Analyze DNN Accelerators
+  9202053      1992-02-15  Representations of the holonomy algebras of gravity and non-Abelian gauge theories
+
+Query: abs:"looped transformers" AND abs:precision  (9)
+  2611.05304   2026-11-03  LoopVQ: Sub 1-bit KV Cache Quantization for Looped Transformers
+  2611.04137   2026-11-03  LoopKV: Loop-Aware KV Cache Compression for Serving Looped Transformers
+  2610.25998   2026-10-19  Internalizing Chain-of-thought into Looped Transformers   [abstract only, not cited (theory, constant bit size)]
+  2610.10381   2026-10-07  ResidualQuant: KV Cache Quantization for Looped Transformers with 2-Bit Residuals
+  2606.20737   2026-06-17  Repeated Shared Access Enables Grokking, but Edit Propagation Depends on an Addressable Memory
+  2510.13117   2025-10-15  On the Reasoning Abilities of Masked Diffusion Language Models
+  2402.01107   2024-02-02  Simulation of Graph Algorithms with Looped Transformers   [READ IN FULL, cited (deluca2024graph)]
+  1809.04070   2018-09-10  Interstellar: Using Halide's Scheduling Language to Analyze DNN Accelerators
+  9202053      1992-02-15  Representations of the holonomy algebras of gravity and non-Abelian gauge theories
+
+Query: abs:transformer AND abs:"floating-point" AND abs:compiled  (18)
+  2611.14083   2026-11-10  Sable: A Small-Field Sumcheck Argument for Bit-Exact Inference of Large Language Models   [abstract only (bit-exact proof of integer-quantised LLM inference; not a written program)]
+  2611.07105   2026-11-04  NUMA-Torch: Compiler-Driven NUMA-Aware LLM Prefill on Multi-Socket CPUs
+  2611.00376   2026-10-30  A geometry-aware framework for electromagnetic fields in GATE 10
+  2610.27204   2026-10-19  A Combined Streaming FPGA Architecture for Client-Side CKKS Encoding and Encryption
+  2610.19498   2026-10-14  What You Sign Is Not What You Run: The Verifiability Gap in Quantized LLM Supply Chains
+  2609.28519   2026-09-22  BRiDCT: Fast Two-Dimensional DCTs Using SIMD: SIMD Organization, Register Blocking, and Numerical Verification
+  2610.00053   2026-09-04  Format-Aware Fusion for Fast FP4 Pretraining
+  2608.23582   2026-08-06  Transformer Accelerator (TFA): A Macro-Op INT8 Hardware Chip for Transformer Inference and Machine Translation
+  2607.27270   2026-07-29  BMOA: Baseline-Mechanism-Outcome Attribution for Compiler-Induced Numerical Deviations
+  2607.17603   2026-07-20  Protecting Floating-Point Computation for DNN Binaries with MBA Obfuscation
+  2606.09213   2026-06-08  SNN-MLIR: An MLIR Dialect for Compiling Neuromorphic SNNs from NIR to Bare-Metal C
+  2606.06641   2026-06-04  Accelerated Fourier SAT (AFSAT): Fully Realising a GPU-based Symmetric Pseudo-Boolean SAT Solver
+  2602.22631   2026-02-26  TorchLean: Formalizing Neural Networks in Lean
+  2602.05255   2026-02-05  lrux: Fast low-rank updates of determinants and Pfaffians in JAX
+  2411.16544   2024-11-25  Float Self-Tagging
+  2411.03697   2024-11-06  TATAA: Programmable Mixed-Precision Transformer Acceleration with a Transformable Arithmetic Architecture
+  2207.13066   2022-07-26  NNSmith: Generating Diverse and Valid Test Cases for Deep Learning Compilers
+  1604.00500   2016-04-02  Elzar: Triple Modular Redundancy using Intel Advanced Vector Extensions (technical report)
+
+Query: abs:"numerical precision" AND abs:transformer AND abs:exact AND abs:algorithm  (1)
+  2506.12874   2025-06-15  Sign-Problem-Free Nuclear Quantum Monte Carlo Simulation
+
+Query: abs:"hand-coded" AND abs:transformer AND abs:precision  (1)
+  2505.08992   2025-05-13  Dataflow & Tiling Strategies in Edge-AI FPGA Accelerators: A Comprehensive Literature Review
+
+Query: abs:"analytic weights" AND abs:transformer  (5)
+  2608.15126   2026-08-15  Fractal Uncertainty and Quantitative Uniqueness for the Fourier Bessel Transform
+  2410.14164   2024-10-18  Optimal DLT-based Solutions for the Perspective-n-Point
+  2406.08308   2024-06-12  FSH3D: 3D Representation via Fibonacci Spherical Harmonics
+  2012.11127   2020-12-21  Completeness of Sets of Shifts in Invariant Banach Spaces of Tempered Distributions via Tauberian conditions
+  0712.1366    2007-12-09  An expansion for polynomials orthogonal over an analytic Jordan curve
+
+Query: abs:"exact execution" AND abs:transformer  (3)
+  2610.10395   2026-10-07  Executing Causal Structure Learning with Linear-Attention Transformers   [READ IN FULL, cited (roy2026causal)]
+  2609.06895   2026-09-07  Three Irrationality Results for the Dilogarithm: Rhin--Viola and Viola--Zudilin Constructions at $-1/4$, $1/5$, and $-1/3$
+  2608.23582   2026-08-06  Transformer Accelerator (TFA): A Macro-Op INT8 Hardware Chip for Transformer Inference and Machine Translation
+
+Query: abs:float32 AND abs:looped  (5)
+  2608.15253   2026-08-15  Claude-SpinDynamics: a cross-platform, dual-precision CPU/GPU micromagnetic simulator with native mumax3 script compatibility
+  2606.31345   2026-06-30  Automated High-Precision Extraction and Forensic Verification of Data-Bearing Vector Figures
+  2605.03566   2026-05-05  Lifting to tensors when compiling scientific computing workloads for AI Engines
+  2604.04250   2026-04-05  CAWN: Continuous Acoustic Wave Networks for Autoregressive Language Modeling
+  2603.09555   2026-03-10  Compiler-First State Space Duality and Portable $O(1)$ Autoregressive Caching for Inference
+
+Query: abs:float64 AND abs:transformer AND abs:weights  (2)
+  2611.07223   2026-11-04  A High Precision Transformer model for precessing binary black-hole merger waveforms calibrated to numerical relativity
+  2606.18465   2026-06-16  What Does the Weight Norm Control in Grokking? Logit-Scale Mediation under Cross-Entropy
+
+Query: abs:"weight-space programming"  (44)
+  2611.34612   2026-11-25  Do We Really Need an LLM for Weight-Space Programming? A Deterministic Forward-Only Paradigm and Its Capability Boundaries
+  2611.33973   2026-11-25  Kolpona: An Agentic Framework with Gradient-Free Neuron Programming for RTL Generation
+  2611.33972   2026-11-25  Fine-Tuning Without Gradients? Closed-Form, LLM-Written Classifiers on a Frozen Encoder
+  2611.33031   2026-11-24  Can a Frontier LLM Repair a Quantized Network by Tool-Free Weight-Space Programming?
+  2611.31715   2026-11-24  Sparks of Weight-Space Programming for Robot Foundation Models
+  2611.31233   2026-11-23  TowerBridge: Bridging the Dual-Encoder Modality Gap via Weight-Space Programming
+  2611.31117   2026-11-23  Self-Upgrading Embodied Agents
+  2611.29882   2026-11-23  Reparameterizing Your Object Detectors for Weight Space Programming
+  2611.29455   2026-11-22  PAWP-TTS: Phoneme-Aware Weight Programming for Compact Bilingual English-Nepali Speech Synthesis
+  2611.28833   2026-11-21  Self-WSP: Can Language Models Improve Themselves Through Weight-Space Programming?
+  2611.27920   2026-11-20  Autonomous Parameter Surgery: How LLMs Implant Selective Backdoors into Language Models
+  2611.27425   2026-11-20  TrojanMaxxing: One-shotting VLM Backdoors with Weight-Space Programming
+  2611.27089   2026-11-20  Writing Weights or Training Them? Spatial Reasoning through Weight-Space Programming and Low-Rank Adaptation
+  2611.27079   2026-11-20  Weight-space programming and mechanistic interpretability for model editing in particle physics
+  2611.26841   2026-11-19  Weight-Space Programming Writes In-Context Learning and Matches Fine-Tuning in Language Models
+  2611.26408   2026-11-19  Training Vision Models for LLM-Driven Weight-Space Programming
+  2611.25476   2026-11-19  WeightCode: Installing New Capabilities into Neural Networks via Weight-Space Programming
+  2611.23615   2026-11-17  Weight Space Programming for Vision Language Model Repair
+  2611.22228   2026-11-17  What Does Weight-Space Programming Add to Diffusion Editing? Program Construction versus Score-Guided Refinement
+  2611.22055   2026-11-17  Weight-Space Programming Doesn't Need Transformers
+  2611.22013   2026-11-17  Weight-Space Programming for Materials Science
+  2611.21958   2026-11-16  Weight-space programming for tractor guidance controller: large language models natively write neural network weights that steer a real tractor
+  2611.21432   2026-11-16  Just sort it! A note on the LP behind rank-one anti-loop edits
+  2611.20566   2026-11-16  Weight-Space Programming Changes How an LLM Uses Python for Computational Biology
+  2611.20174   2026-11-15  Weights & Caches: LLMs Can Program Tabular Foundation Models
+  2611.19292   2026-11-14  Zero-Shot Weight-Space Programming for Prediction and Classification of Target Variables in Structured Datasets
+  2611.18553   2026-11-13  WeightBench: Evaluating Language Models as Weight-Space Programmers
+  2611.18114   2026-11-13  Interpretable weight-space programming builds transparent transformers and brain encoding models
+  2611.17395   2026-11-12  Can LLMs Write Backdoors? An Empirical Security Study of Weight-Space Programming
+  2611.16981   2026-11-12  Compiling Known Rules into Compact Neural Agents: Weight-Space Programming on Unseen Games
+  2611.14210   2026-11-10  Tree-Ising: Repairing Language Models with Bit-Level Ising Edits
+  2611.13758   2026-11-10  Mixed Signals: Weight-Space Programming for EEG and ECG
+  2611.12066   2026-11-09  Weight-Space Programming for Medical Imaging: Do We Still Need Training Data?
+  2611.11604   2026-11-08  Weight-Space Programming of Policies and Their Verification via Model Checking
+  2611.11537   2026-11-08  Weight-Space Programming of Variational Quantum Circuits: Large Language Models Write Quantum Circuit Parameters Without an Optimizer
+  2611.12954   2026-11-07  Physics2Weight: Direct Neural Network Architecture and Weight Generation from Physical Laws Using Large Language Models
+  2611.09559   2026-11-06  Can a Language Model Write the Weights? An Empirical Study of LLM-Written Scoring Networks for Column Generation and MILP Branching, with a Bus-Driver Scheduling Application
+  2611.09382   2026-11-06  Exploring Weight-Space Programming: Capabilities, Generalization, and Limitations
+  2611.09376   2026-11-06  Can LLMs Debug Robots by Editing Their Weights?
+  2611.09271   2026-11-06  Zero-Shot Weight-Space Programming Across a Difficulty-Graded Ladder of Two-Player Games
+  2611.08070   2026-11-05  Can an LLM Actually Reason and Program about Neural Network's Weights or is it just memorization on steroids? Exploring "Weight-Space Programming"
+  2611.07319   2026-11-05  WeightLoop: Weight-Space Programming with Experimental Feedback
+  2611.05341   2026-11-03  Weight-space programming for auditing clinical decision networks
+  2611.04268   2026-11-03  Weight-Space Programming for Improving Image-Restoration Diffusion Models: Technical Conjectures and a Recursive Improvement Loop
+
+Query: abs:transformer AND abs:SHA-256  (16)
+  2610.12033   2026-10-08  Traceable World State: A Provenance-Aware State Representation and Deterministic Replay Framework for Robotic Systems
+  2608.20580   2026-08-20  Keyed Provenance Watermarking with Complementary Lattice-Based Secure Aggregation for Federated Learning
+  2606.03570   2026-06-02  STC: Reversible Digit-Context Decomposition for BWT-Family Text Compression
+  2604.21788   2026-04-23  Partial oracles quantum algorithm framework -- Part I: Analysis of in-place operations
+  2603.18046   2026-03-17  NanoZK: Privacy-Preserving Verifiable Inference for Large Language Models via Layerwise Zero-Knowledge Proofs
+  2603.14332   2026-03-15  Governing Dynamic Capabilities: Cryptographic Binding and Reproducibility Verification for AI Agent Tool Use
+  2603.04905   2026-03-05  Deterministic Preprocessing and Interpretable Fuzzy Banding for Cost-per-Student Reporting from Extracted Records
+  2602.15376   2026-02-17  A Unified Evaluation of Learning-Based Similarity Techniques for Malware Detection
+  2512.06557   2025-12-06  Characterizing Large-Scale Adversarial Activities Through Large-Scale Honey-Nets
+  2511.06128   2025-11-08  Axial Seamount Eruption Forecasting Experiment
+  2510.25788   2025-10-28  SHA-256 Infused Embedding-Driven Generative Modeling of High-Energy Molecules in Low-Data Regimes
+  2503.00742   2025-03-02  Revolutionizing Healthcare Record Management: Secure Documentation Storage and Access through Advanced Blockchain Solutions
+  2501.09802   2025-01-16  W3ID: A Quantum Computing-Secure Digital Identity System Redefining Standards for Web3 and Digital Twins
+  2404.15681   2024-04-24  Automated Creation of Source Code Variants of a Cryptographic Hash Function Implementation Using Generative Pre-Trained Transformer Models
+  2203.15738   2022-03-17  Encryption and encoding of facial images into quick response and high capacity color 2d code for biometric passport security system
+  2003.04038   2020-03-09  TEDL: A Text Encryption Method Based on Deep Learning
+
+Query: abs:"compiled transformer" AND abs:precision  (4)
+  2609.07152   2026-09-07  An Auditable Symbolic-RAG-Generative AI Architecture for Goal-Oriented Conversation Orchestration
+  2609.10550   2026-07-01  Optimizing AI Inference Across the Deployment Stack
+  2604.13927   2026-04-15  AI Coding Agents Need Better Compiler Remarks
+  2409.03864   2024-09-05  The MLIR Transform Dialect. Your compiler is more powerful than you think
+
+Query: abs:"programmable computer" AND abs:transformer  (2)
+  2603.00614   2026-02-28  Designing the Haystack: Programmable Chemical Space for Generative Molecular Discovery
+  2410.09375   2024-10-12  Looped ReLU MLPs May Be All You Need as Practical Programmable Computers   [abstract only (looped ReLU MLPs as programmable computers, theory)]
+
+Query: abs:"looped transformer" AND abs:"constructed"  (29)
+  2611.34923   2026-11-25  Mixture-of-Loops Transformer
+  2611.31977   2026-11-24  Distill to Loop: Turning Pretrained Diffusion Transformers into Looped Models with Adjustable Depth
+  2610.28489   2026-10-20  Asymmetric Looped Transformers: Fixed Global Representations for an Iterative Decoder
+  2610.28339   2026-10-20  HistoLoop: Coarse-to-Fine Spatial Context Integration with a Looped Transformer for Histology-Based Spatial Gene Expression Prediction
+  2610.25998   2026-10-19  Internalizing Chain-of-thought into Looped Transformers   [abstract only, not cited (theory, constant bit size)]
+  2610.07559   2026-10-06  TAFFY: A Task-Adaptive Tabular Foundation Model with In-Context Diversity
+  2610.05109   2026-10-04  LoopMoEVR: Loop-Based Degradation-Aware Mixture-of-Experts for Unified UHD Video Restoration
+  2607.27656   2026-07-30  Looped Transformers with Source-Centered State Evolution
+  2607.22083   2026-07-24  Nanbeige4.2-3B: Unlocking Agentic Capabilities in a Compact Model
+  2605.26797   2026-05-26  Latent Recurrent Transformer: Architecture Exploration, Training Strategies, and Scaling Behavior
+  2506.15329   2025-06-18  When and How Unlabeled Data Provably Improve In-Context Learning
+  2406.04476   2024-06-06  Provable Bounds on the Hessian of Neural Networks: Derivative-Preserving Reachability Analysis
+  2402.01107   2024-02-02  Simulation of Graph Algorithms with Looped Transformers   [READ IN FULL, cited (deluca2024graph)]
+  2202.11246   2022-02-23  Learning Neural Networks under Input-Output Specifications
+  2010.15884   2020-10-29  Systolic Computing on GPUs for Productive Performance
+  2001.03541   2020-01-10  Multi-layer Optimizations for End-to-End Data Analytics
+  1903.04705   2019-03-12  Two-dimensional nodal-loop half metal in monolayer MnN
+  1811.06043   2018-11-14  A Performance Vocabulary for Affine Loop Transformations
+  1604.03570   2016-04-12  BoxLib with Tiling: An AMR Software Framework
+  1211.3409    2012-11-14  Exact results for vortex loop operators in 3d supersymmetric theories
+  1111.6756    2011-11-29  The Potential of Synergistic Static, Dynamic and Speculative Loop Nest Optimizations for Automatic Parallelization
+  0404021      2004-04-06  Flat Spacetime Vacuum in Loop Quantum Gravity
+  0301047      2003-01-14  Quantum Gravity Vacuum and Invariants of Embedded Spin Networks
+  0112072      2001-12-26  The kinematical frame of Loop Quantum Gravity I
+  0105041      2001-05-28  Inductive Construction of the Loop Transform for Abelian Gauge Theories
+  9405031      1994-05-12  New Loop Representations for 2+1 Gravity
+  9305015      1993-05-18  An illustration of 2+1 gravity loop transform troubles
+  9303019      1993-03-12  Loop Representations for 2+1 Gravity on a Torus
+  9202053      1992-02-15  Representations of the holonomy algebras of gravity and non-Abelian gauge theories
+
+Query: abs:"looped transformer" AND abs:"exact"  (9)
+  2611.33983   2026-11-25  Quaternion-Tucker ZigZag Networks: Halving Transformer Backbone Parameters and Enabling Exact 2D Zero-Loss Continual Scaling
+  2611.04663   2026-11-03  Best-of-Depth: Learning Exploratory Dynamics in Looped Transformers
+  2610.19768   2026-10-14  Learning to Compute Is Not Learning to Retain or Reuse in Looped Transformers   [abstract only (learned looped models; exact counterfactuals, not precision)]
+  2610.11570   2026-10-08  Scaling to Tens of Thousands of Test-Time Iterations with Loop-Native Attention Residuals   [abstract only (learned; "latent overthinking")]
+  2610.14030   2026-09-30  Rotate the Loop: Blockwise Conformality for Looped Transformers
+  2607.27656   2026-07-30  Looped Transformers with Source-Centered State Evolution
+  2502.21212   2025-02-28  Transformers Learn to Implement Multi-step Gradient Descent with Chain of Thought
+  9711021      1997-11-06  The Equivalence between the Connection and the Loop Representation of Quantum Gravity
+  9309067      1993-09-10  Strings, Loops, Knots and Gauge Fields
