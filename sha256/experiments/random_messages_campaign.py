@@ -14,7 +14,9 @@ loses at most the message in progress. Run the same command again to continue.
 Every segment appends one line to random_messages/segments_<plan>.txt and its console output to the test's log.
 
 The plan sets the Python environment and the GPU for each test:
-  xtx-float64  ROCm torch on the AMD RX 7900 XTX (HIP device 0), torch64: original, K = 8, K = 8 binary lookup
+  xtx-float64  ROCm torch on the AMD RX 7900 XTX (HIP device 0), torch64: samples of 13 lengths for K = 8 and K = 8
+               binary lookup, then the original over every length (the user's decision, 2026-11-28: the original
+               over every length, K = 8 and K = 8 binary lookup in float64 only as samples)
   rtx-float32  CUDA torch on the NVIDIA RTX 3060 Laptop (CUDA device 0), torch32: K = 8, K = 8 binary lookup
 (the runner's torch32 backend does not finish on ROCm: a 3-byte message ran for 5 minutes without a result).
 """
@@ -28,19 +30,31 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "random_messages")
 ROCM_PY = os.path.expanduser(os.path.join("~", ".venvs", "torch-rocm", "Scripts", "python.exe"))
-N_LENGTHS = 1976                                        # every length 0..1975, one message each
+ALL = "0-1975"                                          # every length, one message each
+# Samples: block boundaries (55/56, 119/120 bytes), the middle, and the range where K = 8 fails in fused float32
+# (correct up to 1,600 bytes, wrong from 1,694). The message for a length is the same in every test (same seed).
+SAMPLES = "0,1,55,56,64,119,120,600,1000,1600,1694,1800,1975"
 
 PLANS = {
     "xtx-float64": {"python": ROCM_PY, "env": {"HIP_VISIBLE_DEVICES": "0", "CUDA_VISIBLE_DEVICES": "0"},
                     "budget_s": 1200, "pause_s": 60,
-                    "tests": [("original_torch64_all_lengths", "..", "torch64"),
-                              ("k8_torch64_all_lengths", "../limbs/k8", "torch64"),
-                              ("k8_bp_torch64_all_lengths", "../limbs/k8_bp", "torch64")]},
+                    "tests": [("k8_torch64_samples", "../limbs/k8", "torch64", SAMPLES),
+                              ("k8_bp_torch64_samples", "../limbs/k8_bp", "torch64", SAMPLES),
+                              ("original_torch64_all_lengths", "..", "torch64", ALL)]},
     "rtx-float32": {"python": sys.executable, "env": {"CUDA_VISIBLE_DEVICES": "0"},
                     "budget_s": 6900, "pause_s": 0,
-                    "tests": [("k8_torch32_all_lengths", "../limbs/k8", "torch32"),
-                              ("k8_bp_torch32_all_lengths", "../limbs/k8_bp", "torch32")]},
+                    "tests": [("k8_torch32_all_lengths", "../limbs/k8", "torch32", ALL),
+                              ("k8_bp_torch32_all_lengths", "../limbs/k8_bp", "torch32", ALL)]},
 }
+
+
+def n_jobs(spec):
+    """Number of lengths in a --lengths spec such as 0-1975 or 0,55,56 (one message per length)."""
+    n = 0
+    for part in spec.split(","):
+        a, _, b = part.partition("-")
+        n += int(b or a) - int(a) + 1
+    return n
 
 
 def progress(name):
@@ -56,9 +70,9 @@ def segment(name_plan, plan, budget_s):
     env = dict(os.environ, PYTHONUNBUFFERED="1", **plan["env"])
     t0 = time.time()
     seg = {"plan": name_plan, "start": time.strftime("%Y-%m-%d %H:%M:%S"), "budget_s": budget_s, "tests": {}}
-    for name, net, backend in plan["tests"]:
+    for name, net, backend, lengths in plan["tests"]:
         before = progress(name)[0]
-        if before >= N_LENGTHS:
+        if before >= n_jobs(lengths):
             continue
         left = budget_s - (time.time() - t0)
         if left <= 0:
@@ -67,7 +81,7 @@ def segment(name_plan, plan, budget_s):
             log.write(f"=== segment {seg['start']} (plan {name_plan}, budget {left:.0f} s)\n")
             log.flush()
             rc = subprocess.call([plan["python"], os.path.join(HERE, "random_messages.py"), "--net", net,
-                                  "--backend", backend, "--lengths", f"0-{N_LENGTHS - 1}",
+                                  "--backend", backend, "--lengths", lengths,
                                   "--out", os.path.join("random_messages", name + ".jsonl"),
                                   "--budget-s", f"{left:.0f}"], cwd=HERE, env=env, stdout=log,
                                  stderr=subprocess.STDOUT)
@@ -76,7 +90,7 @@ def segment(name_plan, plan, budget_s):
         if rc != 0:
             seg["error"] = f"{name} exited with {rc}"
             break
-        if after < N_LENGTHS:
+        if after < n_jobs(lengths):
             break
     seg["end"] = time.strftime("%Y-%m-%d %H:%M:%S")
     seg["seconds"] = round(time.time() - t0)
@@ -85,7 +99,7 @@ def segment(name_plan, plan, budget_s):
     print(json.dumps(seg), flush=True)
     if "error" in seg:
         raise SystemExit(seg["error"])
-    return all(progress(name)[0] >= N_LENGTHS for name, _, _ in plan["tests"])
+    return all(progress(name)[0] >= n_jobs(lengths) for name, _, _, lengths in plan["tests"])
 
 
 def main():
@@ -98,9 +112,9 @@ def main():
     a = ap.parse_args()
     plan = PLANS[a.plan]
     if a.status:
-        for name, net, backend in plan["tests"]:
+        for name, net, backend, lengths in plan["tests"]:
             n, ok = progress(name)
-            print(f"{name}: {n}/{N_LENGTHS} run, {ok} correct, {n - ok} wrong")
+            print(f"{name}: {n}/{n_jobs(lengths)} run, {ok} correct, {n - ok} wrong")
         return
     budget = a.budget_s if a.budget_s is not None else plan["budget_s"]
     pause = a.pause_s if a.pause_s is not None else plan["pause_s"]
