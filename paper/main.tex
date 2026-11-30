@@ -53,24 +53,22 @@ against the primary sources on 27 and 28 November 2026.}\thanks{Code, networks a
 
 \begin{abstract}
 We present a looped transformer whose weights are written by formula, without training, and which computes SHA-256
-bit-exactly on an unmodified, generic transformer runtime. One shared block of four layers, with softmax attention
-and ReLU MLPs, is applied $64\cdot(\text{blocks}+1)$ times; the network pads the message itself and chains up to 31
-message blocks (1{,}975 bytes). To our knowledge, it is the first looped (weight-shared) transformer that has been built
-and run to compute SHA-256 bit-exactly.
+bit-exactly on an unmodified, generic transformer runtime. One shared block of four layers (softmax attention, ReLU
+MLPs) runs $64\cdot(\text{blocks}+1)$ times; the network pads the message itself and chains up to 31 blocks (1{,}975
+bytes). To our knowledge, it is the first looped (weight-shared) transformer built and run to compute SHA-256
+bit-exactly.
 
-Because SHA-256 turns any internal error into a completely different digest, the network makes the numerical precision
-that an exact soft-attention program needs measurable. The straightforward construction is exact only in float64: it
-fails silently in float32, tolerates activation noise only up to $\sci{-14}$, and can break when a single weight changes
-by one rounding step or when its MLP units are reordered. Splitting the 32-bit additions into limbs of $\K$ bits trades
-depth for numerical headroom. At $\K = 8$ the network tolerates about $\sci{6}$ times more activation noise, no longer
-depends on summation order, survives a dense random change of basis, and is exact in float32, with a fused GPU
-attention kernel only up to 1{,}600 bytes. Two components still prevent 16-bit formats: a position lookup whose scores
-grow with the square of the position, and step units that need about $\K + 6.5$ significant bits. With a binary
-lookup, $\K \le 4$ is exact in float16 and $\K = 1$ in bfloat16 on the short messages tested, as predicted
-beforehand, and $\K = 8$ in fused float32 also on long messages. The noise tolerance saturates first because of leftovers that a
-one-sided clear does not remove, then because of dimensions that are never re-quantised. Of the 14 networks published
-with Looped Weight-Space Programming, 13 are robust under the same tests: such fragility is not typical of written
-networks.
+Because SHA-256 turns any internal error into a completely different digest, it makes the numerical precision of an exact
+soft-attention program measurable. The straightforward construction is exact only in float64: it fails silently in
+float32, tolerates activation noise only up to $\sci{-14}$, and can break when one weight changes by one rounding step
+or when MLP units are reordered. Splitting 32-bit additions into $\K$-bit limbs trades depth for numerical headroom. At
+$\K = 8$ the network tolerates $\sci{6}$ times more activation noise than the original, is independent of summation
+order, survives a dense random change of basis, and is exact in float32 (with a fused GPU attention kernel only up to
+1{,}600 bytes). Two components still prevent 16-bit formats: a quadratic position lookup and step units needing about
+$\K + 6.5$ significant bits. A binary lookup makes $\K \le 4$ exact in float16 and $\K = 1$ in bfloat16 on the short
+messages tested, as predicted beforehand, and $\K = 8$ in fused float32 also on long messages. Noise tolerance
+saturates first from leftovers of a one-sided clear, then from un-requantised dimensions. Of 14 networks published with
+Looped Weight-Space Programming, 13 are robust under the same tests: such fragility is not typical of written networks.
 \end{abstract}
 
 % ===============================================================================================================
@@ -154,8 +152,8 @@ compiles to an unrolled sequence of operations without weight sharing; the paper
 precision required nor a systematic check against a reference, and their experiments use a weakened hash with 2
 rounds. A companion blog post by one of the authors \citep{gritsevskiy_sha_blog} shows the full transformer matching
 \code{hashlib} on one input (`hello world') and reports that ``the final model uses over 20 billion parameters'', with
-dense matrices; our original network has 1{,}250{,}802 weight entries (\cref{sec:construction}), about 16{,}000 times
-fewer. They hide the circuit with Gaussian weight noise and name weight noise as a possible defence.
+dense matrices; our original network has 1{,}250{,}802 dense weight entries (including embeddings and readout;
+1{,}810{,}646 for $\K = 8$, \cref{sec:construction}), about 16{,}000 times fewer. They hide the circuit with Gaussian weight noise and name weight noise as a possible defence.
 \citet{domunco2026limits} map Keccak, Merkle--Damgård constructions and Merkle trees to threshold circuits and then
 to transformers. In their tokens-as-gates mapping they ``use the same attention matrices for all attention
 sublayers'', in effect one repeated block; they assume idealised hard attention, and no transformer is executed.
@@ -208,10 +206,16 @@ The limb variants replace the single weighted-sum head by $M = 32/\K$ passes wit
 
 \paragraph{The original network.} Every weight of a looped transformer is set by a formula (\cref{fig:arch}). One
 shared block of four layers (softmax attention and ReLU MLPs, no normalisation, $d_\text{model} = 353$) runs
-$R = 64\cdot(\text{blocks}+1)$ times. There are 1{,}250{,}802 weight entries, of which 22{,}079 are nonzero.
+$R = 64\cdot(\text{blocks}+1)$ times. Including embeddings and readout, there are 1{,}250{,}802 dense weight entries,
+of which 22{,}079 are nonzero. Layer 0 has 15 attention heads (12 rotation heads, 2 position-lookup heads for message
+fetch and end-of-message detection, and 1 length head; $d_\text{ff} = 251$), layer 1 has 1 causal weighted-sum head
+($d_\text{ff} = 159$), layer 2 has no attention heads ($d_\text{ff} = 17$), and layer 3 has 4 output heads
+($d_\text{ff} = 32$).
 \begin{itemize}
-  \item \textbf{Bit lanes.} The tokenizer appends 73 workspace tokens to the message. 32 of them are bit lanes: lane
-        $i$ holds bit $i$ of every 32-bit word.
+  \item \textbf{Bit lanes and workspace.} The tokenizer appends 73 blank workspace tokens ($j = 0..72$) to the message;
+        a token can serve several roles using disjoint residual dimensions. Token $j = 0$ holds the padding byte
+        \code{0x80}, tokens $j = 9..72$ are the 64 output slots, and tokens $j = 41..72$ are also the 32 bit lanes:
+        lane $i$ holds bit $i$ of every 32-bit word.
   \item \textbf{Rotations} are attention between lanes with a rotation-encoded query.
   \item \textbf{The mod-$2^{32}$ additions} are one causal head that weighs lane $j$ by $2^j$, followed by an MLP
         that extracts the sum bits with step functions.
@@ -274,7 +278,7 @@ difference, in nats, between the wanted key and the next one.}
 \toprule
 Constant & Value & Role \\
 \midrule
-$\beta_\text{rot}$ & 4000 & rotation heads and output heads, lane to lane (gap 77) \\
+$\beta_\text{rot}$ & 4000 & rotation heads and output heads, lane to lane (angle gap $1-\cos(2\pi/32)$, giving 77\,nats) \\
 $\beta_\text{pos}$ & 60 & quadratic position lookup: message fetch and end-of-message check (gap 60) \\
 $\beta_\text{bin}$ & 24 & binary position lookup, which replaces the quadratic one (\cref{sec:binpos}; gap 48) \\
 $\beta_\text{sum}$, $\beta_\text{car}$, $\beta_\text{len}$ & 60--100 & sum head (60 in the original, 100 in the limb
@@ -451,8 +455,9 @@ the grid. Both curves level off for small $\K$ (\cref{sec:saturation}).}
 
 \Cref{tab:dial,fig:dial} show the whole dial.
 \begin{itemize}
-  \item From $\K = 32$ to $\K = 8$ the activation-noise tolerance grows by about $\sci{7}$ and the weight-noise
-        tolerance by at least $\sci{6}$, at the cost of depth.
+  \item From $\K = 32$ to $\K = 8$ the activation-noise tolerance grows by about $\sci{7}$ (and by $\sci{6}$ relative
+        to the original; $\K = 32$ is one decade below the original, consistent with the larger pre-activations
+        introduced by the gate $G$) and the weight-noise tolerance by at least $\sci{6}$, at the cost of depth.
   \item Gating and power-of-two denominators alone already remove the order sensitivity: $\K = 32$ passes the exact
         reordering.
   \item From $\K = 8$ on, the network survives the dense obfuscation and is exact in float32, including a fused GPU
@@ -529,10 +534,12 @@ the chunk as 16 hex digits, and the chunk; it writes the new chaining value as 6
 characters of the next call's text. After the last chunk they are the digest.
 \begin{itemize}
   \item \textbf{In the network.} The tokenizer only places the hex characters into two extra token fields, whose
-        embeddings turn a character into its 4 bits. One initial loop lets each bit lane gather its bit of the eight
-        input words (8 heads) and writes them into $a..h$ and $H$; two heads add the count to the length field. A
-        chunk of a positive multiple of 64 bytes is an update, hashed without padding; any other chunk is the last one
-        and is padded with the total length. The network makes this decision itself.
+        embeddings turn a character into its 4 bits. The runner applies the same loop count
+        $R = 64\cdot\lfloor n_\text{tokens}/64\rfloor$ ($n_\text{tokens} = \text{chunk bytes} + 73$), which leaves
+        headroom for an initial loop in which each bit lane gathers its bit of the eight input words (8 heads) into
+        $a..h$ and $H$ while two heads add the count to the length field. A chunk whose length is a positive multiple
+        of 64 bytes is an update, hashed without padding; any other chunk is final and padded with the total length.
+        The network makes this decision itself.
   \item \textbf{Outside the network.} The loop around the runner cuts the data into chunks, passes each output back
         in and counts the bits already hashed; it does no SHA-256 arithmetic. Every call is the runner's unchanged
         forward pass.
@@ -555,7 +562,8 @@ per call against 327\,ms with 30, because the attention cost of a call grows wit
 
 \begin{table}[t]
 \centering
-\caption{The streaming variant on random messages (one message per length; \code{sha256/experiments/stream/}).
+\caption{The streaming variant on random messages (one message per length; source:
+\code{sha256/\allowbreak experiments/\allowbreak stream/}).
 Fused float32 is the runner's \code{torch32} backend on the RTX 3060, float64 its \code{numpy} backend on the CPU.}
 \label{tab:stream}
 \small
@@ -836,18 +844,16 @@ evaluated on them yet (proposed; cf.\ \citealp{conmy2023acdc,gupta2024interpbenc
 
 \paragraph{The basin of exactness.} The original solution sits on a knife edge; $\K = 8$ tolerates relative weight
 noise of $\sci{-10}$. The basin of exactness around a written solution can therefore be widened by design and
-measured. This bears on why gradient descent does not find such solutions. Proposed experiments: fine-tuning from
-the written weights, process supervision with per-round targets, and distillation.
+measured, which bears on why gradient descent does not find such solutions (\cref{sec:future}).
 
 \paragraph{Testing ML hardware and software: dominated.} A literature search does not support the network as a
 practical test: fleet screening for silent data corruption, targeted test vectors for matrix units and compiler
 fuzzers each do their job better (\cref{app:testing}). What remains is a narrow niche: a self-contained,
 vendor-neutral smoke test of whether a transformer stack computes exactly at a stated precision, and a teaching tool.
 
-\paragraph{Exact traces and verifiable inference.} The network supplies the exact internal state after every round.
-Such traces could grade a language model's step-by-step computation of a long algorithm, not only its final answer,
-and a deep looped transformer whose output is independently checkable is a natural test case for verifiable
-inference. Both are proposals.
+\paragraph{Other proposed uses.} Because the network supplies the exact internal state after every round and an
+independently checkable digest, it is a candidate source of per-round supervision traces and a test case for
+verifiable inference (both proposed).
 
 % ===============================================================================================================
 \section{Future work}\label{sec:future}
@@ -870,20 +876,20 @@ inference. Both are proposals.
         name weight noise as a possible defence. Our measurements show that the noise a circuit survives can be set by
         design, from below $\sci{-16}$ (original) to $\sci{-6}$ ($\K = 2$ and $\K = 1$). Whether their noise levels are comparable with
         ours has not been checked.
-  \item \textbf{Written against learned.} Fine-tuning from the written weights (does training keep, erode or destroy
-        the exact solution, and does that depend on the width of the basin?); process supervision with the exact
-        per-round states; distillation into smaller or quantised students.
-  \item \textbf{Interpretability.} Evaluate existing methods on the benchmark levels L0--L3 against their answer
-        keys.
+  \item \textbf{Written against learned.} Test whether gradient-based training keeps, erodes or destroys the exact
+        solution as a function of basin width (fine-tuning from the written weights, process supervision with
+        per-round states, and distillation into smaller or quantised students).
+  \item \textbf{Interpretability.} Evaluate existing circuit-discovery methods on L0--L3 against their answer keys.
 \end{itemize}
 
 % ===============================================================================================================
 \section{Limitations}
 % ===============================================================================================================
 \begin{itemize}
-  \item All measurements come from one machine. Robustness thresholds rest on the 4 texts of set R and 3 seeds; the 16-bit
-        analysis rests on the 4 short texts of set L; the audit on one input per network.
-  \item Correctness is tested on about 3{,}300 messages, most of them with the original network, not proven: among
+  \item All measurements come from one machine. Robustness thresholds rest on the 4 short texts of set R (at most 3
+        blocks) and 3 seeds---longer messages run more loops and are expected to have tighter noise thresholds; the
+        16-bit analysis rests on the 4 short texts of set L; the audit on one input per network.
+  \item Correctness is tested on over 3{,}000 messages across the checks in \cref{tab:verified}, most of them with the original network, not proven: among
         them one random message for every length from 0 to 1{,}975 bytes, all correct in float64 (original network).
         One message per length is a sample, not an exhaustive test. In fused float32 ($\K = 8$) the test over every
         length was stopped after 18 messages and replaced by samples; in float64 and in fused float32, $\K = 8$ and
@@ -935,7 +941,9 @@ written circuit survives is a design choice, from below $\sci{-16}$ relative wei
 ($\K = 2$ and $\K = 1$); and the $\K = 8$ network stays exact under a dense random rotation of its internal state,
 which removes its sparse, readable structure (benchmark levels L2 and L3, \cref{sec:uses}). These tolerances are
 small: in each of the eleven networks we tested, some runs already fail at a relative weight noise of $\sci{-5}$ or
-less (set R $\times$ 3 seeds). We have not measured the noise levels a defence would add. A defence should therefore
+less (set R $\times$ 3 seeds). Moreover, our weight-noise test perturbs only the nonzero entries multiplicatively
+(over 98\,\% of matrix entries stay zero), whereas a defence typically perturbs all entries of a dense matrix; we have
+neither tested dense additive noise on the rotated networks nor measured the noise levels a defence would add. A defence should therefore
 not rely on the fragility of written circuits as such, but its strength would depend on its noise level, which we
 leave open. The benchmark levels L0--L3, with their answer keys, serve the defender's side: they test whether
 interpretability or scanning methods recover a known circuit after obfuscation.
