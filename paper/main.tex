@@ -65,8 +65,8 @@ or when MLP units are reordered. Splitting 32-bit additions into $\K$-bit limbs 
 $\K = 8$ the network tolerates $\sci{6}$ times more activation noise than the original, is independent of summation
 order, survives a dense random change of basis, and is exact in float32 (with a fused GPU attention kernel only up to
 1{,}600 bytes). Two components still prevent 16-bit formats: a quadratic position lookup and step units needing about
-$\K + 6.5$ significant bits. A binary lookup makes $\K \le 4$ exact in float16 and $\K = 1$ in bfloat16 on the short
-messages tested, as predicted beforehand, and $\K = 8$ in fused float32 also on long messages. Noise tolerance
+$\K + 6.5$ significant bits. A binary lookup makes $\K \le 4$ exact in float16 and $\K = 1$ in bfloat16 on the messages
+tested (up to 1{,}975 bytes), as predicted beforehand, and $\K = 8$ in fused float32 also on long messages. Noise tolerance
 saturates first from leftovers of a one-sided clear, then from un-requantised dimensions; fixing each gains a decade
 (re-quantisation: for $\K \ge 2$). Of 14 networks published with
 Looped Weight-Space Programming, 13 are robust under the same tests: such fragility is not typical of written networks.
@@ -107,8 +107,8 @@ a binary, well-defined measurement: a perturbation either leaves all 256 bits un
         and exact in float32 (with a fused GPU attention kernel, up to 1{,}600 bytes).
   \item \textbf{A localisation of the remaining limits, and three fixes} (\cref{sec:sixteen,sec:saturation}): what
         breaks in float16 and bfloat16, and why narrower limbs stop helping. Replacing the position lookup by known
-        binary position codes makes the network exact in float16 ($\K \le 4$) and bfloat16 ($\K = 1$) on the short
-        messages tested, as a precision bound predicted beforehand; a two-sided clear gains one decade of
+        binary position codes makes the network exact in float16 ($\K \le 4$) and bfloat16 ($\K = 1$) on the
+        messages tested (up to 1{,}975 bytes), as a precision bound predicted beforehand; a two-sided clear gains one decade of
         activation-noise tolerance, and re-quantising the constant indicators one more for $\K \ge 2$.
   \item \textbf{An audit} of the 14 networks published with Looped Weight-Space Programming under the same tests
         (\cref{sec:audit}).
@@ -604,7 +604,7 @@ float64, the whole message in one call, 3--130 bytes & 4 / 4 \\
 \begin{table}[htb]
 \centering
 \caption{Precision ladder: correct digests out of the 4 texts of set L, with every weight, activation and score in
-one dtype (torch on the CPU, no mixed precision).}
+one dtype (torch on the CPU; inside a matrix product torch sums in float32 and rounds once, \cref{sec:binpos}).}
 \label{tab:ladder}
 \begin{tabular}{lcccc}
 \toprule
@@ -683,9 +683,14 @@ GPU float32 kernel on long messages, where the quadratic lookup fails (21 of 21 
 We wrote down a prediction before running the precision ladder on them: $\K \le 4$ exact in float16, $\K = 1$ also
 in bfloat16, $\K = 8$ still failing. Every cell came out as predicted (\cref{tab:binpos}). The two components of the
 analysis are therefore the whole cause of the 16-bit failure, at least for the short texts of set L, and the bound of
-$\K + 6.5$ significant bits holds. On a longer message the result carries over so far: on a pseudo-random message
-of 600 bytes (10 blocks), $\K = 1$ is correct in bfloat16 and $\K = 4$ in float16 (one message each). The maximal
-length of 1{,}975 bytes takes hours on our CPU and has not been run.
+$\K + 6.5$ significant bits holds. The result carries over to long messages. On a pseudo-random message of 600 bytes
+(10 blocks), $\K = 1$ is correct in bfloat16 and $\K = 4$ in float16 on the CPU. The same forward pass on an RTX
+3060 GPU reproduces every cell of \cref{tab:binpos} and both 600-byte results, and runs the maximal length, which
+takes hours on our CPU, in seconds to minutes: on a message of 1{,}975 bytes (31 blocks), $\K = 4$, 2 and 1 are
+correct in float16 and $\K = 1$ in bfloat16, while the two controls predicted to fail, $\K = 8$ in float16 and
+$\K = 4$ in bfloat16, are wrong (one message per cell). On both devices torch sums a 16-bit matrix product in
+float32 and rounds once (checked on one product of length 1{,}001): the ladder rounds every stored weight,
+activation and score to 16 bits, but not every partial sum.
 
 \begin{table}[t]
 \centering
@@ -929,10 +934,10 @@ verifiable inference (both proposed).
         re-quantisation moves, and the third activation-noise plateau (\cref{sec:requant}), where the constant
         indicators still matter within a single loop: test whether smaller constants multiplying them (a smaller
         gate $G$, the binary lookup) raise it.
-  \item \textbf{More of 16 bits.} The binary lookup on the longest messages (1{,}975 bytes) in float16 and bfloat16; a
-        smaller gate $G$, which would loosen the bound of $\K + 6.5$ significant bits; tensor-core paths, which
-        accumulate in float32 but round their inputs to 16 bits. Streaming (\cref{sec:stream}) with the binary
-        lookup and $\K \le 4$ would keep every call as short as the messages on which 16 bits were exact; not built.
+  \item \textbf{More of 16 bits.} More than one long message per cell; a smaller gate $G$, which would loosen the
+        bound of $\K + 6.5$ significant bits; kernels that also accumulate in 16 bits. Streaming
+        (\cref{sec:stream}) with the binary lookup and $\K \le 4$ would carry 16-bit exactness beyond 1{,}975 bytes;
+        not built.
   \item \textbf{An analytic tolerance.} Derive the noise tolerance as a function of $\K$ and compare it with
         \cref{tab:dial}.
   \item \textbf{A stronger argument for correctness.} Thousands of random messages; per-round tests from random
@@ -956,7 +961,8 @@ verifiable inference (both proposed).
 \begin{itemize}
   \item All measurements come from one machine. Robustness thresholds rest on the 4 short texts of set R (at most 3
         blocks) and 3 seeds---longer messages run more loops and are expected to have tighter noise thresholds; the
-        16-bit analysis rests on the 4 short texts of set L; the audit on one input per network.
+        16-bit analysis rests on the 4 short texts of set L, and its long-message results on one message per cell;
+        the audit on one input per network.
   \item Correctness is tested on over 3{,}000 messages across the checks in \cref{tab:verified}, most of them with the original network, not proven: among
         them one random message for every length from 0 to 1{,}975 bytes, all correct in float64 (original network).
         One message per length is a sample, not an exhaustive test. In fused float32 ($\K = 8$) the test over every
@@ -974,8 +980,9 @@ verifiable inference (both proposed).
         makes it fragile was not analysed, so the audit shows that the fragility is not typical, not that exact
         32-bit arithmetic is its only source.
   \item The precision ladder runs every operation in one format, but the localisation tests of \cref{sec:sixteen}
-        keep embedding and readout in float64. Tensor-core paths, which accumulate in float32 but round their inputs
-        to 16 bits, are untested.
+        keep embedding and readout in float64. Matrix products sum in float32 inside torch, on the CPU and on the GPU
+        alike; whether the GPU used tensor cores was not checked, and kernels that accumulate in 16 bits are
+        untested.
   \item Dense weight noise (every entry perturbed) was measured only for $\K = 8$ and its dense rotation L2, on set R
         with 3 seeds; the noise levels a defence would add were not measured.
   \item The prior-work comparison rests on the cited works, read in full where it matters, and on arXiv searches of
@@ -993,7 +1000,8 @@ call; hashed in chunks, with its own output as the state between calls, it stays
 bytes tested. The
 limits that remain can be traced to two named components for 16-bit formats and to one unit type for the noise
 plateau, which turns them into design targets. The fixes we have built work as predicted: a binary position
-lookup makes the network exact in float16 and, at $\K = 1$, in bfloat16, on the short messages tested, and lifts the
+lookup makes the network exact in float16 and, at $\K = 1$, in bfloat16, on the messages tested up to 1{,}975
+bytes, and lifts the
 length limit of fused float32; a two-sided clear removes the accumulated leftovers and gains one decade of
 activation-noise tolerance, and re-quantising the constant indicators and the phase counter gains one more for
 $\K \ge 2$. Neither changes the weight-noise tolerance; that plateau, and a smaller gate, are next.
@@ -1078,7 +1086,9 @@ Two-sided clear: correctness and residue & measured \\
 Two-sided clear: noise tolerance (one decade more, a second plateau at $\sci{-6}$) & measured, set R $\times$ 3 seeds \\
 Cause of the second plateau (constant indicators, phase counter) & measured ($\K = 2$, set R $\times$ 3 seeds) \\
 Binary position lookup: $\K \le 4$ exact in float16, $\K = 1$ in bfloat16 & measured, set L \\
-Binary position lookup on long messages & 600 bytes ($\K = 1$ bfloat16, $\K = 4$ float16): measured, 1 message each; 1{,}975 bytes: not done \\
+Binary position lookup on long messages & measured, 1 message per cell: 600 bytes (CPU, RTX 3060); 1{,}975 bytes
+  (RTX 3060, with 2 failing controls) \\
+16-bit matrix products sum in float32 (CPU and RTX 3060) & measured, 1 product \\
 Re-quantising indicators and phase counter: correctness (7 texts, float64 and float32) & measured \\
 Re-quantisation: noise tolerance (one more decade of activation noise for $\K \ge 2$; weight noise unchanged) &
   measured, set R $\times$ 3 seeds \\
@@ -1087,7 +1097,7 @@ Third activation-noise plateau: no single group; constant indicators within one 
 Dense weight noise on every entry ($\K = 8$ and L2: additive, $\times$ RMS, multiplicative) & measured, set R
   $\times$ 3 seeds \\
 Audit of the 14 LoopedWSP networks & measured, 1 input per network \\
-Weight-noise plateau; tensor cores; analytic tolerance & not done \\
+Weight-noise plateau; 16-bit accumulation; analytic tolerance & not done \\
 Smaller gate $G$ (looser $\K$ bound for 16 bits) & proposed \\
 Interpretability benchmark evaluation; fine-tuning; process supervision & proposed \\
 \bottomrule

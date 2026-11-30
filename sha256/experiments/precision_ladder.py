@@ -8,6 +8,8 @@
 The generic forward of runner/looped.py in torch on the CPU, with every weight, activation and attention score in the
 given dtype (no mixed precision). Each cell: correct digests out of the test texts, checked against hashlib.
 Writes precision_ladder.json.
+
+  --device cuda --out precision_ladder_rtx3060.json   the same forward on a GPU (default: cpu), into another file
 """
 import hashlib
 import json
@@ -27,18 +29,19 @@ import looped  # noqa: E402
 NETS = {"original": SHA, **{f"K={k}": os.path.join(SHA, "limbs", f"k{k}") for k in (32, 16, 8, 4, 2, 1)}}
 DTYPES = {"float64": torch.float64, "float32": torch.float32, "float16": torch.float16, "bfloat16": torch.bfloat16}
 TEXTS = ["", "abc", "Grüße aus München — 日本語 🙂", "x" * 56]
+DEVICE = "cpu"
 
 
 def forward(net, T, dt):
-    t = lambda a: torch.as_tensor(np.asarray(a), dtype=dt)
+    t = lambda a: torch.as_tensor(np.asarray(a), dtype=dt, device=DEVICE)  # noqa: E731
     E = [t(e) for e in net["emb"]]
     Ls = [{k: (t(v) if isinstance(v, np.ndarray) else v) for k, v in L.items()} for L in net["layers"]]
-    Tt = torch.as_tensor(T)
+    Tt = torch.as_tensor(T, device=DEVICE)
     h = E[0][Tt[:, 0]]
     for f in range(1, T.shape[1]):
         h = h + E[f][Tt[:, f]]
     n = len(T)
-    causal = torch.triu(torch.ones(n, n, dtype=torch.bool), 1)
+    causal = torch.triu(torch.ones(n, n, dtype=torch.bool, device=DEVICE), 1)
     R = looped.loops(net["cfg"]["loops"], n)
     with torch.no_grad():
         for _ in range(R):
@@ -58,7 +61,7 @@ def forward(net, T, dt):
                     h = h + torch.cat(outs, dim=1) @ L["Wo"]
                 h = h + torch.relu(h @ L["W1"] + L["b1"]) @ L["W2"] + L["b2"]
         logits = (h @ t(net["W_out"]) + t(net["b_out"])).float()
-    return looped.emit(net, logits.numpy())
+    return looped.emit(net, logits.cpu().numpy())
 
 
 def main():
@@ -70,9 +73,13 @@ def main():
                     help="instead of the 4 test texts: one pseudo-random printable message of each length N (bytes, "
                          "at most 1975), stored as '<dtype> @ <N> B'")
     ap.add_argument("--dtypes", nargs="*", choices=list(DTYPES), help="only these formats")
+    ap.add_argument("--device", default="cpu", help="torch device (default: cpu)")
+    ap.add_argument("--out", default="precision_ladder.json", help="result file in this folder")
     a = ap.parse_args()
+    global DEVICE
+    DEVICE = a.device
     nets = {x: os.path.join(SHA, "limbs", x) for x in a.limbs} if a.limbs else NETS
-    out = os.path.join(HERE, "precision_ladder.json")
+    out = os.path.join(HERE, a.out)
     res = json.load(open(out)) if os.path.exists(out) else {}      # resume: keep the cells already measured
     if a.lengths:
         import random

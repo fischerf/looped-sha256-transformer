@@ -1,0 +1,35 @@
+# precision_ladder.py --device cuda --out precision_ladder_rtx3060.json, 2026-11-30
+# NVIDIA GeForce RTX 3060 Laptop GPU (CUDA_VISIBLE_DEVICES=0), torch 2.8.0+cu126, the same forward as on the CPU.
+# 1) set L, k4_bp k1_bp, then k8_bp k2_bp; 2) one message of 600 B (k1_bp bfloat16, k4_bp float16): every cell
+#    equals the CPU result in precision_ladder.json; 3) one message of 1,975 B (31 blocks) per cell; the last two
+#    cells (k8_bp float16, k4_bp bfloat16) are controls predicted to fail.
+k4_bp     float64  : 4/4 correct  (7 s)
+k4_bp     float32  : 4/4 correct  (7 s)
+k4_bp     float16  : 4/4 correct  (7 s)
+k4_bp     bfloat16 : 0/4 correct  (7 s)
+k1_bp     float64  : 4/4 correct  (21 s)
+k1_bp     float32  : 4/4 correct  (21 s)
+k1_bp     float16  : 4/4 correct  (20 s)
+k1_bp     bfloat16 : 4/4 correct  (21 s)
+
+| Network | float64 | float32 | float16 | bfloat16 |
+|---|---:|---:|---:|---:|
+| k4_bp | 4 / 4 | 4 / 4 | 4 / 4 | 0 / 4 |
+| k1_bp | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 |
+k8_bp     float64  : 4/4 correct  (5 s)
+k8_bp     float32  : 4/4 correct  (5 s)
+k8_bp     float16  : 0/4 correct  (5 s)
+k8_bp     bfloat16 : 0/4 correct  (5 s)
+k2_bp     float64  : 4/4 correct  (12 s)
+k2_bp     float32  : 4/4 correct  (11 s)
+k2_bp     float16  : 4/4 correct  (12 s)
+k2_bp     bfloat16 : 0/4 correct  (12 s)
+
+k1_bp     bfloat16 @ 600 B    : correct  (28 s)
+k4_bp     float16 @ 600 B     : correct  (9 s)
+k4_bp     float16 @ 1975 B    : correct  (35 s)
+k2_bp     float16 @ 1975 B    : correct  (59 s)
+k1_bp     float16 @ 1975 B    : correct  (110 s)
+k1_bp     bfloat16 @ 1975 B   : correct  (114 s)
+k8_bp     float16 @ 1975 B    : WRONG  (26 s)
+k4_bp     bfloat16 @ 1975 B   : WRONG  (40 s)

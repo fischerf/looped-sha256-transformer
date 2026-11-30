@@ -1,0 +1,5 @@
+CPU                      torch.float16   matmul    3048  sum    3048  sequential-16-bit    2048
+CPU                      torch.bfloat16  matmul    3040  sum    3040  sequential-16-bit    2048
+NVIDIA GeForce RTX 3060 Laptop GPU torch.float16   matmul    3048  sum    3048  sequential-16-bit    2048
+NVIDIA GeForce RTX 3060 Laptop GPU torch.bfloat16  matmul    3040  sum    3040  sequential-16-bit    2048
+torch 2.8.0+cu126 allow_fp16_reduced_precision_reduction True allow_bf16_reduced_precision_reduction True

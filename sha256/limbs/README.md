@@ -98,7 +98,8 @@ Limits:
 - **16 bits.** The original family fails in float16 and bfloat16 for every K: the quadratic position lookup and the
   step units of the sums are too sharp. The variant `--bin-pos` (folders `k<K>_bp/`, `k<K>_ts_bp/`) replaces the
   lookup by a binary one. Then K = 4 and 2 are exact in float16, and K = 1 in float16 and bfloat16 (4 short texts;
-  on a 600-byte message also K = 1 in bfloat16 and K = 4 in float16). K = 8 still fails 16 bits.
+  on a 600-byte message also K = 1 in bfloat16 and K = 4 in float16; on the RTX 3060 also on 1,975 bytes: K = 4, 2, 1
+  in float16 and K = 1 in bfloat16). K = 8 still fails 16 bits.
 
 ## Streaming variant (`--stream`, folder `k8_st/`)
 
