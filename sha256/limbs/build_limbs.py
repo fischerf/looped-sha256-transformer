@@ -95,7 +95,7 @@ class Dims:
         return self.ix[name]
 
 
-def build(Kb, two_sided=False, bin_pos=False, stream=False):
+def build(Kb, two_sided=False, bin_pos=False, stream=False, requant=False):
     assert 32 % Kb == 0
     M = 32 // Kb
     RAMP = 2.0 ** (Kb + 1)
@@ -259,6 +259,17 @@ def build(Kb, two_sided=False, bin_pos=False, stream=False):
         def clear(self, *names):
             for nm in names:
                 self.unit({nm: 1}, 0, {nm: -1})
+
+        def snap(self, name, max_val=1):
+            """Exact integer re-quantisation for x in {0, ..., max_val} with |noise| < 0.25 (error-correction step of
+            Giannou et al. 2023): subtracts x = relu(x) - relu(-x) and adds sum_{j=0}^{max_val-1} [2 relu(x - j - 0.25)
+            - 2 relu(x - j - 0.75)]. All weights and biases are exact powers of two."""
+            self.unit({name: 1}, 0, {name: -1})
+            if not two_sided:
+                self.unit({name: -1}, 0, {name: 1})
+            for j in range(max_val):
+                self.unit({name: 1}, -(j + 0.25), {name: 2})
+                self.unit({name: 1}, -(j + 0.75), {name: -2})
 
     def rot_query(phi):
         c, s = math.cos(2 * math.pi * phi / 32), math.sin(2 * math.pi * phi / 32)
@@ -426,6 +437,22 @@ def build(Kb, two_sided=False, bin_pos=False, stream=False):
             M2.unit({f"stb{k}": 1, "ini": 1}, -1, {f"r{REG[k]}": 1, f"H{k}": 1})
         M2.clear("ini", *[f"stb{k}" for k in range(8)])
     M2.clear("gl")
+    if requant:
+        # Snap binary constant indicators, the limb-rank rk (0..K-1), the phase counter and done back to exact integers
+        # once per loop to prevent noise accumulation across loops.
+        bin_dims = (["one", "is0", "endc", "isl", "ge3", "ge10", "iso", "iscar", "istop", "qsink", "done"]
+                    + [f"lm{m}" for m in range(M)] + [f"topm{m}" for m in range(M - 1)]
+                    + [f"qtop{m}" for m in range(M - 1)] + [f"sel{m}" for m in range(8)]
+                    + [f"osel{k}" for k in range(8)] + [f"thm{k}" for k in range(8)]
+                    + [f"ph{t}" for t in range(64)])
+        if bin_pos:
+            bin_dims += ["off0", "off1"]
+        if stream:
+            bin_dims += ([f"nq{q}" for q in range(4)] + [f"cnt{d}" for d in range(16)]
+                         + [f"sx{q}" for q in range(4)] + [f"cx{q}" for q in range(4)] + ["phI", "first"])
+        for nm in bin_dims:
+            M2.snap(nm, 1)
+        M2.snap("rk", Kb - 1)
     layers.append((None, M2))
     A3, M3 = Attn(), MLP()
     for q in range(4):
@@ -466,13 +493,14 @@ def build(Kb, two_sided=False, bin_pos=False, stream=False):
         arrays[f"L{l}.b2"] = np.zeros(DM)
         cfg_layers.append({"heads": A.heads if A is not None else [], "d_ff": dff})
     meta = {"bits": Kb, "limbs": M, **({"two_sided_clear": True} if two_sided else {}),
-            **({"binary_position_lookup": True} if bin_pos else {}), **({"stream": True} if stream else {}), "d_model": DM, "lanes": {str(i): p for i, p in lane_pos.items()},
+            **({"binary_position_lookup": True} if bin_pos else {}), **({"stream": True} if stream else {}),
+            **({"requantise": True} if requant else {}), "d_model": DM, "lanes": {str(i): p for i, p in lane_pos.items()},
             "carry_tokens": {str(m): p for m, p in carry_pos.items()}, "ramp": RAMP}
-    return arrays, cfg_layers, D.ix, meta
+    return arrays, cfg_layers, dict(D.ix), meta
 
 
-def write(Kb, out, two_sided=False, bin_pos=False, stream=False):
-    arrays, cfg_layers, dims, meta = build(Kb, two_sided, bin_pos, stream)
+def write(Kb, out, two_sided=False, bin_pos=False, stream=False, requant=False):
+    arrays, cfg_layers, dims, meta = build(Kb, two_sided, bin_pos, stream, requant)
     os.makedirs(out, exist_ok=True)
     store, nonzero, total = {}, 0, 0
     for k, a in arrays.items():
@@ -508,7 +536,10 @@ if __name__ == "__main__":
                     help="binary position lookup instead of the quadratic one (no pos^2); adds _bp to the folder name")
     ap.add_argument("--stream", action="store_true",
                     help="streaming variant: chaining value and bit count in, new chaining value out; adds _st")
+    ap.add_argument("--requant", action="store_true",
+                    help="snap constant indicators, rk and the phase counter to exact integers each loop; adds _rq")
     a = ap.parse_args()
     for kb in a.bits:
-        name = f"k{kb}" + ("_st" if a.stream else "") + ("_ts" if a.two_sided else "") + ("_bp" if a.bin_pos else "")
-        write(kb, os.path.join(HERE, name), a.two_sided, a.bin_pos, a.stream)
+        name = (f"k{kb}" + ("_st" if a.stream else "") + ("_ts" if a.two_sided else "")
+                + ("_bp" if a.bin_pos else "") + ("_rq" if a.requant else ""))
+        write(kb, os.path.join(HERE, name), a.two_sided, a.bin_pos, a.stream, a.requant)
