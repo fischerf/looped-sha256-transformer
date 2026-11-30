@@ -1,0 +1,33 @@
+A  noise sigma 1e-16: correct 12/12
+A  noise sigma 1e-15: correct 12/12
+A  noise sigma 1e-14: correct 12/12
+A  noise sigma 1e-13: correct 12/12
+A  noise sigma 1e-12: correct 12/12
+A  noise sigma 1e-11: correct 12/12
+A  noise sigma 1e-10: correct 12/12
+A  noise sigma 1e-9: correct 12/12
+A  noise sigma 1e-8: correct 12/12
+A  noise sigma 1e-7: correct 12/12
+A  noise sigma 1e-6: correct 12/12
+A  noise sigma 1e-5: correct 12/12
+A  noise sigma 1e-4: correct 0/12
+B  obfuscation seed 0: nonzero 0.0033 -> 1.0000; correct {'abc': True, '(empty)': True, 'Grüße aus München': True, 'xxxxxxxxxxxxxxxxxxxx': True}
+B  obfuscation seed 1: nonzero 0.0033 -> 1.0000; correct {'abc': True, '(empty)': True, 'Grüße aus München': True, 'xxxxxxxxxxxxxxxxxxxx': True}
+B  obfuscation seed 2: nonzero 0.0033 -> 1.0000; correct {'abc': True, '(empty)': True, 'Grüße aus München': True, 'xxxxxxxxxxxxxxxxxxxx': True}
+B2 exact obfuscation seed 0: correct {'abc': True, '(empty)': True, 'Grüße aus München': True, 'xxxxxxxxxxxxxxxxxxxx': True}
+B2 exact obfuscation seed 1: correct {'abc': True, '(empty)': True, 'Grüße aus München': True, 'xxxxxxxxxxxxxxxxxxxx': True}
+B2 exact obfuscation seed 2: correct {'abc': True, '(empty)': True, 'Grüße aus München': True, 'xxxxxxxxxxxxxxxxxxxx': True}
+D  weight noise eps 1e-16: correct 12/12
+D  weight noise eps 1e-15: correct 12/12
+D  weight noise eps 1e-14: correct 12/12
+D  weight noise eps 1e-13: correct 12/12
+D  weight noise eps 1e-12: correct 12/12
+D  weight noise eps 1e-11: correct 12/12
+D  weight noise eps 1e-10: correct 12/12
+D  weight noise eps 1e-9: correct 12/12
+D  weight noise eps 1e-8: correct 12/12
+D  weight noise eps 1e-7: correct 12/12
+D  weight noise eps 1e-6: correct 12/12
+D  weight noise eps 1e-5: correct 5/12
+D  weight noise eps 1e-4: correct 0/12
+E  float32: correct {'abc': True, '(empty)': True, 'Grüße aus München': True, 'xxxxxxxxxxxxxxxxxxxx': True}

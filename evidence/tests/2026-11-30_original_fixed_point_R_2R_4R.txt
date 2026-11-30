@@ -1,0 +1,8 @@
+# original_fixed_point_R_2R_4R
+# command: sha256/check.py --fixed-point
+# commit: b146af76a31d0c862ad383032ab71e57b8bb7a76
+# started: 2026-11-30T20:41:36  duration: 30 s  exit code: 0
+
+True 128 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+True 128 ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+True 192 56846f2db153afa893bd18d0c0bf6e026d9cd3fa0bfa941976b17ff14d3e217a

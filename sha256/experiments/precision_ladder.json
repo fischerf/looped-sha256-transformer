@@ -51,7 +51,8 @@
   "float64": 4,
   "float32": 4,
   "float16": 4,
-  "bfloat16": 0
+  "bfloat16": 0,
+  "float16 @ 600 B": 1
  },
  "k2_bp": {
   "float64": 4,

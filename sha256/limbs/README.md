@@ -28,6 +28,8 @@ the H update and the output. The tokenizer is the same, and the same generic run
 python build_limbs.py --bits 32 16 8 4 2 1             # writes k32/ ... k1/ (dims.json: every dimension's name)
 python build_limbs.py --bits 8 4 2 1 --two-sided        # variant: two-sided clear       -> k8_ts/ ...
 python build_limbs.py --bits 8 4 2 1 --bin-pos          # variant: binary position lookup -> k8_bp/ ... (both: k8_ts_bp/)
+python build_limbs.py --bits 8 4 2 1 --two-sided --requant   # variant: + re-quantised indicators -> k8_ts_rq/ ...
+python check_variants.py k8_ts_rq k4_ts_rq k2_ts_rq k1_ts_rq  # 7 texts, float64 and float32, against hashlib
 python build_limbs.py --bits 8 --stream                 # variant: streaming, one call per chunk -> k8_st/ (see below)
 python -I ../../external/LoopedWSP/weights/more_networks/runner/looped.py k8 ../example_input.txt
 python ../experiments/robustness.py --net ../limbs/k8 --out results_k8.json
@@ -86,11 +88,17 @@ Limits:
   weight noise at 10⁻⁶ from K = 2.
 - **Why it levels off.** The one-sided clear removes only positive leftovers, so negative noise piles up in the sum
   and carry dimensions. The variant `--two-sided` (folders `k<K>_ts/`) fixes this and gains about one decade. After
-  that, constant indicator dimensions and the phase counter, which are never re-quantised, set the limit.
+  that, constant indicator dimensions and the phase counter, which are never re-quantised, set the limit. The
+  variant `--two-sided --requant` (folders `k<K>_ts_rq/`) snaps them back to exactly 0 or 1 once per loop and gains
+  one more decade of activation-noise tolerance for K = 8, 4, 2 (10⁻⁷ / 10⁻⁶ / 10⁻⁵; K = 1 stays at 10⁻⁶ with
+  11/12 at 10⁻⁵); weight-noise tolerance is unchanged (`../experiments/results_k<K>_ts_rq_n4.json`).
+- **Dense weight noise.** D perturbs only the nonzero weights. With noise on every entry (`../experiments/dense_weight_noise.py`),
+  K = 8 and its dense rotation (benchmark level L2) tolerate additive noise of 10⁻¹² (10⁻¹³ × RMS per tensor);
+  multiplicative noise 10⁻¹⁰ for K = 8 (zeros stay zero) but 10⁻¹³ for L2.
 - **16 bits.** The original family fails in float16 and bfloat16 for every K: the quadratic position lookup and the
   step units of the sums are too sharp. The variant `--bin-pos` (folders `k<K>_bp/`, `k<K>_ts_bp/`) replaces the
   lookup by a binary one. Then K = 4 and 2 are exact in float16, and K = 1 in float16 and bfloat16 (4 short texts;
-  K = 1 in bfloat16 also on 600 bytes). K = 8 still fails 16 bits.
+  on a 600-byte message also K = 1 in bfloat16 and K = 4 in float16). K = 8 still fails 16 bits.
 
 ## Streaming variant (`--stream`, folder `k8_st/`)
 

@@ -1,0 +1,10 @@
+# original_trace_abc
+# command: sha256/check.py --trace abc
+# commit: b146af76a31d0c862ad383032ab71e57b8bb7a76
+# started: 2026-11-30T20:42:07  duration: 1 s  exit code: 0
+
+loop   15: ok  max |bit - round(bit)| = 0.0e+00  a=b0fa238e ref a=b0fa238e
+loop   31: ok  max |bit - round(bit)| = 0.0e+00  a=73b33bf5 ref a=73b33bf5
+loop   47: ok  max |bit - round(bit)| = 0.0e+00  a=4172328d ref a=4172328d
+loop   63: ok  max |bit - round(bit)| = 0.0e+00  a=ba7816bf ref a=ba7816bf
+trace ok: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad max |h| = 5.62e+03

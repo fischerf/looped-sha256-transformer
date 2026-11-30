@@ -1,0 +1,17 @@
+k2_ts_rq, sigma 0.0001, 4 texts x 3 seeds
+
+| Noise on | correct |
+|---|---:|
+| all dimensions (405 dims) | 0 / 12 |
+| only constant indicators (81 dims) | 0 / 12 |
+| all but constant indicators (324 dims) | 0 / 12 |
+| only round constants, position and byte bits (91 dims) | 8 / 12 |
+| all but round constants, position and byte bits (314 dims) | 0 / 12 |
+| only phase counter (64 dims) | 12 / 12 |
+| all but phase counter (341 dims) | 0 / 12 |
+| only length, fetch and done (30 dims) | 12 / 12 |
+| all but length, fetch and done (375 dims) | 0 / 12 |
+| only output (36 dims) | 12 / 12 |
+| all but output (369 dims) | 0 / 12 |
+
+1739.6 s

@@ -1,0 +1,30 @@
+net=benchmark/releases/L2  nonzero_blocks=1.0000  4 texts x 3 seeds
+
+--- mode: add ---
+add      1e-16: correct 12/12
+add      1e-15: correct 12/12
+add      1e-14: correct 12/12
+add      1e-13: correct 12/12
+add      1e-12: correct 12/12
+add      1e-11: correct 9/12
+add      1e-10: correct 0/12
+
+--- mode: add_rms ---
+add_rms  1e-16: correct 12/12
+add_rms  1e-15: correct 12/12
+add_rms  1e-14: correct 12/12
+add_rms  1e-13: correct 12/12
+add_rms  1e-12: correct 10/12
+add_rms  1e-11: correct 1/12
+add_rms  1e-10: correct 0/12
+
+--- mode: mul ---
+mul      1e-16: correct 12/12
+mul      1e-15: correct 12/12
+mul      1e-14: correct 12/12
+mul      1e-13: correct 12/12
+mul      1e-12: correct 11/12
+mul      1e-11: correct 6/12
+mul      1e-10: correct 0/12
+
+wrote J:\Github\looped-sha256-transformer\sha256\experiments\results_dense_noise_L2.json (164.5 s)

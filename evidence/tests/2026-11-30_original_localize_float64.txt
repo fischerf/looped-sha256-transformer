@@ -1,0 +1,6 @@
+# original_localize_float64
+# command: sha256/experiments/localize.py --dtype float64
+# commit: b146af76a31d0c862ad383032ab71e57b8bb7a76
+# started: 2026-11-30T20:42:08  duration: 1 s  exit code: 0
+
+float64: all 64 rounds correct; largest |bit - round(bit)| 0.00e+00

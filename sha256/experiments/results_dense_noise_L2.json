@@ -1,0 +1,41 @@
+{
+  "net": "benchmark/releases/L2",
+  "nonzero_fraction_blocks": 1.0,
+  "texts": [
+    "abc",
+    "",
+    "Gr\u00fc\u00dfe aus M\u00fcnchen",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  ],
+  "seeds": 3,
+  "modes": {
+    "add": {
+      "1e-16": 1.0,
+      "1e-15": 1.0,
+      "1e-14": 1.0,
+      "1e-13": 1.0,
+      "1e-12": 1.0,
+      "1e-11": 0.75,
+      "1e-10": 0.0
+    },
+    "add_rms": {
+      "1e-16": 1.0,
+      "1e-15": 1.0,
+      "1e-14": 1.0,
+      "1e-13": 1.0,
+      "1e-12": 0.8333333333333334,
+      "1e-11": 0.08333333333333333,
+      "1e-10": 0.0
+    },
+    "mul": {
+      "1e-16": 1.0,
+      "1e-15": 1.0,
+      "1e-14": 1.0,
+      "1e-13": 1.0,
+      "1e-12": 0.9166666666666666,
+      "1e-11": 0.5,
+      "1e-10": 0.0
+    }
+  },
+  "seconds": 164.5
+}

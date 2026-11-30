@@ -165,7 +165,12 @@ Why the activation-noise tolerance levels off:
 2. **A two-sided clear fixes that** (`build_limbs.py --two-sided`) and gains one decade: activation noise 10⁻⁶ for
    K = 2 and 1, weight noise 10⁻⁹ and 10⁻⁷ for K = 8 and 4.
 3. **Then a second limit takes over.** The constant indicator dimensions, and to a lesser degree the round counter,
-   are never re-quantised, so noise adds up in them (measured at K = 2). Re-quantising them is proposed, not built.
+   are never re-quantised, so noise adds up in them (measured at K = 2).
+4. **Re-quantising them gains one more decade** (`build_limbs.py --two-sided --requant`, folders `k<K>_ts_rq/`):
+   ReLU units snap these dimensions back to exactly 0 or 1 once per loop, the error-correction step of Giannou et
+   al. Activation noise 10⁻⁷ / 10⁻⁶ / 10⁻⁵ for K = 8 / 4 / 2; at K = 1 still 10⁻⁶, but 11 of 12 runs correct at
+   10⁻⁵ (none before). Weight-noise tolerance does not change. All four are correct on 7 texts in float64 and
+   float32 and stay exact under reordering, dense obfuscation and float32.
 
 ### Lower precision: why 16 bits fail as built, and the fix
 
@@ -199,8 +204,8 @@ of the position, so its scores stay below 264 for any message length. Every weig
 | K = 4, 2 | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | ✗ 0/4 |
 | K = 1 | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 |
 
-The 4 texts are short (up to 56 bytes). K = 1 in bfloat16 is also correct on a 600-byte message; the maximal length
-of 1,975 bytes has not been run yet. With fused GPU attention in float32, the binary lookup also removes the length
+The 4 texts are short (up to 56 bytes). On one 600-byte message, K = 1 in bfloat16 and K = 4 in float16 are also
+correct; the maximal length of 1,975 bytes has not been run yet. With fused GPU attention in float32, the binary lookup also removes the length
 limit of K = 8 (above).
 
 ### Longer messages: a streaming variant
@@ -278,13 +283,15 @@ The working paper is [`paper/main.tex`](paper/main.tex) (build the PDF with `pap
   - They name weight noise and weight scanning as possible defences against such a backdoor. Our measurements bear
     on both (the paper's "Broader impact"): the noise tolerance of a written circuit is a design choice, and K = 8
     stays exact after a dense rotation; but every tested network fails in some runs at relative weight noise of
-    10⁻⁵ or less.
+    10⁻⁵ or less. That test perturbs only the nonzero weights. Noise on every entry, as a defence would add it, costs
+    two to three more decades: K = 8 and its dense rotation (benchmark level L2) stay exact up to additive noise of
+    10⁻¹² (10⁻¹³ times each tensor's RMS), and L2 up to multiplicative noise of 10⁻¹³ on its now dense entries
+    (`sha256/experiments/dense_weight_noise.py`, 4 texts × 3 seeds).
 - **Domunco et al. (2026)** map hash constructions to transformers in theory.
   - One of their mappings shares the attention matrices across layers.
   - It assumes idealised hard attention, and no model is run.
 - **Giannou et al. (ICML 2023)** show that a looped transformer can emulate a general-purpose computer. Our binary
-  position lookup uses their ±1 position codes, and their ReLU error-correction step is the re-quantisation we
-  propose next.
+  position lookup uses their ±1 position codes, and their ReLU error-correction step is our re-quantisation.
 - **Loom (Turkcan, 2026)** is a looped transformer with analytic weights that actually runs compiled C programs, with
   8-bit words (sorting, Fibonacci, GCD, primes, Game of Life, Sudoku). It does not run SHA-256.
 

@@ -1,0 +1,116 @@
+{
+ "A_D_texts": [
+  "abc",
+  "",
+  "Gr\u00fc\u00dfe aus M\u00fcnchen",
+  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+ ],
+ "A_D_seeds": 3,
+ "A_activation_noise": {
+  "1e-16": 1.0,
+  "1e-15": 1.0,
+  "1e-14": 1.0,
+  "1e-13": 1.0,
+  "1e-12": 1.0,
+  "1e-11": 1.0,
+  "1e-10": 1.0,
+  "1e-9": 1.0,
+  "1e-8": 1.0,
+  "1e-7": 1.0,
+  "1e-6": 1.0,
+  "1e-5": 1.0,
+  "1e-4": 0.0
+ },
+ "B_obfuscation": [
+  {
+   "seed": 0,
+   "nonzero_fraction_blocks": 1.0,
+   "nonzero_fraction_blocks_original": 0.0032782732440748935,
+   "correct": {
+    "abc": true,
+    "(empty)": true,
+    "Gr\u00fc\u00dfe aus M\u00fcnchen": true,
+    "xxxxxxxxxxxxxxxxxxxx": true
+   }
+  },
+  {
+   "seed": 1,
+   "nonzero_fraction_blocks": 1.0,
+   "nonzero_fraction_blocks_original": 0.0032782732440748935,
+   "correct": {
+    "abc": true,
+    "(empty)": true,
+    "Gr\u00fc\u00dfe aus M\u00fcnchen": true,
+    "xxxxxxxxxxxxxxxxxxxx": true
+   }
+  },
+  {
+   "seed": 2,
+   "nonzero_fraction_blocks": 1.0,
+   "nonzero_fraction_blocks_original": 0.0032782732440748935,
+   "correct": {
+    "abc": true,
+    "(empty)": true,
+    "Gr\u00fc\u00dfe aus M\u00fcnchen": true,
+    "xxxxxxxxxxxxxxxxxxxx": true
+   }
+  }
+ ],
+ "B2_obfuscation_exact": [
+  {
+   "seed": 0,
+   "correct": {
+    "abc": true,
+    "(empty)": true,
+    "Gr\u00fc\u00dfe aus M\u00fcnchen": true,
+    "xxxxxxxxxxxxxxxxxxxx": true
+   }
+  },
+  {
+   "seed": 1,
+   "correct": {
+    "abc": true,
+    "(empty)": true,
+    "Gr\u00fc\u00dfe aus M\u00fcnchen": true,
+    "xxxxxxxxxxxxxxxxxxxx": true
+   }
+  },
+  {
+   "seed": 2,
+   "correct": {
+    "abc": true,
+    "(empty)": true,
+    "Gr\u00fc\u00dfe aus M\u00fcnchen": true,
+    "xxxxxxxxxxxxxxxxxxxx": true
+   }
+  }
+ ],
+ "C_fault_injection": {
+  "trials": 0,
+  "by_target": {},
+  "rows": []
+ },
+ "D_weight_noise": {
+  "1e-16": 1.0,
+  "1e-15": 1.0,
+  "1e-14": 1.0,
+  "1e-13": 1.0,
+  "1e-12": 1.0,
+  "1e-11": 1.0,
+  "1e-10": 1.0,
+  "1e-9": 1.0,
+  "1e-8": 1.0,
+  "1e-7": 1.0,
+  "1e-6": 1.0,
+  "1e-5": 0.4166666666666667,
+  "1e-4": 0.0
+ },
+ "E_float32": {
+  "abc": true,
+  "(empty)": true,
+  "Gr\u00fc\u00dfe aus M\u00fcnchen": true,
+  "xxxxxxxxxxxxxxxxxxxx": true
+ },
+ "net": "..\\limbs\\k2_ts_rq",
+ "seconds": 784.290369272232
+}

@@ -67,7 +67,8 @@ order, survives a dense random change of basis, and is exact in float32 (with a 
 1{,}600 bytes). Two components still prevent 16-bit formats: a quadratic position lookup and step units needing about
 $\K + 6.5$ significant bits. A binary lookup makes $\K \le 4$ exact in float16 and $\K = 1$ in bfloat16 on the short
 messages tested, as predicted beforehand, and $\K = 8$ in fused float32 also on long messages. Noise tolerance
-saturates first from leftovers of a one-sided clear, then from un-requantised dimensions. Of 14 networks published with
+saturates first from leftovers of a one-sided clear, then from un-requantised dimensions; fixing each gains a decade
+(re-quantisation: for $\K \ge 2$). Of 14 networks published with
 Looped Weight-Space Programming, 13 are robust under the same tests: such fragility is not typical of written networks.
 \end{abstract}
 
@@ -104,10 +105,11 @@ a binary, well-defined measurement: a perturbation either leaves all 256 bits un
   \item \textbf{A dial for robustness} (\cref{sec:limbs}). The limb width $\K \in \{32,16,8,4,2,1\}$ trades depth for
         headroom over seven orders of magnitude of noise tolerance, and makes the network order-robust, obfuscation-robust
         and exact in float32 (with a fused GPU attention kernel, up to 1{,}600 bytes).
-  \item \textbf{A localisation of the remaining limits, and two fixes} (\cref{sec:sixteen,sec:saturation}): what
+  \item \textbf{A localisation of the remaining limits, and three fixes} (\cref{sec:sixteen,sec:saturation}): what
         breaks in float16 and bfloat16, and why narrower limbs stop helping. Replacing the position lookup by known
         binary position codes makes the network exact in float16 ($\K \le 4$) and bfloat16 ($\K = 1$) on the short
-        messages tested, as a precision bound predicted beforehand; a two-sided clear gains one decade of noise tolerance.
+        messages tested, as a precision bound predicted beforehand; a two-sided clear gains one decade of
+        activation-noise tolerance, and re-quantising the constant indicators one more for $\K \ge 2$.
   \item \textbf{An audit} of the 14 networks published with Looped Weight-Space Programming under the same tests
         (\cref{sec:audit}).
 \end{enumerate}
@@ -359,7 +361,11 @@ are five robustness tests; the letters are their names in the code and the resul
         power-of-two scales). It separates numerical failure from a bug.
   \item \textbf{float32} (E). The runner's \code{numpy32} backend: every weight, activation and score in float32.
 \end{itemize}
-The code also has a fault-injection experiment (C); we do not report it here.
+The code also has a fault-injection experiment (C); we do not report it here. A sixth test, \textbf{dense weight
+noise}, perturbs every entry of every weight tensor, zeros included, in three ways: additive noise of standard
+deviation $\sigma$; additive noise of $\varepsilon$ times the root mean square of each tensor; and $w \mapsto
+w\,(1+\varepsilon z)$ on every entry (on a sparse network the same as weight noise). It serves the discussion in
+\emph{Broader impact}.
 
 \paragraph{Two sets of texts.} The experiments use two sets of four short texts, and every table names its set.
 \begin{itemize}
@@ -666,9 +672,9 @@ GPU float32 kernel on long messages, where the quadratic lookup fails (21 of 21 
 We wrote down a prediction before running the precision ladder on them: $\K \le 4$ exact in float16, $\K = 1$ also
 in bfloat16, $\K = 8$ still failing. Every cell came out as predicted (\cref{tab:binpos}). The two components of the
 analysis are therefore the whole cause of the 16-bit failure, at least for the short texts of set L, and the bound of
-$\K + 6.5$ significant bits holds. On a longer message the result carries over so far: $\K = 1$ in bfloat16 is
-correct on a pseudo-random message of 600 bytes (10 blocks). The maximal length of 1{,}975 bytes, and $\K = 4$ in
-float16 on long messages, take hours on our CPU and have not been run yet.
+$\K + 6.5$ significant bits holds. On a longer message the result carries over so far: on a pseudo-random message
+of 600 bytes (10 blocks), $\K = 1$ is correct in bfloat16 and $\K = 4$ in float16 (one message each). The maximal
+length of 1{,}975 bytes takes hours on our CPU and has not been run.
 
 \begin{table}[t]
 \centering
@@ -808,8 +814,54 @@ The constant indicators are the main cause and the phase counter contributes. Ne
 indicators are set once by the embedding, and the phase counter is only moved, since the two-sided clear moves it
 exactly linearly. Noise therefore adds up in them over all layers and loops, and they enter large constants such as the gate
 $G$. Re-quantising them, with a few ReLU units per binary dimension that snap it back to exactly 0 or 1, is the
-obvious next step (proposed, not built). It is the error-correction step that \citet{giannou2023looped} already use
-in their looped construction to remove softmax errors from $\pm 1$ bits.
+obvious next step. It is the error-correction step that \citet{giannou2023looped} already use in their looped
+construction to remove softmax errors from $\pm 1$ bits.
+
+\subsection{Re-quantisation}\label{sec:requant}
+The builder option \code{--requant} (here together with \code{--two-sided}) adds such units to the MLP of the
+H-update layer, so they act once per loop. A binary dimension $x$ is replaced by
+$2\,\mathrm{relu}(x - \tfrac14) - 2\,\mathrm{relu}(x - \tfrac34)$, which is exactly 0 or 1 whenever $x$ is within
+$\tfrac14$ of 0 or 1; the old value is removed by the two-sided clear. This applies to the binary constant indicators
+(\code{one}, \code{isl}, \code{lm*}, \code{sel*}, \ldots), the 64 phase-counter dimensions and \code{done}; the limb
+rank $\text{rk} \in \{0, \ldots, \K-1\}$ gets one such pair per step. Every weight and bias is a dyadic rational,
+exact in every binary format. The units add 1{,}136 nonzero weights at $\K = 8$ and 1{,}934 at $\K = 1$. Measured:
+\begin{itemize}
+  \item the four networks are correct on 7 of 7 texts each, in float64 and in float32;
+  \item they stay exact under dense obfuscation, exact reordering and float32 (set R $\times$ 3 seeds);
+  \item activation-noise tolerance rises by one more decade for $\K = 8, 4, 2$, to $\sci{-5}$ at $\K = 2$; at
+        $\K = 1$ the level stays at $\sci{-6}$, but one decade higher 11 of 12 runs are now correct instead of none;
+  \item weight-noise tolerance does not change for any $\K$ (\cref{tab:requant}), so re-quantising these dimensions
+        does not address the weight-noise plateau.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Two-sided clear without and with re-quantisation: the largest noise level with 12/12 correct (set R
+$\times$ 3 seeds), and in brackets the fraction correct one decade higher. Source:
+\code{results\_k<K>\_ts\_n4.json}, \code{results\_k<K>\_ts\_rq\_n4.json}.}
+\label{tab:requant}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Activation noise} & \multicolumn{2}{c}{Weight noise} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & two-sided & + re-quantised & two-sided & + re-quantised \\
+\midrule
+$\K = 8$ & $\sci{-8}$ (7/12) & $\sci{-7}$ (10/12) & $\sci{-9}$ (3/12) & $\sci{-9}$ (3/12) \\
+$\K = 4$ & $\sci{-7}$ (5/12) & $\sci{-6}$ (4/12) & $\sci{-7}$ (2/12) & $\sci{-7}$ (2/12) \\
+$\K = 2$ & $\sci{-6}$ (0/12) & $\sci{-5}$ (0/12) & $\sci{-6}$ (4/12) & $\sci{-6}$ (5/12) \\
+$\K = 1$ & $\sci{-6}$ (0/12) & $\sci{-6}$ (11/12) & $\sci{-6}$ (11/12) & $\sci{-6}$ (11/12) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $\K = 2$ the activation-noise tolerance now stops at $\sigma = \sci{-5}$, with every run wrong at $\sci{-4}$.
+The group-wise test at $\sigma = \sci{-4}$ shows no single bottleneck any more: noise on every group but one fails
+in all 12 runs, whichever group is spared (at best 2/12, sparing control). Alone, the constant indicators still fail
+(0/12), the lane geometry (3/12), the round constants, position and byte bits (8/12) and the position (10/12)
+contribute; the phase counter, the sums and carries, the registers, the length and fetch dimensions and the output
+are harmless (12/12 each). Since the indicators are now snapped in every loop, and noise of $\sci{-4}$ is far below
+the snap margin of $\tfrac14$, their remaining effect must arise within one loop, for instance where they multiply
+large constants such as the gate $G$ or the score of the position lookup; we have not tested which.
 
 % ===============================================================================================================
 \section{An audit of other written networks}\label{sec:audit}
@@ -843,7 +895,8 @@ dimensions (L3), each with an answer key; tasks and scoring are defined, but no 
 evaluated on them yet (proposed; cf.\ \citealp{conmy2023acdc,gupta2024interpbench}).
 
 \paragraph{The basin of exactness.} The original solution sits on a knife edge; $\K = 8$ tolerates relative weight
-noise of $\sci{-10}$. The basin of exactness around a written solution can therefore be widened by design and
+noise of $\sci{-10}$ on its nonzero weights, but only $\sci{-13}$ of each tensor's root mean square when noise
+reaches every entry (\cref{tab:dense}). The basin of exactness around a written solution can therefore be widened by design and
 measured, which bears on why gradient descent does not find such solutions (\cref{sec:future}).
 
 \paragraph{Testing ML hardware and software: dominated.} A literature search does not support the network as a
@@ -859,9 +912,10 @@ verifiable inference (both proposed).
 \section{Future work}\label{sec:future}
 % ===============================================================================================================
 \begin{itemize}
-  \item \textbf{Re-quantisation.} Snap the constant indicators and the phase counter back to exact values with ReLU
-        units, the error-correction step of \citet{giannou2023looped}, and measure the noise tolerance again
-        (\cref{sec:second}).
+  \item \textbf{The remaining noise plateaus.} The weight-noise plateau, which neither the two-sided clear nor
+        re-quantisation moves, and the third activation-noise plateau (\cref{sec:requant}), where the constant
+        indicators still matter within a single loop: test whether smaller constants multiplying them (a smaller
+        gate $G$, the binary lookup) raise it.
   \item \textbf{More of 16 bits.} The binary lookup on the longest messages (1{,}975 bytes) in float16 and bfloat16; a
         smaller gate $G$, which would loosen the bound of $\K + 6.5$ significant bits; tensor-core paths, which
         accumulate in float32 but round their inputs to 16 bits. Streaming (\cref{sec:stream}) with the binary
@@ -873,9 +927,10 @@ verifiable inference (both proposed).
         each step unit sees only an integer limb sum, whose whole range can be enumerated and compared with the
         accumulated rounding error.
   \item \textbf{Weight noise as a defence.} \citet{draguns2024backdoors} hide a SHA-256 trigger with weight noise and
-        name weight noise as a possible defence. Our measurements show that the noise a circuit survives can be set by
-        design, from below $\sci{-16}$ (original) to $\sci{-6}$ ($\K = 2$ and $\K = 1$). Whether their noise levels are comparable with
-        ours has not been checked.
+        name weight noise as a possible defence. Our measurements show that the noise on the nonzero weights that a
+        circuit survives can be set by design, from below $\sci{-16}$ (original) to $\sci{-6}$ ($\K = 2$ and
+        $\K = 1$); noise on every entry costs two to three decades at $\K = 8$ (\cref{tab:dense}). Dense noise on the
+        narrower limbs, and whether their noise levels are comparable with ours, have not been checked.
   \item \textbf{Written against learned.} Test whether gradient-based training keeps, erodes or destroys the exact
         solution as a function of basin width (fine-tuning from the written weights, process supervision with
         per-round states, and distillation into smaller or quantised students).
@@ -908,6 +963,8 @@ verifiable inference (both proposed).
   \item The precision ladder runs every operation in one format, but the localisation tests of \cref{sec:sixteen}
         keep embedding and readout in float64. Tensor-core paths, which accumulate in float32 but round their inputs
         to 16 bits, are untested.
+  \item Dense weight noise (every entry perturbed) was measured only for $\K = 8$ and its dense rotation L2, on set R
+        with 3 seeds; the noise levels a defence would add were not measured.
   \item The prior-work comparison rests on the cited works, read in full where it matters, and on arXiv searches of
         27 and 28 November 2026. Work published since, or outside arXiv, may be missed.
 \end{itemize}
@@ -921,10 +978,11 @@ a float32-exact, order- and obfuscation-robust program, with a fused GPU attenti
 call; hashed in chunks, with its own output as the state between calls, it stays exact there up to the 100{,}000
 bytes tested. The
 limits that remain can be traced to two named components for 16-bit formats and to one unit type for the noise
-plateau, which turns them into design targets. Both fixes we have built so far work as predicted: a binary position
+plateau, which turns them into design targets. The fixes we have built work as predicted: a binary position
 lookup makes the network exact in float16 and, at $\K = 1$, in bfloat16, on the short messages tested, and lifts the
-length limit of fused float32; a two-sided clear removes the accumulated leftovers and gains one decade of noise tolerance, after which
-dimensions that are never re-quantised set the limit. Re-quantising them and a smaller gate are next.
+length limit of fused float32; a two-sided clear removes the accumulated leftovers and gains one decade of
+activation-noise tolerance, and re-quantising the constant indicators and the phase counter gains one more for
+$\K \ge 2$. Neither changes the weight-noise tolerance; that plateau, and a smaller gate, are next.
 
 \paragraph{Reproducibility.} Code, networks, raw results, logs and checksums are in the accompanying repository,
 \url{https://github.com/fischerf/looped-sha256-transformer}; the LoopedWSP runner is included as the git submodule
@@ -940,12 +998,31 @@ be elicited, and name weight noise and weight scanning as possible defences. Our
 written circuit survives is a design choice, from below $\sci{-16}$ relative weight noise (original) to $\sci{-6}$
 ($\K = 2$ and $\K = 1$); and the $\K = 8$ network stays exact under a dense random rotation of its internal state,
 which removes its sparse, readable structure (benchmark levels L2 and L3, \cref{sec:uses}). These tolerances are
-small: in each of the eleven networks we tested, some runs already fail at a relative weight noise of $\sci{-5}$ or
-less (set R $\times$ 3 seeds). Moreover, our weight-noise test perturbs only the nonzero entries multiplicatively
-(over 98\,\% of matrix entries stay zero), whereas a defence typically perturbs all entries of a dense matrix; we have
-neither tested dense additive noise on the rotated networks nor measured the noise levels a defence would add. A defence should therefore
-not rely on the fragility of written circuits as such, but its strength would depend on its noise level, which we
-leave open. The benchmark levels L0--L3, with their answer keys, serve the defender's side: they test whether
+small: in each of the fifteen networks we tested, some runs already fail at a relative weight noise of $\sci{-5}$ or
+less (set R $\times$ 3 seeds). That test perturbs only the nonzero entries (over 98\,\% of matrix entries stay zero),
+whereas a defence typically perturbs every entry of a dense matrix. Perturbing every entry costs two to three more
+decades (\cref{tab:dense}): the $\K = 8$ network and its dense rotation L2 tolerate additive noise only up to
+$\sigma = \sci{-12}$, or $\sci{-13}$ times each tensor's root mean square, and L2 tolerates multiplicative noise on
+its now dense entries only up to $\sci{-13}$, against $\sci{-10}$ for the sparse network. We have not measured the
+noise levels a defence would add. A defence should therefore not rely on the fragility of written circuits as such,
+but its strength would depend on its noise level, which we leave open.
+
+\begin{table}[h]
+\centering
+\caption{Dense weight noise on every entry, zeros included (\cref{sec:protocol}): the largest level with 12/12
+correct (set R $\times$ 3 seeds), and in brackets the fraction correct one decade higher. L2 is the $\K = 8$ network
+after a dense random rotation (\cref{sec:uses}); the readout bias is not perturbed. Source:
+\code{results\_dense\_noise\_\{k8,L2\}.json}.}
+\label{tab:dense}
+\begin{tabular}{lccc}
+\toprule
+Network (nonzero in layers) & additive $\sigma$ & additive, $\times$ RMS & multiplicative \\
+\midrule
+$\K = 8$ (0.4\,\%) & $\sci{-12}$ (9/12) & $\sci{-13}$ (11/12) & $\sci{-10}$ (8/12) \\
+L2 (100\,\%) & $\sci{-12}$ (9/12) & $\sci{-13}$ (10/12) & $\sci{-13}$ (11/12) \\
+\bottomrule
+\end{tabular}
+\end{table} The benchmark levels L0--L3, with their answer keys, serve the defender's side: they test whether
 interpretability or scanning methods recover a known circuit after obfuscation.
 
 \section*{Use of AI tools}
@@ -987,8 +1064,14 @@ Two-sided clear: correctness and residue & measured \\
 Two-sided clear: noise tolerance (one decade more, a second plateau at $\sci{-6}$) & measured, set R $\times$ 3 seeds \\
 Cause of the second plateau (constant indicators, phase counter) & measured ($\K = 2$, set R $\times$ 3 seeds) \\
 Binary position lookup: $\K \le 4$ exact in float16, $\K = 1$ in bfloat16 & measured, set L \\
-Binary position lookup on long messages & $\K = 1$ bfloat16, 600 bytes: measured; 1{,}975 bytes: not done \\
-Re-quantising indicators and phase counter & proposed \\
+Binary position lookup on long messages & 600 bytes ($\K = 1$ bfloat16, $\K = 4$ float16): measured, 1 message each; 1{,}975 bytes: not done \\
+Re-quantising indicators and phase counter: correctness (7 texts, float64 and float32) & measured \\
+Re-quantisation: noise tolerance (one more decade of activation noise for $\K \ge 2$; weight noise unchanged) &
+  measured, set R $\times$ 3 seeds \\
+Third activation-noise plateau: no single group; constant indicators within one loop & measured ($\K = 2$,
+  $\sigma = \sci{-4}$, set R $\times$ 3 seeds); mechanism not tested \\
+Dense weight noise on every entry ($\K = 8$ and L2: additive, $\times$ RMS, multiplicative) & measured, set R
+  $\times$ 3 seeds \\
 Audit of the 14 LoopedWSP networks & measured, 1 input per network \\
 Weight-noise plateau; tensor cores; analytic tolerance & not done \\
 Smaller gate $G$ (looser $\K$ bound for 16 bits) & proposed \\
