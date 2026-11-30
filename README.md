@@ -205,10 +205,11 @@ of the position, so its scores stay below 264 for any message length. Every weig
 | K = 1 | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 |
 
 The 4 texts are short (up to 56 bytes). On one 600-byte message, K = 1 in bfloat16 and K = 4 in float16 are also
-correct. The same forward on the RTX 3060 reproduces every cell and both 600-byte results, and on one message of the
-maximal length, 1,975 bytes, K = 4, 2 and 1 are correct in float16 and K = 1 in bfloat16, while the two cells
-predicted to fail (K = 8 float16, K = 4 bfloat16) are wrong. In torch, a 16-bit matrix product sums in float32 and
-rounds once, on the CPU and the GPU alike (`sha256/experiments/accumulation_probe.py`). With fused GPU attention in float32, the binary lookup also removes the length
+correct. The same forward on two GPUs (RTX 3060, RX 7900 XTX) reproduces every cell and both 600-byte results. On
+long messages, K = 4, 2 and 1 are correct in float16 and K = 1 in bfloat16: on the RX 7900 XTX on 10 messages each
+of 1,000 to 1,975 bytes (40 of 40), on the RTX 3060 on one of 1,975 bytes; the two cells predicted to fail (K = 8
+float16, K = 4 bfloat16) are wrong at 1,975 bytes on both. In torch, a 16-bit matrix product sums in float32 and
+rounds once, on the CPU and both GPUs (`sha256/experiments/accumulation_probe.py`). With fused GPU attention in float32, the binary lookup also removes the length
 limit of K = 8 (above).
 
 ### Longer messages: a streaming variant

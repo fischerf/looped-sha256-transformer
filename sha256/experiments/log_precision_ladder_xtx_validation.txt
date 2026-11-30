@@ -1,0 +1,25 @@
+k8_bp     float64  : 4/4 correct  (4 s)
+k8_bp     float32  : 4/4 correct  (4 s)
+k8_bp     float16  : 0/4 correct  (3 s)
+k8_bp     bfloat16 : 0/4 correct  (3 s)
+k4_bp     float64  : 4/4 correct  (5 s)
+k4_bp     float32  : 4/4 correct  (5 s)
+k4_bp     float16  : 4/4 correct  (5 s)
+k4_bp     bfloat16 : 0/4 correct  (6 s)
+k2_bp     float64  : 4/4 correct  (9 s)
+k2_bp     float32  : 4/4 correct  (8 s)
+k2_bp     float16  : 4/4 correct  (9 s)
+k2_bp     bfloat16 : 0/4 correct  (9 s)
+k1_bp     float64  : 4/4 correct  (15 s)
+k1_bp     float32  : 4/4 correct  (16 s)
+k1_bp     float16  : 4/4 correct  (15 s)
+k1_bp     bfloat16 : 4/4 correct  (16 s)
+
+| Network | float64 | float32 | float16 | bfloat16 |
+|---|---:|---:|---:|---:|
+| k8_bp | 4 / 4 | 4 / 4 | 0 / 4 | 0 / 4 |
+| k4_bp | 4 / 4 | 4 / 4 | 4 / 4 | 0 / 4 |
+| k2_bp | 4 / 4 | 4 / 4 | 4 / 4 | 0 / 4 |
+| k1_bp | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 |
+k1_bp     bfloat16 @ 600 B    : correct  (19 s)
+k4_bp     float16 @ 600 B     : correct  (7 s)

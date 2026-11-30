@@ -340,6 +340,7 @@ $\K = 8$ in float32, fused GPU attention, random messages of 1{,}694--1{,}975 by
 $\K = 8$ with binary lookup, fused float32, random messages of 0--1{,}975 bytes and a 1{,}975-byte text & 21 / 21 \\
 $\K = 8$, with and without binary lookup, float64 (RX 7900 XTX), random messages at 13 lengths of 0--1{,}975 bytes & 13 / 13 each \\
 Binary lookup in 16 bits ($\K \le 4$ float16, $\K = 1$ bfloat16), one message of 1{,}975 bytes (RTX 3060) & 4 / 4 \\
+The same cells, 10 messages each of 1{,}000--1{,}975 bytes (RX 7900 XTX) & 40 / 40 \\
 Two-sided and re-quantised variants $\K = 8, 4, 2, 1$: 7 texts in float64 and float32 & 7 / 7 each \\
 \bottomrule
 \end{tabularx}
@@ -686,13 +687,14 @@ We wrote down a prediction before running the precision ladder on them: $\K \le 
 in bfloat16, $\K = 8$ still failing. Every cell came out as predicted (\cref{tab:binpos}). The two components of the
 analysis are therefore the whole cause of the 16-bit failure, at least for the short texts of set L, and the bound of
 $\K + 6.5$ significant bits holds. The result carries over to long messages. On a pseudo-random message of 600 bytes
-(10 blocks), $\K = 1$ is correct in bfloat16 and $\K = 4$ in float16 on the CPU. The same forward pass on an RTX
-3060 GPU reproduces every cell of \cref{tab:binpos} and both 600-byte results, and runs the maximal length, which
-takes hours on our CPU, in seconds to minutes: on a message of 1{,}975 bytes (31 blocks), $\K = 4$, 2 and 1 are
-correct in float16 and $\K = 1$ in bfloat16, while the two controls predicted to fail, $\K = 8$ in float16 and
-$\K = 4$ in bfloat16, are wrong (one message per cell). On both devices torch sums a 16-bit matrix product in
-float32 and rounds once (checked on one product of length 1{,}001): the ladder rounds every stored weight,
-activation and score to 16 bits, but not every partial sum.
+(10 blocks), $\K = 1$ is correct in bfloat16 and $\K = 4$ in float16 on the CPU. The same forward pass on two GPUs,
+an RTX 3060 and an RX 7900 XTX, reproduces every cell of \cref{tab:binpos} and both 600-byte results, and runs the
+maximal length, which takes hours on our CPU, in seconds to minutes. On the RTX 3060, on one message of 1{,}975
+bytes (31 blocks), $\K = 4$, 2 and 1 are correct in float16 and $\K = 1$ in bfloat16; on the RX 7900 XTX, the same
+four cells are correct on 10 messages each of 1{,}000 to 1{,}975 bytes (40 of 40). The two controls predicted to
+fail, $\K = 8$ in float16 and $\K = 4$ in bfloat16, are wrong at 1{,}975 bytes on both GPUs. On all three devices
+torch sums a 16-bit matrix product in float32 and rounds once (checked on one product of length 1{,}001): the
+ladder rounds every stored weight, activation and score to 16 bits, but not every partial sum.
 
 \begin{table}[t]
 \centering
@@ -936,7 +938,7 @@ verifiable inference (both proposed).
         re-quantisation moves, and the third activation-noise plateau (\cref{sec:requant}), where the constant
         indicators still matter within a single loop: test whether smaller constants multiplying them (a smaller
         gate $G$, the binary lookup) raise it.
-  \item \textbf{More of 16 bits.} More than one long message per cell; a smaller gate $G$, which would loosen the
+  \item \textbf{More of 16 bits.} Random messages over every length, as for the original in float64; a smaller gate $G$, which would loosen the
         bound of $\K + 6.5$ significant bits; kernels that also accumulate in 16 bits. Streaming
         (\cref{sec:stream}) with the binary lookup and $\K \le 4$ would carry 16-bit exactness beyond 1{,}975 bytes;
         not built.
@@ -963,7 +965,7 @@ verifiable inference (both proposed).
 \begin{itemize}
   \item All measurements come from one machine. Robustness thresholds rest on the 4 short texts of set R (at most 3
         blocks) and 3 seeds---longer messages run more loops and are expected to have tighter noise thresholds; the
-        16-bit analysis rests on the 4 short texts of set L, and its long-message results on one message per cell;
+        16-bit analysis rests on the 4 short texts of set L, and its long-message results on 10 messages per cell;
         the audit on one input per network.
   \item Correctness is tested on over 3{,}000 messages across the checks in \cref{tab:verified}, most of them with the original network, not proven: among
         them one random message for every length from 0 to 1{,}975 bytes, all correct in float64 (original network).
@@ -982,8 +984,8 @@ verifiable inference (both proposed).
         makes it fragile was not analysed, so the audit shows that the fragility is not typical, not that exact
         32-bit arithmetic is its only source.
   \item The precision ladder runs every operation in one format, but the localisation tests of \cref{sec:sixteen}
-        keep embedding and readout in float64. Matrix products sum in float32 inside torch, on the CPU and on the GPU
-        alike; whether the GPU used tensor cores was not checked, and kernels that accumulate in 16 bits are
+        keep embedding and readout in float64. Matrix products sum in float32 inside torch, on the CPU and on both GPUs
+        alike; whether the GPUs used their matrix units (tensor cores) was not checked, and kernels that accumulate in 16 bits are
         untested.
   \item Dense weight noise (every entry perturbed) was measured only for $\K = 8$ and its dense rotation L2, on set R
         with 3 seeds; the noise levels a defence would add were not measured.
@@ -1088,9 +1090,9 @@ Two-sided clear: correctness and residue & measured \\
 Two-sided clear: noise tolerance (one decade more, a second plateau at $\sci{-6}$) & measured, set R $\times$ 3 seeds \\
 Cause of the second plateau (constant indicators, phase counter) & measured ($\K = 2$, set R $\times$ 3 seeds) \\
 Binary position lookup: $\K \le 4$ exact in float16, $\K = 1$ in bfloat16 & measured, set L \\
-Binary position lookup on long messages & measured, 1 message per cell: 600 bytes (CPU, RTX 3060); 1{,}975 bytes
-  (RTX 3060, with 2 failing controls) \\
-16-bit matrix products sum in float32 (CPU and RTX 3060) & measured, 1 product \\
+Binary position lookup on long messages & measured: 600 bytes (CPU, both GPUs); 1{,}000--1{,}975 bytes (RX
+  7900 XTX, 10 per cell; RTX 3060, 1 per cell), with 2 failing controls \\
+16-bit matrix products sum in float32 (CPU and both GPUs) & measured, 1 product \\
 Re-quantising indicators and phase counter: correctness (7 texts, float64 and float32) & measured \\
 Re-quantisation: noise tolerance (one more decade of activation noise for $\K \ge 2$; weight noise unchanged) &
   measured, set R $\times$ 3 seeds \\
