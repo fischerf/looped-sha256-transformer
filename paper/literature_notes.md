@@ -26,7 +26,8 @@ against the primary sources on 2026-11-26 and 2026-11-27, unless it says otherwi
   - Earlier Turing-completeness constructions "typically require high/infinite precision".
   - Their own looped construction uses softmax. They argue the error "can be made arbitrarily small by increasing
     the temperature", and remove it with an explicit ReLU error-correction step for ±1 bits (Step 6, "Error
-    Correction"). That is the re-quantisation we propose for our second noise plateau: cite them for it.
+    Correction"). That is the re-quantisation we built for our second noise plateau (`--requant`, measured on
+    2026-11-30): cite them for it.
   - Positions, the program counter and data pointers are ±1 binary vectors ("the binary representation of the column
     index"), following Wei, Chen and Ma (NeurIPS 2022, arXiv 2107.13163). Our binary position lookup (`--bin-pos`)
     uses the same codes: cite them for it. Our contributions there are the measurements and the counter without an

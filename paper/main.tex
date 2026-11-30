@@ -339,6 +339,8 @@ $\K = 8$ in float32, fused GPU attention, random messages of 0--1{,}600 bytes & 
 $\K = 8$ in float32, fused GPU attention, random messages of 1{,}694--1{,}975 bytes & \textbf{0 / 13} \\
 $\K = 8$ with binary lookup, fused float32, random messages of 0--1{,}975 bytes and a 1{,}975-byte text & 21 / 21 \\
 $\K = 8$, with and without binary lookup, float64 (RX 7900 XTX), random messages at 13 lengths of 0--1{,}975 bytes & 13 / 13 each \\
+Binary lookup in 16 bits ($\K \le 4$ float16, $\K = 1$ bfloat16), one message of 1{,}975 bytes (RTX 3060) & 4 / 4 \\
+Two-sided and re-quantised variants $\K = 8, 4, 2, 1$: 7 texts in float64 and float32 & 7 / 7 each \\
 \bottomrule
 \end{tabularx}
 \end{table}
