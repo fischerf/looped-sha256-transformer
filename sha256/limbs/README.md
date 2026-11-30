@@ -53,7 +53,7 @@ says otherwise. A, D and E are counted as correct runs out of 3 seeds.
 | **E** float32, runner's `numpy32` backend (4 texts) | wrong | wrong | wrong | **correct** |
 | float32, longer texts (60, 65, 131, 269, 674 B; numpy32; protocol `evidence/tests/*limbs_k8_float32_longer_texts.txt`) | – | – | – | **5 / 5 correct** |
 | float32 on the GPU, runner's `torch32` (fused attention), RTX 3060 Laptop, 3 / 119 / 600 B | wrong | – | – | **3 / 3 correct** |
-| the same, random messages (`experiments/random_messages/`): 0–1,600 B / 1,694–1,975 B | – | – | – | 32 / 32 correct / **0 / 13 correct** |
+| the same, random messages (`experiments/random_messages/`): 0–1,665 B / 1,666–1,975 B | – | – | – | 97 / 97 correct / **0 / 41 correct** |
 | float64, runner's `torch64`, RX 7900 XTX, random messages at 13 lengths of 0–1,975 B (`k8_torch64_samples.jsonl`) | – | – | – | 13 / 13 correct |
 | Time per hash of 600 B, RTX 3060 Laptop: float64 / float32 | 8.7 s / wrong | – | – | 17.6 s / **6.1 s** |
 
@@ -66,7 +66,7 @@ What this shows:
 - **Dense obfuscation.** At K = 8 the network survives a dense random change of basis. Every weight matrix becomes
   fully dense, the computation stays bit-exact, and the ground truth is still known.
 - **float32.** K = 8 is exact in float32, including the GPU's fused float32 attention kernel, where it is 2.9×
-  faster than float64, but with that kernel only up to 1,600 bytes: from 1,694 bytes on every random message tested
+  faster than float64, but with that kernel only up to 1,665 bytes: from 1,666 bytes on every random message tested
   is wrong. The cause is the message-fetch head of layer 0 (quadratic position lookup, scores up to 2.5·10⁸, gap 60;
   `experiments/fused_float32_probe.py`). `k8_bp` (binary lookup) is correct there (21 of 21 messages of 0–1,975 B, 9 of them from 1,694 B on).
 - **Fault detection.** A fault in a lane's state changes the digest in about 70–78 % of cases for every variant.
@@ -146,8 +146,8 @@ Results (random messages, `numpy.random.default_rng([20261128, L, 0])`, the same
 | float64 (`numpy`, CPU), the whole message in one call, 3 / 55 / 56 / 130 B | `stream_numpy_single.jsonl` | 4 / 4 correct |
 
 - **Precision independent of the message length.** A call holds at most its chunk plus 73 workspace tokens, so the
-  quadratic position lookup keeps the scores of a short message. In one call this network fails in fused float32 from
-  1,694 bytes on, as K = 8 does; streamed it is correct on every length tested, up to 100,000 bytes.
+  quadratic position lookup keeps the scores of a short message. In one call this network fails in fused float32 at
+  1,694 and 1,975 bytes, as K = 8 does from 1,666 bytes on; streamed it is correct on every length tested, up to 100,000 bytes.
 - **Time per call** on the RTX 3060 in fused float32: about 2.2 s for 1 block (R = 192), 4.7 s for 4 blocks
   (R = 384), 8.8 s for 8 blocks (R = 640). The total grows linearly with the message length.
 - **Not new:** chaining blocks through the chaining value is how SHA-256 is defined. The variant makes the network's

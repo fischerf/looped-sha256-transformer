@@ -71,7 +71,7 @@ hash and offers no shortcut for inverting it.
 | Loops | 64 · (blocks + 1) | 64 · (blocks + 1) |
 | d_model | 353 | 369 |
 | Nonzero weights | 22,079 | 24,286 |
-| Exact in | float64 | float64 and float32 (with fused GPU attention only up to 1,600 bytes) |
+| Exact in | float64 | float64 and float32 (with fused GPU attention only up to 1,665 bytes) |
 
 - **Bit lanes.** Each 32-bit word lives in 32 "bit lanes", workspace tokens in which lane i holds bit i of every
   word.
@@ -142,12 +142,12 @@ What the table shows:
 - **K = 8 is the turning point.** From there on the network survives a dense random rotation of its residual
   stream, which turns every weight matrix fully dense, and it is exact in float32.
 - **But not with fused GPU attention on long messages.** With the runner's `torch32` backend (float32, fused
-  attention) on the RTX 3060, K = 8 was correct on all 32 random messages of 0 to 1,600 bytes and wrong on all 13
-  of 1,694 to 1,975 bytes (`sha256/experiments/random_messages/`). The cause, measured: the head that fetches the
+  attention) on the RTX 3060, K = 8 was correct on all 97 random messages of 0 to 1,665 bytes and wrong on all 41
+  of 1,666 to 1,975 bytes (`sha256/experiments/random_messages/`). The cause, measured: the head that fetches the
   message bytes looks them up with scores of up to 2.5·10⁸ and a gap of 60, and float32 spaces such numbers 16
   apart. Computing only that head in float64 fixes it, and so does the binary position lookup below (21 of 21
-  messages of 0 to 1,975 bytes, 9 of them from 1,694 bytes on). The test over every length was stopped early and
-  replaced by samples; the exact boundary is open.
+  messages of 0 to 1,975 bytes, 9 of them from 1,694 bytes on). The boundary is sharp: one message for every length
+  from 1,601 to 1,693 bytes gives correct digests up to 1,665 bytes and wrong ones from 1,666 bytes on.
   In float64 (the runner's `torch64`, RX 7900 XTX), K = 8 and K = 8 with binary lookup were each correct on a sample
   of 13 random messages of 0 to 1,975 bytes, including the messages of 1,694, 1,800 and 1,975 bytes that fail in
   fused float32.
@@ -237,7 +237,7 @@ SHA-256 itself is defined (each block updates a 256-bit chaining value):
 
 - **Precision no longer depends on the message length.** Each call holds only its chunk plus 73 workspace tokens, so
   the scores of the position lookup stay as small as for a short message. In one call, K = 8 fails in fused float32
-  from 1,694 bytes on (the control row); streamed, it is correct up to 100,000 bytes.
+  at 1,694 and 1,975 bytes (the control row); streamed, it is correct up to 100,000 bytes.
 - **The cost is linear in the length.** On the RTX 3060 a call of 1 block takes about 2.2 s, a call of 8 blocks
   about 8.8 s (17 ms per byte).
 - **As ONNX:** the variant is also exported ([`onnx/models/sha256_k8_stream_f32.onnx`](onnx/README.md#streaming-long-messages-chunk-by-chunk),
@@ -257,7 +257,7 @@ SHA-256 itself is defined (each block updates a 256-bit chaining value):
   414 kB for K = 8 in float64 and 315 kB in float32 (413,590 and 315,267 bytes), because the 24,286 nonzero weights
   are stored sparsely. The streaming variant is exported too (see above). K = 8 is correct on all
   119 test messages up to 1,975 bytes, in float64 and float32, on ONNX Runtime's CPU path (its GPU paths are
-  untested; with the runner's fused GPU attention, K = 8 in float32 fails above 1,600 bytes). The original network, exported the same way in
+  untested; with the runner's fused GPU attention, K = 8 in float32 fails from 1,666 bytes on). The original network, exported the same way in
   float64, is wrong on 8 of 119 with ONNX Runtime's default threading and right with one thread: float64 alone does
   not make it portable. In onnxruntime-node with default options it gets all 17 fixed test messages wrong. That file
   lies apart, in `onnx/research_only/`, and is marked as not for use.
