@@ -160,15 +160,26 @@ dense matrices; our original network has 1{,}250{,}802 dense weight entries (inc
 to transformers. In their tokens-as-gates mapping they ``use the same attention matrices for all attention
 sublayers'', in effect one repeated block; they assume idealised hard attention, and no transformer is executed.
 SHA-256 does not appear in their paper. AdderBoard \citep{adderboard} collects transformers with hand-coded weights
-that add two 10-digit numbers; some of its entries rely on float64.
+that add two 10-digit numbers; some of its entries rely on float64. Qwencoin \citep{qwencoin2026}, a cryptocurrency
+project released as model checkpoints on Hugging Face without a paper, compiles SHA-256 into five additional
+Gated-DeltaNet and SwiGLU layers merged into Qwen3.5 models. It computes the hash as an autoregressive trace of about
+457 tokens per block, one 16-bit half-word per token, re-discretised by the argmax after every step, and handles
+several blocks. Its author reports bit-exactness in bfloat16 on the reference CPU kernels of the transformers
+library, teacher-forced on traces of up to 121 bytes and free-running on \code{abc}, and notes that GPU kernels are
+not verified. We have not reproduced these results.
 
 \paragraph{Our position.} Some of these works note in passing that a construction needs float64.
 \citet{roy2026causal} come closest to our question: they prove a bound on the rounding error of a written block for
 a real-valued update, for serial, unfused, left-to-right evaluation, and note that it does not ``supply a uniform
-guarantee for an unspecified kernel''. None of those we have read measures whether a discrete program stays
-bit-exact across number formats and runtime kernels, its tolerance to noise, or its dependence on summation order.
+guarantee for an unspecified kernel''. Qwencoin includes a script that checks exactness per device and number
+format, but reports results only for CPU kernels in bfloat16, together with a logit margin. None of the works we
+found reports whether a discrete program stays bit-exact across number formats and runtime kernels, its tolerance to
+noise, or its dependence on summation order.
 Executable looped transformers with written weights exist \citep{turkcan2026loom,deluca2024graph}, but we found none
-that computes SHA-256. To our knowledge, ours is the first looped (weight-shared) transformer that has been built and
+that computes SHA-256. Our repetition is in depth: one forward pass runs the shared block $R$ times, and the state
+stays continuous in the residual stream, without intermediate tokens. Autoregressive decoding also reuses its weights
+at every step, but re-discretises the state into a token after each one; we use ``looped'' only in the first sense.
+To our knowledge, ours is the first looped (weight-shared) transformer that has been built and
 run to compute SHA-256 bit-exactly. This rests on the works above, read in full, and on an arXiv search on 27 November
 2026: all 47 papers on weight-space programming it returned, nearly all from November 2026, were searched in full
 text, and none builds SHA-256 or another cryptographic function. A second search on 28 November 2026 (16 arXiv
@@ -862,6 +873,8 @@ contribute; the phase counter, the sums and carries, the registers, the length a
 are harmless (12/12 each). Since the indicators are now snapped in every loop, and noise of $\sci{-4}$ is far below
 the snap margin of $\tfrac14$, their remaining effect must arise within one loop, for instance where they multiply
 large constants such as the gate $G$ or the score of the position lookup; we have not tested which.
+The argmax that Qwencoin \citep{qwencoin2026} applies after every generated token re-quantises the whole state at every
+step, which is consistent with its reported exactness in bfloat16; we have not tested this.
 
 % ===============================================================================================================
 \section{An audit of other written networks}\label{sec:audit}
@@ -966,7 +979,8 @@ verifiable inference (both proposed).
   \item Dense weight noise (every entry perturbed) was measured only for $\K = 8$ and its dense rotation L2, on set R
         with 3 seeds; the noise levels a defence would add were not measured.
   \item The prior-work comparison rests on the cited works, read in full where it matters, and on arXiv searches of
-        27 and 28 November 2026. Work published since, or outside arXiv, may be missed.
+        27 and 28 November 2026. Qwencoin was found on Hugging Face on 30 November 2026; Hugging Face and GitHub have
+        not been searched systematically. Work published since, or outside arXiv, may be missed.
 \end{itemize}
 
 % ===============================================================================================================

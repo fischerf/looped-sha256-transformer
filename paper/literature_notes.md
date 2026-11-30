@@ -201,6 +201,30 @@ has been built and run.
 - **Newhouse (2023)**, *HandCrafted.ipynb* (<https://github.com/newhouseb/handcrafted>): the register abstraction for
   hand-written transformers that Draguns et al. build on (their Appendix A.1). The repository was checked (GitHub
   API: Ben Newhouse, "Hand Crafted Transformers", 2023); the notebook itself was not read.
+- **Qwencoin** (Hugging Face account "staccs", collection dated 2026-11-13; <https://huggingface.co/staccs/qwencoin>;
+  cited as `qwencoin2026`). Found on 2026-11-30, outside arXiv. A cryptocurrency project (a fork of Bitcoin
+  Inquisition and ord) without a paper; lineage: qwenputer (<https://github.com/divagr18/qwenputer>, not read).
+  Read: the collection page, the model card of `staccs/Qwen3.5-0.8B-qwencoin`, and `README.md`, `RESULTS.md`,
+  `tools/results-notes.md`, `tools/probe_backend.py`, `hashformer/spec.py` and `hashformer/circuit.py` of the project.
+  Nothing was run.
+  - Compiled, not trained: five additional layers (Gated DeltaNet, i.e. linear attention with a recurrent state, and
+    SwiGLU) merged into Qwen3.5-0.8B/2B/4B; weights are "a coefficient of the circuit times a power of two". The
+    stand-alone circuit `qwensha` has 328M parameters.
+  - SHA-256 runs as an autoregressive trace: one token per forward pass (a 16-bit half-word, a byte or a control
+    token), about 457 tokens per block (457 positions for `abc`, 898 for 70 bytes), re-discretised by the argmax at
+    every step ("State changes only through tokens"). Repetition is in time, not in depth.
+  - Self-reported results (bfloat16, the transformers library's CPU kernels, one AMD Ryzen AI MAX+ 395): teacher-forced
+    0 wrong positions on traces of 3, 70 and 121 bytes (up to 3 blocks); free-running only on `abc`; a logit margin
+    ("runner-up at most 0.889" of the winner). In the chat the tool input is limited to 32 bytes of hex; the 0.8B
+    model copies the digest into its answer with errors (stated on its own card).
+  - `tools/probe_backend.py` checks, on the user's own machine, every (device, dtype) of cpu/mps/cuda × bfloat16/
+    float32 (teacher-forced on two traces, free-running on `abc`, matmul timing, and whether a bfloat16 matmul equals
+    the float32 product rounded once). No results of it are published in `RESULTS.md` or `logs/`; their limitations
+    say verbatim: "GPU kernels. Exactness is verified on transformers' reference CPU kernels only."
+  - For us: it is executed, compiled, multi-block SHA-256, earlier than our repository, but not looped in depth.
+    Define "looped" as repetition in depth within one forward pass, without intermediate tokens. Its per-token
+    argmax is a re-quantisation of the whole state, consistent with its exactness in bfloat16. Our claim about
+    measurement becomes "none reports", since Qwencoin has a probe but reports only CPU bfloat16.
 
 ## Novelty survey (2026-11-27)
 
@@ -235,7 +259,10 @@ full-text search was not done.
 - Do not drop "to our knowledge", "built and run", or the comparison. "Arbitrarily long messages" is wrong: the limit
   is 1,975 bytes (31 blocks; the 32 is blocks + 1, as in R = 64 · 32 loops).
 - Other works mention needing float64 (Mehta et al., AdderBoard); say that none *measures* the precision, not that
-  none reports it.
+  none reports it. Since 2026-11-30, for kernels and formats: Qwencoin has a probe script but publishes only CPU
+  bfloat16, so the paper says none *reports* exactness across kernels, noise tolerance or order dependence.
+- "Looped" means repetition in depth within one forward pass, without intermediate tokens; autoregressive decoding
+  (Qwencoin) also reuses weights but re-discretises the state into a token at every step.
 - Credit Giannou et al. (and Wei et al.) for the binary position codes and for the error-correction step.
 
 ## Testing ML hardware and software: reassessed
