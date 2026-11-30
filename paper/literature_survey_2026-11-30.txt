@@ -1,0 +1,394 @@
+Third literature search (repeated and extended novelty survey before publication), 2026-11-30 (searches ran
+2026-11-30, the GitHub and OpenReview part just after midnight, 2026-12-01). Run from WSL; every download went into
+a new directory under /tmp and was only read (pdftotext, grep, a JSON parser), never executed. No user name, e-mail
+or repository name of ours was sent in any query or header (User-Agent "literature-survey-script/1.0").
+The queries were written down before the search (one JSON plan); follow-up queries added during the search are
+marked "follow-up".
+
+What the four claims of paper/main.tex ("Our position") were checked for:
+  C1  first looped (weight-shared, repetition in depth within one forward pass) transformer built and run to compute
+      SHA-256 bit-exactly;
+  C2  "none of the works we found reports whether a discrete program stays bit-exact across number formats and
+      runtime kernels, its tolerance to noise, or its dependence on summation order";
+  C3  streaming variant (no novelty claimed): written/compiled transformers that process input in chunks and pass a
+      state between calls;
+  C4  techniques we credit (binary +-1 position codes, ReLU error correction: Giannou et al.; limb decomposition of
+      addition in written networks): earlier or newer works to cite in addition.
+Verdict per hit: THREAT C<n> (contradicts the wording), RELATED (should or could be cited, no contradiction),
+IRRELEVANT. "Abstract only" / "README only" / "metadata only" say how much of the primary source was seen.
+
+=====================================================================================================================
+SUMMARY
+=====================================================================================================================
+C1 holds. No looped (in-depth, weight-shared) transformer that computes SHA-256 was found. New executed SHA-256
+   implementations found, none of them a looped transformer: ANE-Hash (Core ML graph, unrolled, float16 bit-sliced,
+   2025-08-27, Hugging Face), Qwenputer + MicroPython bridge (hashlib.sha256 available inside an autoregressive
+   trace; no reported SHA-256 run found). Qwencoin (known) now also on GitHub (staccDOTsol/qwencoin-core).
+C2 does NOT hold as worded. Format and kernel dependence of written/compiled discrete programs is reported by:
+   an anonymous ICLR 2027 submission "Precision Audits for Compiled Transformers with Source-Level Ground Truth"
+   (abstract only), McCabe 2026 (Executable KV Cartridges; FP32/BF16/MXFP8/NVFP4 sweep), Spec2Weights
+   (arXiv 2611.34711; float32 exactness proved for any summation order, float16/bfloat16 failure points measured;
+   no transformer), verified-loopedwsp (GitHub; Lean proof, float64, any summation order, LoopedWSP maze network),
+   and third-party Qwenputer reports (ROCm bf16 GEMMs flip bits; fp32 chip fixes bf16 divergence; Metal bit-exact).
+   Not found anywhere: noise tolerance (activation or weight noise), robustness to a dense change of basis, a
+   network that breaks under reordering of MLP units, or a construction parameter that trades depth for headroom.
+C3 holds (nothing to claim): no written/compiled transformer that passes a hash chaining value from call to call
+   was found; Qwenputer Filesystem keeps its compiled machine's state between conversations (Gated DeltaNet state
+   saved to a file), executable KV cartridges swap compiled programs as KV prefixes.
+C4 additional credit is due: the quadratic ("parabolic") key lookup and byte-wise addition with a carry gate appear
+   in Percepta's WebAssembly interpreter in transformer weights (blog, 2026-03-11; these two details are in the
+   page's interactive figures; the body, read on 2026-12-01 from a print supplied by the user, has neither), and the
+   anonymous "Precision Audits" submission states a bit rule for the address path (about 2 log2 P + 4.4 bits) and
+   that binary codes delimit the effect (abstract only) -- close to our position-lookup analysis and our binary
+   lookup. Giannou et al. remain the primary source for +-1 codes and ReLU error correction.
+
+=====================================================================================================================
+1. arXiv API (export.arxiv.org/api/query, search_query, sortBy=submittedDate desc, max_results=300)
+=====================================================================================================================
+The newest listed submissions are from 2026-11-27 (arXiv's announcement lag); later work is not covered.
+
+1a. Repeat of the 2026-11-27 queries (that protocol did not list per-query counts, only 77 unique papers)
+  51  ti/abs "weight-space programming"        (47 in the 2026-11-27 full-text list; 4 not in it, below)
+  51  ti/abs "weight space programming"        (same 51)
+   0  abs "looped weight-space"
+   0  abs LoopedWSP
+  16  abs "SHA-256" AND transformer             (identical to the 2026-11-28 list)
+   1  abs SHA256 AND transformer
+   2  abs "hash function" AND transformer AND weights
+   7  abs cryptographic AND transformer AND hand
+   0  abs "looped transformer" AND hash
+   3  abs "compiled transformer" AND cryptograph*
+  WSP papers not in the 2026-11-27 full-text list, all downloaded and searched in full text (counts as in the
+  2026-11-27 protocol: sha, hash, crypto, looped, 16bit, prec):
+  2611.37936  Bench the Weights: Can AI Agents Debug Neural Networks?           1 0 0 0 0 0  (sha = a split
+              file's sha256 checksum)                                             IRRELEVANT
+  2611.37841  Generalization, Explainability and Limitation of Weight-Space Programming (WEBench)
+                                                                                  0 1 0 25 0 1  RELATED (see 4)
+  2611.36676  How Much Weight Can Your LLM Bench? (OpenWSP)                       0 0 0 0 0 0  IRRELEVANT
+  2611.18690  Perceptual Weight Space Programming for Diffusion Super-Resolution (2026-11-03, missed on 11-27;
+              v2 withdrawn, v1 read)                                              0 0 0 0 0 0  IRRELEVANT
+
+1b. Repeat of the 2026-11-28 queries (count then -> now)
+  17 -> 18  abs "bit-exact" AND transformer           new: 2611.36196 (Tucker fast-weight memory) IRRELEVANT
+   9 ->  9  abs "looped transformer" AND precision
+   9 ->  9  abs "looped transformers" AND precision
+  18 -> 18  abs transformer AND "floating-point" AND compiled
+   1 ->  1  abs "numerical precision" AND transformer AND exact AND algorithm
+   1 ->  1  abs "hand-coded" AND transformer AND precision
+   5 ->  6  abs "analytic weights" AND transformer     new: 2611.36863 (Ihara zeta functions) IRRELEVANT
+   3 ->  3  abs "exact execution" AND transformer
+   5 ->  5  abs float32 AND looped
+   2 ->  2  abs float64 AND transformer AND weights
+  44 -> 47  abs "weight-space programming"            new: the three 2611.36676/37841/37936 above
+  16 -> 16  abs transformer AND SHA-256
+   4 ->  4  abs "compiled transformer" AND precision
+   2 ->  2  abs "programmable computer" AND transformer
+  29 -> 29  abs "looped transformer" AND "constructed"
+   9 ->  9  abs "looped transformer" AND "exact"
+  174 -> 179 hits in total.
+
+1c. New queries (count; titles of every hit looked at; for queries with > 30 hits only hits whose title or abstract
+    matched construct|hand-coded|analytic|compil|bit-exact|precision|float|hash|SHA|cryptograph|tracr|RASP|turing
+    were listed and judged; arXiv's matcher stems words, so "limb", "carry", "compiled ... chunk" return mostly
+    physics, robotics and compiler papers)
+  215  abs "looped transformer"        5 since 2026-11-26: 2611.36567 Loo-P, 2611.36219 Looped-WAM, 2611.35712
+                                       (survey, full text searched: learned models only; cites Saunshi et al. as
+                                       the only construction), 2611.37814 RLD, 2611.34923 Mixture-of-Loops: all
+                                       trained models, IRRELEVANT
+  215  abs "looped transformers"       same set
+   71  abs "compiled transformer(s)"   nothing new relevant (Tracr decompiling, TracrBench: RELATED, known area)
+    8  abs "hand-coded/handcrafted/hand-crafted/hand-written/handwritten weights"   IRRELEVANT
+   14  abs "hand-crafted/handcrafted/hand-coded/hand-written transformer"           IRRELEVANT
+   18  abs "analytically" AND transformer AND weights AND program   only Loom (known)
+    5  abs "constructed weights" AND transformer                                   IRRELEVANT
+   24  abs "bit-exact" AND ("neural network" OR transformer)   2607.16568 Exact Network Surgery (bit-exact
+                                       residual-block insertion under IEEE hypotheses, CPU float32; not a written
+                                       program) RELATED-weak; rest IRRELEVANT
+   15  abs "bit-exactly"               IRRELEVANT
+   60  abs "numerical precision" AND transformer   2410.13857 (Feng et al., theory: low precision fails
+                                       arithmetic), 2602.02707 (p-bit precision separations, theory),
+                                       2604.13206 (rounding avalanche in trained LLMs, float32 vs bf16): RELATED-weak
+    5  abs "floating-point" AND transformer AND algorithm AND exact   Roy & Karmakar (known)
+    5  abs float64 AND transformer     IRRELEVANT
+   24  abs hash AND transformer AND weights          IRRELEVANT (hash layers, LSH, watermarks)
+   17  abs cryptographic AND transformer AND circuit Domunco et al. (known); rest IRRELEVANT
+    4  abs SHA AND "neural network" AND compute      IRRELEVANT
+   22  abs "proof of work" AND (transformer OR "neural network")   IRRELEVANT (blockchain)
+    1  abs "hash function" AND "neural network" AND implement      IRRELEVANT
+   62  abs Tracr OR RASP               RELATED-known area (C-RASP theory, decompilers); no precision measurement
+   90  abs "transformer programs"      IRRELEVANT for C1-C4
+   28  abs "neural computer" AND (analytical OR analytic OR compiled)   2603.13323 Modular Neural Computer
+                                       (READ, see 4) RELATED
+    7  abs "looped transformer" AND (program OR algorithm) AND weights   learned models + Loom; IRRELEVANT
+   53  abs compiled AND transformer AND (streaming OR chunk OR chunks)   IRRELEVANT (systems papers)
+    0  abs "segment-level recurrence" AND compiled
+    0  abs "error correction" AND "looped transformer"
+    0  abs "binary positional" AND transformer AND construct*
+   70  abs carry AND transformer AND addition AND (construct* OR "hand-coded" OR analytic*)   IRRELEVANT (stemming)
+  141  abs limb AND transformer        IRRELEVANT (robotics, stellar limb darkening)
+    0  abs "length generalization" AND addition AND "hand-coded"
+    0  abs "Universal Transformer" AND compile*
+  Follow-up queries:
+    1  all:Spec2Weights                2611.34711 Spec2Weights (READ, see 4) THREAT C2
+   41  abs "LLM-written"               only Spec2Weights-adjacent WSP papers already listed; IRRELEVANT otherwise
+    9  abs Lean AND transformer AND weights AND proof   IRRELEVANT
+   13  abs WebAssembly AND transformer IRRELEVANT (Percepta has no arXiv paper)
+    2  abs llvm2weights OR "executable KV" OR Qwenputer OR Qwencoin   IRRELEVANT (none of these is on arXiv)
+    0  abs "Neural Engine" AND SHA
+    1  abs Lean AND ("weight-space" OR "LLM-written" OR "hand-written transformer")   IRRELEVANT
+    6  abs Lean AND transformer AND verified AND weights                              IRRELEVANT
+    0  abs "binary position" AND transformer AND construction
+    0  abs "error correction" AND transformer AND construction AND softmax
+   23  abs transformer AND addition AND carry AND "exact"   IRRELEVANT
+    1  abs transformer AND "segment" AND recurrence AND compiled                     IRRELEVANT
+    0  ti "Backward-Stable Matrix Inversion"; 1 ti "Precision Audits" (unrelated DEX paper); 13 abs CRAFT AND
+       transformer AND compiled (none is the CRAFT compiler); 0 Hartree-Fock compiled transformer;
+       4 abs "source-level ground truth" (unrelated); 0 abs "Hull KV"/"HullKVCache"/"2D attention" AND program:
+       the OpenReview works below have no arXiv version.
+
+1d. Versions of works already cited (arXiv API id_list): no new version since our last check for Draguns et al.
+    (2406.02619v2, NeurIPS 2024), Domunco et al. (2606.29389v1), Giannou et al. (2301.13196v1), Loom
+    (2604.08816v1), ALTA (2410.18077v2, TMLR 2025), Mehta et al. (2611.18114v1), de Luca & Fountoulakis
+    (2402.01107v3), Saunshi et al. (2502.17416v1, ICLR 2025), Roy & Karmakar (2610.10395v1), Yang & Chiang
+    (2404.04393v2), Tracr (2301.05062v5), RASP (2106.06981v2). OpenReview lists de Luca & Fountoulakis as an
+    ICML 2024 poster (forum aA2326y3hf); the paper itself names no venue (unchecked against the ICML proceedings).
+
+=====================================================================================================================
+2. Hugging Face Hub API (api/models|datasets|spaces?search=, api/collections?q=, api/papers/search?q=)
+=====================================================================================================================
+Counts are hits returned (models/datasets/spaces capped at 1,000; papers at 120). Model search matches substrings
+of repository ids, so broad terms were filtered by id.
+  models    13 sha256 (12 are AWS-signed dataset URLs used as repo names; 1 relevant: pkhairkh/ANE-sha256d)
+  models    72 sha-256 (fuzzy; only ANE-sha256d relevant)
+  models   847 hash (multi-hash-former/hash-3b-h3b10k: empty card; hashformer-* 2022: hashing embeddings) IRRELEVANT
+  models   228 compiled          IRRELEVANT
+  models   906 circuit           nothing relevant by id
+  models   349 looped            trained looped LMs only
+  models    14 handcrafted / 149 hand-coded (145 are one user's "handcoded_n1000" training runs)   IRRELEVANT
+  models     0 proof-of-work / 1,000 pow (substring)   IRRELEVANT
+  models     4 qwencoin (staccs/*, known)
+  models    15 qwenputer (divagr1925/* and derivatives; READ cards, see 4)
+  models   678 computer / 40 weights-as / 319 wsp       IRRELEVANT (WSP-edited LLMs, unrelated "wsp" names)
+  datasets   4 sha256 / 4 sha-256: bshepp/round-reduced-sha256-learnability (learnability of reduced-round
+             SHA-256 by training; IRRELEVANT to C1-C4), others empty or unrelated
+  datasets  10 looped / 0 compiled transformer / 0 qwencoin / 11 weight-space   IRRELEVANT
+  spaces     6 sha256 / 6 sha-256: SHA-256 cryptanalysis studio, lottery "predictor", unrelated   IRRELEVANT
+  spaces     1 looped transformer: dlouapre/looped-transformers (article on trained tiny looped models) IRRELEVANT
+  spaces     0 compiled transformer / 0 hash transformer / 2 qwencoin (staccs, known) / 2 qwenputer (demos)
+  spaces    25 weight space      IRRELEVANT
+  collections 2 sha256 / 85 hash (incl. staccs/qwencoin, known) / 0 compiled weights / 63 circuit / 0 weights as
+             computer / 0 proof of work / 42 looped (trained looped LMs) / 1 qwencoin / 2 qwenputer
+             (divagr1925/qwenputer) / 9 weight-space                      nothing new besides Qwenputer
+  papers   120 each for "sha-256 transformer", "looped transformer", "compiled transformer", "weight-space
+             programming", "bit-exact transformer", "hand-coded transformer" (semantic search over HF papers,
+             i.e. arXiv). Candidates checked through the arXiv API: 2605.23872 (training-free looping of frozen
+             LLMs), 2407.04899 (neurally compiled libraries, learned), 2611.30634 (Loom attention, learned),
+             2606.00279 (bit-exact re-computation of trained-LLM inference across engines: RELATED-weak),
+             2410.14706, 2607.02512, 2609.04199, 2604.15259: IRRELEVANT.
+
+=====================================================================================================================
+3. GitHub (REST search/repositories, unauthenticated; README via raw.githubusercontent.com; code search needs a
+   login and was not used)
+=====================================================================================================================
+     3  sha256 transformer                 IRRELEVANT
+     9  sha-256 transformer                joshpelaez2000-blip/transformer-crypto-benchmark, mohamedhossammohamed/
+                                           NanoLogic (READ, see 4) IRRELEVANT
+     0  transformer weights sha256
+     0  sha256 neural network weights      (first run rate-limited, rerun: 0)
+   916  looped transformer                trained models; plus MKTDAN/verified-loopedwsp (READ) THREAT C2,
+                                           idxn-io/executable-kv-cartridges (READ) THREAT C2
+   875  looped transformers                same
+   358  weight-space programming          awesome lists and surveys scanned (see below); no SHA-256 construction
+   395  weight space programming          same
+    16  hand-crafted transformer          AndisDraguns/rasp-lab (2024; handcrafted Tracr/RASP transformers for 3-SAT
+                                           and integer-factoring verification; README is one line) RELATED-weak
+    36  handcrafted transformer           IRRELEVANT
+    17  hand-coded transformer            anadim/subleq-transformer (hand-coded one-instruction computer; README
+                                           mentions no precision) RELATED-weak
+     2  compile program into transformer weights   gersh/transformer-oracle (README: no precision study)
+   209  compiled transformer              tatra-labs/alu-graft (exact adder grafted into Qwen3-0.6B; "fp32 only",
+                                           readout weights ~1e14) RELATED-weak; pluto2060/neural-referee (finds the
+                                           first wrong step and sublayer of a compiled computer) RELATED-weak;
+                                           panozzaj/hullnes (READ) RELATED
+     0  transformer computer analytical weights
+    26  qwenputer                         divagr18/qwenputer and derivatives (READ, see 4)
+     2  qwencoin                          staccDOTsol/qwencoin-core, -docs (READ: same project as the HF Qwencoin)
+     0  hash function transformer weights / 0 tracr sha256 / 0 transformer proof of work weights
+    33  topic:looped-transformer          trained models
+    96  topic:weight-space-programming    Sebastianrodaaa/undertow (hand-written looped net for routing; README not
+                                           retrievable) IRRELEVANT; rest IRRELEVANT
+     0  topic:mechanistic-interpretability sha256
+   100  forks of divagr18/qwenputer (first page; descriptions identical to upstream)   no SHA-256 claim
+     0  forks of ag8/sha-transformer
+     2  forks of mkturkcan/Loom
+     -  staccs/qwencoin (no such GitHub repository; the project is staccDOTsol/qwencoin-core)
+  Follow-up: 0 "sha256 compiled weights"; 5 hashformer (unrelated); 2 nesformer (dbreunig/nesformer: NES CPU
+  compiled into Qwen3.5, autoregressive; panozzaj/hullnes); 2 "percepta transformer computer"
+  (oaustegard/llm-as-computer: tests Percepta's claim, README mentions no precision; alok/LLMComputer); 0 "sha256
+  coreml neural engine"; 6 "sha256 in weights" (unrelated); 1 llvm2weights (idxn-io/llvm2weights).
+  Lists scanned for sha|hash|crypt|precision|float64|bit-exact (READMEs): shawnluxc/Awesome-Loop-Transformers,
+  asimfish/awesome_loop_transformer (333 papers), SajjadPSavoji/awesome-weight-space-programming (444 kB),
+  Boom5426/Awesome-Weight-Space-Programming, Troymzm/Awesome-Weight-Space-Programming, lobehub/awesome-wsp,
+  weightspaceprogramming/reading-list, bturkoglu/weight-space-programming-survey, Abelo9996/weight-space-
+  programming-survey: no entry builds SHA-256 or another cryptographic function.
+
+=====================================================================================================================
+4. OpenReview (api2.openreview.net/notes/search) and Semantic Scholar
+=====================================================================================================================
+  Semantic Scholar graph API: HTTP 429 (rate limit) for all 7 queries; not searched.
+  OpenReview (count = engine's count, 50 or 30 notes listed): "looped transformer" (10000), "SHA-256 transformer"
+  (10000; only cryptanalysis), "compiled transformer" (10000), "weight-space programming" (10000), "bit-exact" (41),
+  "precision audit compiled", "hand-coded weights transformer", "SHA-256 transformer weights", "looped transformer
+  precision float", "compiled transformer float32". Relevant notes (metadata and abstract via the search endpoint;
+  notes?id= and every PDF returned HTTP 403, so all are ABSTRACT ONLY):
+  NWZLYFkVkl  Precision Audits for Compiled Transformers with Source-Level Ground Truth (anonymous, ICLR 2027
+              submission, created 2026-09-19)                                      THREAT C2, RELATED C4
+  FLlNwqAvd1  Backward-Stable Matrix Inversion Inside a Transformer (Dhruv Gupta, Vasudev Majhi; CAISc 2026)
+                                                                                    RELATED C2
+  ui30anlEwI  Exact Parsing with Looped Transformers: Storage, Depth, and Scheduling (anonymous, ICLR 2027
+              submission): theory, averaging-hard attention, "logarithmic precision"   RELATED-weak
+  nrlnxG5IOq  Can a Transformer Run Hartree-Fock? Compiling SCF into Recurrent Transformer Weights (Rostislav
+              Fedorov, ML4Molecules 2026): continuous fixed-point solver, "small numerical errors"   RELATED-weak
+  XBI1GeYezN  Calibrated Tool Use via Learned Adapters to Compiled Neural Programs (anonymous)   IRRELEVANT
+
+=====================================================================================================================
+5. Relevant hits in detail (primary source, what was read, verdict, reason)
+=====================================================================================================================
+ANE-Hash, Hugging Face pkhairkh/ANE-sha256d (created 2025-08-27; license file "Copyright (c) 2025 NUBS GmbH").
+  Read: model card, model.py, test.py (not run). Double SHA-256 as a Core ML "mlprogram" for the Apple Neural
+  Engine, "entirely in fp16": bit-sliced {0,1} words, AND = mul, XOR = abs(a-b), rotations and shifts as 1x1
+  convolutions with 0/1 weights, carry-save plus prefix adders. Python loops build an unrolled graph (64 rounds
+  twice); the host pads the message and compresses all but the last block ("midstate"); test.py compares 6 NIST-
+  style strings with hashlib; no results are published (the card says what "you should see").
+  Verdict RELATED (C1, and our 16-bit section): executed SHA-256 in float16 on an ML accelerator, but no
+  transformer (no attention), not looped, no in-graph padding or chaining; its exactness in float16 follows from
+  {0,1} values, as for our K = 1.
+
+Qwenputer (Divyansh Agrawal; HF divagr1925/Qwen3.5-4B-Qwenputer, created 2026-10-19, DOI 10.57967/hf/11140
+  resolved through the DataCite API: title "Qwen3.5-4B-Qwenputer", creator Divyansh Agrawal, Hugging Face, 2026;
+  github.com/divagr18/qwenputer). Read: model cards (main, CHIP8, Filesystem, npu), GitHub README; derivatives'
+  READMEs (below). A RV32IM CPU compiled into 11 extra layers (Gated DeltaNet + SwiGLU) in front of Qwen3.5-4B;
+  "Each generated trace token is one write to the computer's memory. A few tokens make one instruction";
+  "every value stays exact in bf16"; the CUDA example sets
+  "torch.backends.cuda.matmul.allow_bf16_reduced_precision_reduction = False  # keep matmuls exact".
+  Verdict RELATED (C1: compiled computer that can run C and MicroPython, autoregressive, not looped; C2: states a
+  kernel setting needed for exactness; C3: Filesystem variant: "Save the state at the end of a conversation and
+  the files are still there in the next one").
+  Derivatives (README only):
+  - n7olkachev/qwenputer-pybridge: MicroPython inside Qwenputer; available modules include "hashlib.sha256";
+    "97,276,073 chip tokens over 700 model-driven items, zero mismatches" (bf16, RTX 4090). No SHA-256 run is
+    reported. RELATED C1 (SHA-256 reachable as a program in an autoregressive compiled computer).
+  - toastmanAu/ckb-neuralvm-poc (AMD ROCm, RX 7900 XTX): "The circuit is exact only if GEMMs accumulate in fp32.
+    Upstream enforces that with torch.backends.cuda.matmul.allow_bf16_reduced_precision_reduction = False, which
+    has no effect on ROCm, so bf16 GEMMs flip bits the circuit depends on." THREAT C2 (kernel dependence of a
+    compiled discrete program, reported; a README, not a paper).
+  - Wenbobobo/qwenputer-research (README in Chinese): on an RX 7900 XT, an fp32 chip fixes long sequences
+    ("bf16 3/12 -> fp32 0/12 lock divergence"). THREAT C2 (format dependence, reported).
+  - Cbphcr/qwenputer-mac: the chip layers run on MLX/Metal and match the circuit bit for bit (171,496 teacher-
+    forced steps, 0 mismatches); docs mention an ANE FP16 overflow (docs not read). RELATED C2.
+  - DecapodLabs/qwenputer-macos: MPS runs with "Metal fast math" disabled. RELATED-weak.
+  - Franzferdinan51/qwenputer-linux, utsav1033/qwendoom, GoktugAslanoglu/QLean, DeepakSingh98/qwenlab: no SHA-256
+    claim, no precision study beyond bf16. IRRELEVANT for C1-C4.
+
+Qwencoin public source, github.com/staccDOTsol/qwencoin-core (created 2026-11-28). Read: README. Same project as
+  the cited Hugging Face Qwencoin; "Only sha256 is answered inside the token stream (hex input up to 32 bytes)".
+  No GPU-kernel result. Verdict: known (cite as before; the GitHub snapshot can be added as a second URL).
+
+Percepta, "Can LLMs be computers?" (blog, percepta.ai, 2026-03-11; byline "Christos Tzamos together with others at
+  Percepta"). The page renders client-side; its body could not be read (also not by a fetch agent). Read: page
+  metadata and the text strings of its figure components in the page's JavaScript bundle. Seen verbatim there:
+  the transformer "produces an execution trace token by token"; "Each forward pass consumes one token"; lookups
+  use "parabolic key encoding"; byte addition "raw_sum = top_byte + second_byte + carry_in" with a carry from
+  "stepglu(1, raw_sum - 256)"; demo programs (Project Euler, Sudoku, Hungarian algorithm) with "fp64Seconds"
+  timings; a library diagram with a category "crypto" (no SHA-256 or other hash program seen).
+  Verdict RELATED (C1: autoregressive, not looped, no SHA-256 seen; C4: earlier written transformer with a
+  quadratic position lookup and byte-wise addition with a carry gate).
+  Addendum 2026-12-01: the user supplied a browser print of the post (PDF, 10 pages; the two "Technical Note" boxes
+  are collapsed in it). Body read in full (pdftotext). Verbatim: "we implemented a WebAssembly interpreter inside the
+  transformer weights"; "producing an execution trace token by token"; "each instruction maps to only a handful of
+  tokens (at most 5)"; "For simplicity, our construction uses hard-max attention"; 2D heads with a convex-hull
+  lookup (HullKVCache); "a completely standard PyTorch transformer" (d_model 36, 18 heads, 7 layers). No SHA-256,
+  hash, cryptography or number-format discussion in the body. Verdict unchanged.
+
+panozzaj/hullnes (GitHub, 2026-10-30; README). NES CPU in a small vanilla transformer with "2D hardmax attention",
+  "The construction is the one from Percepta's"; "the attention scores reach about 2^51 and need exact float64
+  arithmetic"; "The same weights, run as plain dense matrices with ordinary softmax attention ... reproduce the
+  trace too". Verdict RELATED (C2: one more written network that notes it needs float64; does not measure it).
+
+McCabe (2026), Executable KV Cartridges: Zero-Interference Program Execution and Capability-Mediated Syscalls in
+  Frozen Looped MoE Transformers, technical report, Index[n] Corporation, November 2026,
+  github.com/idxn-io/executable-kv-cartridges (created 2026-11-29); predecessor idxn-io/llvm2weights (March 2026,
+  "Translate freestanding C programs into exact PyTorch transformer weights"). Read: both READMEs; the report's PDF
+  (pdftotext): introduction, related work, Sec. 6.4 and Table 9, limitations, references.
+  C programs (lcg_hash = "iterative linear congruential hash h <- (17h + 29) mod 251", collatz_steps, gcd,
+  poly_mod) run as compiled code grafted onto a frozen looped MoE model (Inkling 2 Mini), "6 layers per
+  instruction". Sec. 6.4 "Honest Numerical Precision Sweep": "we test our compiled console across six precision
+  regimes"; Table 9: FP32 and BF16 pass, MXFP8 "<= 16 ONLY" ("sum(6) = 21 rounds to 20"), NVFP4 fails, a bit-sliced
+  E2M1 ALU is bit-exact on 4-bit AND/XOR/ADD4. Integer registers are exact only up to 256 (BF16) or 2^24 (FP32);
+  32-bit integers are future work ("two-limb BF16 or bit-sliced E2M 1 register encodings"). No noise, reordering
+  or kernel comparison. Verdict THREAT C2 (reports exactness of a compiled discrete program across number
+  formats); RELATED C1 (compiled programs in a looped model, but no SHA-256, no 32-bit arithmetic, "lcg_hash" is
+  not cryptographic); RELATED C4 (limbs named as future work). Cites "Percepta Labs. Compiling WebAssembly into
+  transformer weights. Technical Research Report, 2026" (not found).
+
+Spec2Weights: Certifying Networks that a Language Model Writes from a Specification (Bhattacharjee, Farazi, Uddin,
+  Sabrina, Haider; arXiv 2611.34711v1, 2026-11-25; 20 pages). Not found on 2026-11-27/28 (its abstract does not
+  say "weight-space programming"). Read: abstract; full text searched and Tables 3-4, Sec. 5.2 and limitations
+  read in context. LLM-written MLP, CNN, RNN, GNN; "We ask when such a network can be proved exact in the float32
+  arithmetic it actually runs in. A float-safety lemma makes exhaustive float32 enumeration a proof for any
+  summation order"; Table 3: certificates "need IEEE binary32 (or wider) with round-to-nearest in every multiply
+  and add. Settings that break this: TF32 matrix units, float16 or bfloat16 autocast, fast-math reassociation into
+  lower precision, and Winograd or FFT convolution"; Table 4 measures float16/bfloat16 failure points (shortest
+  path wrong "from hop 1"; maze from T = 684 in float16, T = 88 in bfloat16); limitations: "We certify no
+  transformer". No noise tolerance. Verdict THREAT C2 (formats and summation order for written discrete
+  programs, though not transformers); RELATED C1 (weight-tied recurrences, no cryptographic function; Luhn
+  checksum appears only as a learning-theory target).
+
+Verified LoopedWSP, github.com/MKTDAN/verified-loopedwsp (created 2026-11-27; README read, Lean not built).
+  Lean 4 proof that the LoopedWSP maze network solves every maze up to 128 x 128, "in exact real arithmetic and in
+  float64"; "The float64 theorems hold for every float64 run of the published network, in any summation order,
+  under three stated assumptions that Lean does not check"; mechanism: "softmax leakage enters only as values
+  below 2^-115, half-integer biases absorb them and clean-up neurons erase them, so every loop ends on exact
+  integers". Mentions "Huang (2026)" (Lean proofs of LLM-written transformers on finite domains; not found on
+  arXiv) and Spec2Weights. Verdict THREAT C2 (summation-order independence proved for a looped written
+  transformer; the network is one we audited, maze). RELATED to our audit (independent confirmation that maze is
+  exact in float64 under reordering).
+
+Anonymous (2026), Precision Audits for Compiled Transformers with Source-Level Ground Truth, ICLR 2027 submission,
+  OpenReview NWZLYFkVkl. ABSTRACT ONLY (PDF 403). Verbatim abstract excerpts: "does reduced-precision execution
+  still compute the intended program?"; "a certified-exact lookup oracle reveals that low precision can preserve
+  finite outputs and hard attention while fetching the wrong source value"; "Across 142 executing programs and
+  359,202 emitted rows, no row fails above 17 tested arithmetic bits. Full bf16 breaks 105/142 programs;
+  protecting the address path at every tested width of 18 bits or above restores selector correctness while
+  leaving value error. The arithmetic-only sufficient rule is approximately 2log2P+4.4 bits"; "Binary codes and
+  direct gather delimit this representation-specific effect. Native Apple-GPU fp32-address/bf16-value runs also
+  restore selectors"; "without establishing universal fragility". Keywords include "mixed-precision arithmetic".
+  Verdict THREAT C2 (format dependence of compiled discrete programs, measured; component-level localisation of
+  the address path) and RELATED C4 (binary codes against the lookup's precision demand, as our --bin-pos; their
+  bit rule parallels our position-lookup analysis). Cite as anonymous, under review, abstract only.
+
+Gupta and Majhi (2026), Backward-Stable Matrix Inversion Inside a Transformer, CAISc 2026, OpenReview FLlNwqAvd1.
+  ABSTRACT ONLY. CRAFT-compiled weights run an LU solve "at float64 machine precision"; "magnitude pruning is
+  bit-identical at 90% sparsity while int16 quantisation is catastrophic". Verdict RELATED C2 (written transformer
+  in float64, a quantisation test; real-valued, not a discrete program in our sense).
+
+Modular Neural Computer (Florin Leon, arXiv 2603.13323, 2026-03-04). READ in full (pdftotext, 7,306 words).
+  MLP modules with external memory, "analytically specified neural components with fixed interfaces and exact
+  behavior", minimum, sorting, A*; no attention-based transformer, no precision measurement, no cryptography.
+  Verdict RELATED-weak.
+
+WEBench, Generalization, Explainability and Limitation of Weight-Space Programming (Sharifi-Zarchi, Bahmani,
+  arXiv 2611.37841). Full text searched; passages on counting read. LLM-written GRUs that count for a million steps:
+  gates "driven so hard that, in double-precision arithmetic, they are exactly 0 or 1"; a multiscale construction
+  with "error per step below 2.7 x 10^-13"; pass rule "within 10^-4". Verdict RELATED-weak (precision of written
+  recurrent networks discussed, continuous tolerance, no format/kernel/noise study).
+
+transformer-crypto-benchmark (github joshpelaez2000-blip, 2026-04-05). README and file tree read. Asks 50 LLMs
+  for single SHA-256 operations and trains a 2-layer transformer on XOR mod 97. The repository description claims
+  "Pipeline of 47 neural networks computes SHA-256, verified against hashlib"; no such pipeline is in the README or
+  the file tree. Verdict IRRELEVANT (unsupported description; trained models).
+NanoLogic / Neuro-SHA-M4 (github mohamedhossammohamed): trained bit-prediction model guiding a SAT solver for
+  SHA-256 preimages ("62%+ bit-prediction accuracy"). IRRELEVANT.
+
+Not done: GitHub code search (needs a login), Semantic Scholar (rate-limited), the PDFs of the OpenReview notes
+(403), the collapsed technical notes of the Percepta post, Google Scholar.

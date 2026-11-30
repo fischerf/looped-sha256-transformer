@@ -4,7 +4,9 @@ The reading notes behind the related-work section of [`main.tex`](main.tex): wha
 say, and verbatim quotations where they matter. The bibliography, with full author lists, venues and the source each
 entry was checked against, is [`references.bib`](references.bib). The novelty survey of 2026-11-27 is recorded in
 [`literature_survey_2026-11-27.txt`](literature_survey_2026-11-27.txt), the second search of 2026-11-28 (precision
-and constructed looped transformers) in [`literature_survey_2026-11-28.txt`](literature_survey_2026-11-28.txt).
+and constructed looped transformers) in [`literature_survey_2026-11-28.txt`](literature_survey_2026-11-28.txt), the
+third (repeated before publication, with Hugging Face, GitHub and OpenReview) in
+[`literature_survey_2026-11-30.txt`](literature_survey_2026-11-30.txt).
 
 Moved here from the former `sha256/PAPER_DRAFT.md` (Sections 7 and 9) on 2026-11-27. Everything below was checked
 against the primary sources on 2026-11-26 and 2026-11-27, unless it says otherwise. Quote only what was seen verbatim.
@@ -226,6 +228,171 @@ has been built and run.
     Define "looped" as repetition in depth within one forward pass, without intermediate tokens. Its per-token
     argmax is a re-quantisation of the whole state, consistent with its exactness in bfloat16. Our claim about
     measurement becomes "none reports", since Qwencoin has a probe but reports only CPU bfloat16.
+
+## Found by the third search (2026-11-30)
+
+Found by the repeated and extended novelty survey of 2026-11-30
+([`literature_survey_2026-11-30.txt`](literature_survey_2026-11-30.txt)), which for the first time searched Hugging
+Face, GitHub and OpenReview systematically. Nothing found here was run. Several of these works exist only as
+model cards, READMEs, a technical report on GitHub or an OpenReview abstract; each note says what was read.
+
+### Precision of written and compiled programs (bear on our claim about measurement)
+
+- **Anonymous (2026), *Precision Audits for Compiled Transformers with Source-Level Ground Truth*,** ICLR 2027
+  submission, OpenReview `NWZLYFkVkl` (created 2026-09-19). **Abstract only:** the API's `notes?id=` and the PDF
+  return HTTP 403 without a login.
+  - Question, verbatim: "does reduced-precision execution still compute the intended program?" Compiler: CRAFT
+    ("an LU-triangular-solve compiler"); "a certified-exact lookup oracle reveals that low precision can preserve
+    finite outputs and hard attention while fetching the wrong source value".
+  - Results, verbatim: "Across 142 executing programs and 359,202 emitted rows, no row fails above 17 tested
+    arithmetic bits. Full bf16 breaks 105/142 programs; protecting the address path at every tested width of 18
+    bits or above restores selector correctness while leaving value error. The arithmetic-only sufficient rule is
+    approximately 2log2P+4.4 bits"; "Binary codes and direct gather delimit this representation-specific effect.
+    Native Apple-GPU fp32-address/bf16-value runs also restore selectors on three frontier programs."
+  - For us: the closest work to our 16-bit analysis. Its "address path" is our position lookup (L0 heads 12/13),
+    its bit rule parallels our measured demand of the quadratic lookup, and its binary codes parallel our
+    `--bin-pos`. It predates our 16-bit work (2026-11-26) by two months. Cite it, anonymously and as abstract-only;
+    our differences: a cryptographic function, noise and order tests, the limb dial, the measured fused-kernel
+    length boundary.
+- **Spec2Weights** (Bhattacharjee, Farazi, Uddin, Sabrina and Haider; arXiv 2611.34711v1, 2026-11-25; 20 pages).
+  Abstract read; full text searched, Tables 3–4, Sec. 5.2 and the limitations read in context. Missed on 2026-11-27
+  because its abstract does not say "weight-space programming".
+  - LLM-written MLPs, CNNs, RNNs and GNNs. Verbatim: "We ask when such a network can be proved exact in the float32
+    arithmetic it actually runs in. A float-safety lemma makes exhaustive float32 enumeration a proof for any
+    summation order".
+  - Table 3, verbatim: certificates "need IEEE binary32 (or wider) with round-to-nearest in every multiply and add.
+    Settings that break this: TF32 matrix units, float16 or bfloat16 autocast, fast-math reassociation into lower
+    precision, and Winograd or FFT convolution."
+  - Table 4 measures predicted failure points in 16 bits: shortest path "fp16 / bf16 wrong from hop 1"; maze from
+    T = 684 (float16) and T = 88 (bfloat16).
+  - Limitations, verbatim: "We certify no transformer". No noise tests. Weight-tied recurrences are covered; the
+    Luhn checksum appears only as a target for learning theory.
+- **Verified LoopedWSP** (GitHub `MKTDAN/verified-loopedwsp`, created 2026-11-27; README read, Lean not built).
+  - A Lean 4 proof that LoopedWSP's maze network solves every maze up to 128 × 128 "in exact real arithmetic and in
+    float64".
+  - Verbatim: "The float64 theorems hold for every float64 run of the published network, in any summation order,
+    under three stated assumptions that Lean does not check". The mechanism: "softmax leakage enters only as values
+    below 2^-115, half-integer biases absorb them and clean-up neurons erase them, so every loop ends on exact
+    integers".
+  - It independently confirms our audit verdict for maze (exact under reordering). It names "Huang (2026)" (Lean
+    proofs on finite domains), which was not found on arXiv.
+- **McCabe (2026), *Executable KV Cartridges*** (technical report, Index[n] Corporation, November 2026; GitHub
+  `idxn-io/executable-kv-cartridges`; predecessor `idxn-io/llvm2weights`, March 2026: C → LLVM IR → transformer
+  weights). Read: both READMEs, and from the report's PDF the introduction, related work, Sec. 6.4 with Table 9,
+  the limitations and the references.
+  - Compiled C programs run grafted onto a frozen looped MoE model (Inkling 2 Mini), "6 layers per instruction".
+    The four compute programs are toys: `lcg_hash` is "h ← (17h + 29) mod 251".
+  - Sec. 6.4, "Honest Numerical Precision Sweep": "we test our compiled console across six precision regimes".
+    Table 9: FP32 and BF16 pass; MXFP8 passes only up to 16 ("sum(6) = 21 rounds to 20"); NVFP4 fails; a
+    bit-sliced E2M1 ALU is bit-exact on 4-bit AND, XOR and ADD4.
+  - Registers are exact only up to 256 (BF16) or 2^24 (FP32). Verbatim future work: "arbitrary 32-bit integers
+    requires ... two-limb BF16 or bit-sliced E2M 1 register encodings". No noise, reordering or kernel comparison.
+- **Qwenputer** (Divyansh Agrawal; Hugging Face `divagr1925/Qwen3.5-4B-Qwenputer`, created 2026-10-19, DOI
+  10.57967/hf/11140; GitHub `divagr18/qwenputer`). Model cards and README read. Qwencoin names it as its lineage.
+  - A RV32IM CPU compiled into 11 extra layers (Gated DeltaNet + SwiGLU) of Qwen3.5-4B. Verbatim: "Each generated
+    trace token is one write to the computer's memory. A few tokens make one instruction", so the machine is
+    autoregressive, not looped.
+  - "every value stays exact in bf16". The CUDA example sets
+    `torch.backends.cuda.matmul.allow_bf16_reduced_precision_reduction = False  # keep matmuls exact`.
+  - The Filesystem variant keeps its state between calls: "Save the state at the end of a conversation and the
+    files are still there in the next one" (relevant to our streaming variant; nothing to claim there anyway).
+  - Third-party reports, README only:
+    - `toastmanAu/ckb-neuralvm-poc` (ROCm, RX 7900 XTX), verbatim: "The circuit is exact only if GEMMs accumulate
+      in fp32. Upstream enforces that with `torch.backends.cuda.matmul.allow_bf16_reduced_precision_reduction =
+      False`, which has no effect on ROCm, so bf16 GEMMs flip bits the circuit depends on."
+    - `Wenbobobo/qwenputer-research` (RX 7900 XT): an fp32 chip fixes long sequences, bf16 3/12 against fp32 0/12
+      lock divergences (README in Chinese, numbers as written).
+    - `Cbphcr/qwenputer-mac`: bit-exact on MLX/Metal (171,496 teacher-forced steps).
+    - `n7olkachev/qwenputer-pybridge`: MicroPython inside the model, with "hashlib.sha256" among the frozen
+      modules. No SHA-256 run is reported.
+- **Gupta and Majhi (2026), *Backward-Stable Matrix Inversion Inside a Transformer*,** CAISc 2026, OpenReview
+  `FLlNwqAvd1`. **Abstract only.** CRAFT-compiled weights run an LU solve "at float64 machine precision";
+  "magnitude pruning is bit-identical at 90% sparsity while int16 quantisation is catastrophic". It is real-valued
+  rather than a discrete program.
+- **hullnes** (GitHub `panozzaj/hullnes`, README): an NES CPU in a small transformer built with Percepta's
+  construction. Verbatim: "the attention scores reach about 2^51 and need exact float64 arithmetic". It notes the
+  need for float64 but does not measure it.
+
+### Executed SHA-256 outside transformers or outside looping (bear on C1)
+
+- **ANE-Hash** (Hugging Face `pkhairkh/ANE-sha256d`, created 2025-08-27; license "Copyright (c) 2025 NUBS GmbH").
+  Read: the card, `model.py` and `test.py` (not run).
+  - Double SHA-256 as a Core ML program for the Apple Neural Engine, "entirely in fp16". Words are bit-sliced
+    {0, 1}: AND = `mul`, XOR = `abs(a-b)`, rotations and shifts are 1×1 convolutions with 0/1 weights, and the
+    adders are carry-save plus prefix adders.
+  - Python loops build an unrolled graph. The host pads the message and compresses every block but the last
+    ("midstate"). `test.py` compares 6 NIST-style strings with `hashlib`; no results are published.
+  - Not a transformer (no attention), not looped. It is exact in float16 for the same reason as our K = 1: only 0
+    and 1 occur.
+- **Percepta (2026), "Can LLMs be computers?"** (blog, 2026-03-11, byline "Christos Tzamos together with others at
+  Percepta").
+  - Sources: the body, from a browser print to PDF that the user supplied on 2026-12-01 (10 pages, pdftotext; the two
+    "Technical Note" boxes are collapsed in that print and were not read); and the strings of the page's interactive
+    figures, read from its JavaScript bundle on 2026-11-30.
+  - Body, verbatim: "we implemented a WebAssembly interpreter inside the transformer weights"; "producing an
+    execution trace token by token"; "each instruction maps to only a handful of tokens (at most 5)"; "restrict
+    lookup heads to head dimension 2", answered in log time by a convex-hull structure (the HullKVCache); "For
+    simplicity, our construction uses hard-max attention"; the model is "a completely standard PyTorch transformer"
+    with d_model = 36, 18 heads, 7 layers. Demos: Hungarian algorithm, Sudoku. Future work: "arbitrary programs can
+    be compiled directly into the transformer weights".
+  - The body says nothing about SHA-256, hashing, cryptography, number formats or precision. A diagram in the figure
+    data has a category "crypto"; no hash program was seen.
+  - Figure strings, verbatim: lookups via "parabolic key encoding"; "raw_sum = top_byte + second_byte + carry_in"
+    with the carry from "stepglu(1, raw_sum − 256)"; demo timings labelled "fp64Seconds".
+  - For C1: autoregressive, hard-max, no SHA-256. For C4: an earlier written transformer with a quadratic
+    ("parabolic") position lookup and byte-wise addition with a carry gate, that is, 8-bit limbs.
+- Qwencoin's public source is now also on GitHub (`staccDOTsol/qwencoin-core`, created 2026-11-28; README read);
+  nothing new on kernels.
+
+### Related, not cited
+
+- Modular Neural Computer (Leon, arXiv 2603.13323, read in full): analytically specified MLP modules with external
+  memory (minimum, sorting, A*); no transformer, no precision measurement.
+- WEBench (arXiv 2611.37841, full text searched): LLM-written GRUs that count for a million steps, with gates
+  "driven so hard that, in double-precision arithmetic, they are exactly 0 or 1"; continuous tolerance.
+- Anonymous, *Exact Parsing with Looped Transformers* (ICLR 2027 submission, abstract only): theory with
+  averaging-hard attention, "logarithmic precision".
+- Fedorov, *Can a Transformer Run Hartree-Fock?* (ML4Molecules 2026, abstract only): a compiled recurrent
+  continuous-state solver.
+- `AndisDraguns/rasp-lab` (2024): handcrafted RASP/Tracr transformers for 3-SAT and integer-factoring verification
+  (one-line README).
+- `anadim/subleq-transformer` (hand-coded one-instruction computer), `tatra-labs/alu-graft` ("fp32 only", readout
+  weights about 10¹⁴), `pluto2060/neural-referee` (finds the first wrong step and sublayer of a compiled computer,
+  like our `localize.py`).
+- The GitHub repository `joshpelaez2000-blip/transformer-crypto-benchmark` claims in its description a "Pipeline of
+  47 neural networks computes SHA-256, verified against hashlib". Its README and file tree contain no such
+  pipeline; what is there is LLM prompting and a trained XOR model. Do not cite.
+
+## Novelty survey (2026-11-30)
+
+The survey of 2026-11-27 was repeated before publication and extended to Hugging Face, GitHub and OpenReview
+([`literature_survey_2026-11-30.txt`](literature_survey_2026-11-30.txt)). The arXiv API was queried with the
+queries of 2026-11-27 and 2026-11-28 (174 → 179 hits; the newest listings are submissions of 2026-11-27) and with 29
+new and 18 follow-up queries. Hugging Face was searched by model, dataset, space, collection and paper (45 queries),
+GitHub by repository name, description and topic (22 + 8 queries, forks of 4 repositories), and OpenReview with 10
+queries. Semantic Scholar refused every query (HTTP 429).
+- **C1 holds.** No looped transformer that computes SHA-256 was found. New executed SHA-256 implementations are a
+  float16 Core ML graph (ANE-Hash, unrolled, no attention) and SHA-256 reachable as a MicroPython program inside
+  the autoregressive Qwenputer. No run of the latter is reported.
+- **C2, as worded, does not hold.** Format, kernel and summation-order dependence of written or compiled discrete
+  programs is now reported:
+  - the anonymous *Precision Audits* submission (bf16, address path, binary codes);
+  - McCabe (FP32 to NVFP4);
+  - Spec2Weights (float32 for any summation order; float16/bfloat16 failure points; no transformer);
+  - Verified LoopedWSP (float64, any summation order);
+  - Qwenputer READMEs (ROCm bf16 GEMMs).
+
+  What none of them reports: tolerance to activation or weight noise, robustness to a dense change of basis, a
+  network that breaks when its MLP units are reordered, and a construction parameter that trades depth for
+  headroom. Proposed new wording: see the chat report of 2026-11-30 (pending the user's approval).
+- **C3:** nothing to claim, nothing contradicts. The nearest are the Qwenputer Filesystem, whose state persists
+  between conversations, and KV cartridges swapped between calls.
+- **C4:** additionally credit Percepta (parabolic lookup, byte-wise add with carry gate) and the *Precision Audits*
+  submission (bit rule for the address path, binary codes). Giannou et al. stay the source for ±1 codes and ReLU
+  error correction. No new arXiv work on binary position codes or error-correction steps in constructions was
+  found.
+- Most of the relevant new work is not on arXiv. Repeat the Hugging Face, GitHub and OpenReview part before
+  publishing, and read the two OpenReview PDFs once they are public.
 
 ## Novelty survey (2026-11-27)
 

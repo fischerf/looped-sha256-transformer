@@ -298,12 +298,24 @@ The working paper is [`paper/main.tex`](paper/main.tex) (build the PDF with `pap
   position lookup uses their ±1 position codes, and their ReLU error-correction step is our re-quantisation.
 - **Loom (Turkcan, 2026)** is a looped transformer with analytic weights that actually runs compiled C programs, with
   8-bit words (sorting, Fibonacci, GCD, primes, Game of Life, Sudoku). It does not run SHA-256.
+- **Compiled computers in language models** run programs as an autoregressive trace, one token per step, not in a
+  loop: Percepta's WebAssembly interpreter in transformer weights (2026), Qwenputer (a RISC-V CPU compiled into
+  Qwen3.5) and Qwencoin (SHA-256 compiled into Qwen3.5, about 457 tokens per block). ANE-Hash computes double
+  SHA-256 in float16 on Apple's Neural Engine, as an unrolled Core ML graph rather than a transformer.
+- **Precision of written programs** is now measured or proved elsewhere too: an anonymous ICLR 2027 submission
+  (*Precision Audits for Compiled Transformers*) finds that bfloat16 breaks most of 142 compiled programs through
+  the address path of their lookups, which binary codes avoid (the same effect as our position lookup); Spec2Weights
+  proves written MLPs, CNNs, RNNs and GNNs exact in float32 for any summation order; a Lean proof covers LoopedWSP's
+  maze network in float64; McCabe (2026) runs compiled programs from FP32 down to NVFP4.
 
 To our knowledge, this repository holds the first looped (weight-shared) transformer that has been built and run to
-compute SHA-256 bit-exactly. An arXiv search on 2026-11-27 found no other; it included the full texts of all 47
-papers on weight-space programming. Some works note in passing that their constructions need float64, but as far as we
-have found, none measures how much precision such constructions need or how robust they are. The paper's
-bibliography ([`paper/references.bib`](paper/references.bib)) was checked against the primary sources.
+compute SHA-256 bit-exactly. Searches of arXiv (2026-11-27, -28 and -30; on 2026-11-27 with the full texts of all 47
+papers on weight-space programming) and of Hugging Face, GitHub and OpenReview (2026-11-30) found no other. As far
+as we have found, none of the other works reports a written program's tolerance to activation or weight noise, its
+robustness to a dense change of basis, a program that breaks when its MLP units are reordered, or a construction
+parameter that trades depth for numerical headroom. The paper's bibliography
+([`paper/references.bib`](paper/references.bib)) was checked against the primary sources; the survey protocols are
+in [`paper/`](paper/) (`literature_survey_*.txt`).
 
 ## Acknowledgements
 

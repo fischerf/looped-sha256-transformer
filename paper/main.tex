@@ -44,7 +44,7 @@
        \large How exact are weight-space programs, and how to make them robust}
 \author{Florian Fischer\thanks{Working draft. All measurements come from one machine; sample sizes are
 small and stated with every result. Bibliographic data, and the statements attributed to cited works, were checked
-against the primary sources on 27 and 28 November 2026.}\thanks{Code, networks and data:
+against the primary sources on 27, 28 and 30 November 2026.}\thanks{Code, networks and data:
 \url{https://github.com/fischerf/looped-sha256-transformer}.}}
 \date{Draft of \today}
 
@@ -107,7 +107,9 @@ a binary, well-defined measurement: a perturbation either leaves all 256 bits un
         and exact in float32 (with a fused GPU attention kernel, up to 1{,}665 bytes).
   \item \textbf{A localisation of the remaining limits, and three fixes} (\cref{sec:sixteen,sec:saturation}): what
         breaks in float16 and bfloat16, and why narrower limbs stop helping. Replacing the position lookup by known
-        binary position codes makes the network exact in float16 ($\K \le 4$) and bfloat16 ($\K = 1$) on the
+        binary position codes \citep{giannou2023looped}, which an anonymous submission also reports against the
+        precision demand of lookups in compiled programs \citep{anon2026precisionaudits}, makes the network exact
+        in float16 ($\K \le 4$) and bfloat16 ($\K = 1$) on the
         messages tested (up to 1{,}975 bytes), as a precision bound predicted beforehand; a two-sided clear gains one decade of
         activation-noise tolerance, and re-quantising the constant indicators one more for $\K \ge 2$.
   \item \textbf{An audit} of the 14 networks published with Looped Weight-Space Programming under the same tests
@@ -141,7 +143,13 @@ variant \citep{elsayed2026looped} has a language model write looped transformers
 build on the latter: our networks use its format and its runner. ALTA \citep{shaw2025alta} compiles programs with
 loops into Universal Transformers. Loom \citep{turkcan2026loom} is an executable looped transformer with analytically
 derived weights that runs C programs compiled to a 22-opcode instruction set; it computes with 8-bit words by default,
-and its published programs are sorting, Fibonacci, Collatz, GCD, primes, the Game of Life and Sudoku. Among the
+and its published programs are sorting, Fibonacci, Collatz, GCD, primes, the Game of Life and Sudoku. Percepta
+\citep{percepta2026computers} put a WebAssembly interpreter into the weights of a transformer with hard-max attention
+and two-dimensional heads, which runs programs as an autoregressive trace; the interactive figures of their post show
+a parabolic key encoding for lookups, the quadratic position lookup we use in layer~0, and byte-wise addition with a
+carry gate, the idea behind our 8-bit limbs. Qwenputer \citep{agrawal2026qwenputer} compiles a RISC-V CPU into
+eleven extra layers of Qwen3.5-4B that execute as an autoregressive trace and are reported exact in bfloat16;
+\citet{mccabe2026kv} runs compiled C programs in a frozen looped mixture-of-experts model. Among the
 networks written with weight-space programming, \citet{mehta2026interpretable} note for one of them that ``float64 is
 required (float32 breaks)''; some hand-coded entries in AdderBoard \citep{adderboard} also list float64.
 
@@ -156,6 +164,10 @@ rounds. A companion blog post by one of the authors \citep{gritsevskiy_sha_blog}
 \code{hashlib} on one input (`hello world') and reports that ``the final model uses over 20 billion parameters'', with
 dense matrices; our original network has 1{,}250{,}802 dense weight entries (including embeddings and readout;
 1{,}810{,}646 for $\K = 8$, \cref{sec:construction}), about 16{,}000 times fewer. They hide the circuit with Gaussian weight noise and name weight noise as a possible defence.
+Outside transformers, ANE-Hash \citep{anehash2025} computes double SHA-256 as an unrolled Core~ML graph in float16
+for Apple's Neural Engine, with bit-sliced words in $\{0,1\}$ and rotations as $1\times1$ convolutions; the host pads
+the message and compresses all blocks but the last. Its words hold only 0 and 1, which float16 represents exactly;
+the network is neither a transformer nor looped.
 \citet{domunco2026limits} map Keccak, Merkle--Damgård constructions and Merkle trees to threshold circuits and then
 to transformers. In their tokens-as-gates mapping they ``use the same attention matrices for all attention
 sublayers'', in effect one repeated block; they assume idealised hard attention, and no transformer is executed.
@@ -168,23 +180,40 @@ several blocks. Its author reports bit-exactness in bfloat16 on the reference CP
 library, teacher-forced on traces of up to 121 bytes and free-running on \code{abc}, and notes that GPU kernels are
 not verified. We have not reproduced these results.
 
-\paragraph{Our position.} Some of these works note in passing that a construction needs float64.
-\citet{roy2026causal} come closest to our question: they prove a bound on the rounding error of a written block for
-a real-valued update, for serial, unfused, left-to-right evaluation, and note that it does not ``supply a uniform
-guarantee for an unspecified kernel''. Qwencoin includes a script that checks exactness per device and number
-format, but reports results only for CPU kernels in bfloat16, together with a logit margin. None of the works we
-found reports whether a discrete program stays bit-exact across number formats and runtime kernels, its tolerance to
-noise, or its dependence on summation order.
-Executable looped transformers with written weights exist \citep{turkcan2026loom,deluca2024graph}, but we found none
-that computes SHA-256. Our repetition is in depth: one forward pass runs the shared block $R$ times, and the state
-stays continuous in the residual stream, without intermediate tokens. Autoregressive decoding also reuses its weights
-at every step, but re-discretises the state into a token after each one; we use ``looped'' only in the first sense.
-To our knowledge, ours is the first looped (weight-shared) transformer that has been built and
-run to compute SHA-256 bit-exactly. This rests on the works above, read in full, and on an arXiv search on 27 November
-2026: all 47 papers on weight-space programming it returned, nearly all from November 2026, were searched in full
-text, and none builds SHA-256 or another cryptographic function. A second search on 28 November 2026 (16 arXiv
-queries on precision, bit-exactness and constructed looped transformers, abstracts only) found the works on precision
-cited above and no cryptographic construction.
+\paragraph{Precision of written programs.} Several recent works measure or prove the precision a written discrete
+program needs. An anonymous submission \citep{anon2026precisionaudits} audits 142 programs from a transformer
+compiler; according to its abstract, full bfloat16 breaks 105 of them, the failures come from the address path of
+the lookups, which needs about $2\log_2 P + 4.4$ bits, and binary codes avoid the effect. Our position lookup and
+binary lookup (\cref{sec:sixteen,sec:binpos}) are an instance of the same effect, found independently. Spec2Weights
+\citep{bhattacharjee2026spec2weights} proves written MLPs, CNNs, RNNs and GNNs exact in float32 for any summation
+order and measures where they fail in float16 and bfloat16; it certifies no transformer. A Lean proof
+\citep{verifiedloopedwsp2026} shows that the maze network of Looped Weight-Space Programming is exact in float64 in
+any summation order, under stated assumptions. \citet{mccabe2026kv} runs compiled programs in FP32, BF16, MXFP8 and
+NVFP4, and for the compiled CPU of Qwenputer a third-party report finds that its bfloat16 matrix products must
+accumulate in float32, which a PyTorch flag ensures on CUDA but not on ROCm \citep{ckbneuralvm2026}.
+
+\paragraph{Our position.} Some of these works note in passing that a construction needs float64; others measure or
+prove the precision a written program needs, across number formats, on particular kernels, or in any summation order.
+\citet{roy2026causal} prove a bound on the rounding error of a written block for a real-valued update, for serial,
+unfused, left-to-right evaluation, and note that it does not ``supply a uniform guarantee for an unspecified
+kernel''. Qwencoin includes a script that checks exactness per device and number format, but reports results only
+for CPU kernels in bfloat16, together with a logit margin. None of the works we found reports a written program's
+tolerance to activation or weight noise, its robustness to a dense change of basis, a program that breaks when its
+MLP units are reordered, or a construction parameter that trades depth for numerical headroom, and none does so for a
+cryptographic function, where any internal error changes the output.
+Executable transformers with written or compiled weights exist
+\citep{turkcan2026loom,deluca2024graph,percepta2026computers,agrawal2026qwenputer,mccabe2026kv}, but we found none
+that computes SHA-256 in a loop. Our repetition is in depth: one forward pass runs the shared block $R$ times, and the
+state stays continuous in the residual stream, without intermediate tokens. Autoregressive decoding also reuses its
+weights at every step, but re-discretises the state into a token after each one; we use ``looped'' only in the first
+sense. To our knowledge, ours is the first looped (weight-shared) transformer that has been built and
+run to compute SHA-256 bit-exactly. This rests on the works above, read in full where they are papers, and on an
+arXiv search on 27 November 2026: all 47 papers on weight-space programming it returned, nearly all from November
+2026, were searched in full text, and none builds SHA-256 or another cryptographic function. A second search on 28
+November 2026 (16 arXiv queries on precision, bit-exactness and constructed looped transformers, abstracts only) found
+the works on precision cited above and no cryptographic construction. A third search on 30 November 2026 repeated
+these queries, added 47 more on arXiv, and searched Hugging Face, GitHub and OpenReview by keyword; it found the
+works on precision and compiled computers cited above and no looped construction of SHA-256.
 
 % ===============================================================================================================
 \section{The construction}\label{sec:construction}
@@ -992,9 +1021,11 @@ verifiable inference (both proposed).
         untested.
   \item Dense weight noise (every entry perturbed) was measured only for $\K = 8$ and its dense rotation L2, on set R
         with 3 seeds; the noise levels a defence would add were not measured.
-  \item The prior-work comparison rests on the cited works, read in full where it matters, and on arXiv searches of
-        27 and 28 November 2026. Qwencoin was found on Hugging Face on 30 November 2026; Hugging Face and GitHub have
-        not been searched systematically. Work published since, or outside arXiv, may be missed.
+  \item The prior-work comparison rests on the cited works and on searches of arXiv (27, 28 and 30 November 2026)
+        and, by keyword, of Hugging Face, GitHub and OpenReview (30 November 2026); Semantic Scholar refused the
+        queries and GitHub code was not searched. Several relevant works exist only as model cards, repository
+        READMEs or OpenReview abstracts; two OpenReview submissions were read only as abstracts, and of the Percepta
+        post the collapsed technical notes were not read. Work published since may be missed.
 \end{itemize}
 
 % ===============================================================================================================
@@ -1036,7 +1067,7 @@ its now dense entries only up to $\sci{-13}$, against $\sci{-10}$ for the sparse
 noise levels a defence would add. A defence should therefore not rely on the fragility of written circuits as such,
 but its strength would depend on its noise level, which we leave open.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \caption{Dense weight noise on every entry, zeros included (\cref{sec:protocol}): the largest level with 12/12
 correct (set R $\times$ 3 seeds), and in brackets the fraction correct one decade higher. L2 is the $\K = 8$ network
@@ -1064,8 +1095,10 @@ The author thanks the authors of Looped Weight-Space Programming \citep{elsayed2
 generic runner this work uses and who released them under the MIT license, and \citet{draguns2024backdoors}, whose
 SHA-256 transformer preceded this one, for the inspiration to do further work on SHA-256.
 
+{\raggedright
 \bibliographystyle{plainnat}
 \bibliography{references}
+}
 
 \appendix
 \section{Status of every claim}\label{app:status}

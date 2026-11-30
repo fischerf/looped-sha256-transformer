@@ -1,4 +1,4 @@
-% Every entry below was checked on 2026-11-27 against its primary source (the comment above each entry names it):
+% Every entry below was checked on 2026-11-27 (the entries added at the end: on 2026-11-30) against its primary source (the comment above each entry names it):
 % arXiv API metadata, the publisher's or conference's own page or PDF, Crossref, or the GitHub API. Statements the paper
 % attributes to a work were checked against its text, not only its metadata.
 
@@ -303,4 +303,107 @@
   booktitle = {International Conference on Learning Representations (ICLR)},
   year      = {2019},
   note      = {arXiv:1807.03819}
+}
+
+% ---------------------------------------------------------------------------------------------------------------
+% Added after the third survey (2026-11-30, paper/literature_survey_2026-11-30.txt). Several of these sources are
+% not papers (model cards, repository READMEs, an OpenReview abstract); each comment says what was read.
+% ---------------------------------------------------------------------------------------------------------------
+
+% Source: OpenReview API (api2.openreview.net/notes/search), note NWZLYFkVkl, created 2026-09-19, venue "ICLR 2027
+% Conference Submission", authors anonymous; abstract read on 2026-11-30; PDF not accessible (HTTP 403), not read.
+% Quoted/used: "Full bf16 breaks 105/142 programs"; "approximately 2log2P+4.4 bits"; "Binary codes and direct gather
+% delimit this representation-specific effect".
+@misc{anon2026precisionaudits,
+  author       = {{Anonymous}},
+  title        = {Precision Audits for Compiled Transformers with Source-Level Ground Truth},
+  year         = {2026},
+  howpublished = {Submitted to ICLR 2027, \url{https://openreview.net/forum?id=NWZLYFkVkl}},
+  note         = {Under review; abstract only; accessed 30 November 2026}
+}
+
+% Source: arXiv API (2611.34711v1, 2026-11-25; authors in this order) and full text (pdftotext; Tables 3-4, Sec. 5.2
+% and the limitations read in context) on 2026-11-30. Quoted: "A float-safety lemma makes exhaustive float32
+% enumeration a proof for any summation order"; "We certify no transformer".
+@misc{bhattacharjee2026spec2weights,
+  author = {Bhattacharjee, Soumik and Farazi, Musa Tur and Uddin, Md Nasir and Sabrina, Tishna and
+            Haider, Chowdhury Mohammad Rakin},
+  title  = {{Spec2Weights}: Certifying Networks that a Language Model Writes from a Specification},
+  year   = {2026},
+  note   = {arXiv:2611.34711, preprint}
+}
+
+% Source: GitHub MKTDAN/verified-loopedwsp (created 2026-11-27), README read on 2026-11-30; the Lean proofs were not
+% built. No author name is given beyond the account. Quoted: "in any summation order, under three stated assumptions
+% that Lean does not check".
+@misc{verifiedloopedwsp2026,
+  author       = {{MKTDAN}},
+  title        = {Verified {LoopedWSP}},
+  year         = {2026},
+  howpublished = {\url{https://github.com/MKTDAN/verified-loopedwsp}},
+  note         = {Lean~4 proofs and repository README; accessed 30 November 2026}
+}
+
+% Source: GitHub idxn-io/executable-kv-cartridges (created 2026-11-29): README and the report PDF in the repository
+% (introduction, related work, Sec. 6.4 with Table 9, Sec. 7, references) read on 2026-11-30; bibliographic data as
+% given in the repository's own citation. Used: Table 9 (FP32, BF16, MXFP8, NVFP4).
+@techreport{mccabe2026kv,
+  author      = {McCabe, Shayne},
+  title       = {Executable {KV} Cartridges: Zero-Interference Program Execution and Capability-Mediated
+                 Syscalls in Frozen Looped {MoE} Transformers},
+  institution = {Index[n] Corporation},
+  year        = {2026},
+  month       = nov,
+  note        = {\url{https://github.com/idxn-io/executable-kv-cartridges}}
+}
+
+% Source: Hugging Face model card divagr1925/Qwen3.5-4B-Qwenputer (created 2026-10-19) and the README of
+% github.com/divagr18/qwenputer, read 2026-11-30; DOI resolved through the DataCite API (title "Qwen3.5-4B-Qwenputer",
+% creator Divyansh Agrawal, publisher Hugging Face, 2026, version 5ba9ad0). Quoted: "every value stays exact in bf16".
+@misc{agrawal2026qwenputer,
+  author       = {Agrawal, Divyansh},
+  title        = {{Qwen3.5-4B-Qwenputer}},
+  year         = {2026},
+  publisher    = {Hugging Face},
+  doi          = {10.57967/hf/11140},
+  howpublished = {\url{https://huggingface.co/divagr1925/Qwen3.5-4B-Qwenputer}; code:
+                  \url{https://github.com/divagr18/qwenputer}},
+  note         = {Model artifact; accessed 30 November 2026}
+}
+
+% Source: GitHub toastmanAu/ckb-neuralvm-poc (created 2026-10-29), README read 2026-11-30; no author name beyond the
+% account. Quoted: "The circuit is exact only if GEMMs accumulate in fp32" ... "no effect on ROCm, so bf16 GEMMs flip
+% bits the circuit depends on."
+@misc{ckbneuralvm2026,
+  author       = {{toastmanAu}},
+  title        = {{CKB-NeuralVM}: research {PoC}},
+  year         = {2026},
+  howpublished = {\url{https://github.com/toastmanAu/ckb-neuralvm-poc}},
+  note         = {Repository README; accessed 30 November 2026}
+}
+
+% Source: Hugging Face pkhairkh/ANE-sha256d (created 2025-08-27): model card, model.py and test.py read (not run) on
+% 2026-11-30; license file "Copyright (c) 2025 NUBS GmbH"; no results are published in the repository. Account name
+% as author; title from the card's heading.
+@misc{anehash2025,
+  author       = {{pkhairkh}},
+  title        = {{ANE-Hash}: Double {SHA-256} on {Apple} Neural Engine (bit-sliced {FP16})},
+  year         = {2025},
+  howpublished = {Hugging Face, \url{https://huggingface.co/pkhairkh/ANE-sha256d}},
+  note         = {Model repository; accessed 30 November 2026}
+}
+
+% Source: percepta.ai/blog/can-llms-be-computers (article:published_time 2026-03-11; byline "Christos Tzamos together
+% with others at Percepta"). Body read on 2026-12-01 from a browser print to PDF (its two collapsed "Technical Note"
+% boxes not read); figure strings read from the page's JavaScript on 2026-11-30. Used: "we implemented a WebAssembly
+% interpreter inside the transformer weights", "producing an execution trace token by token", "our construction uses
+% hard-max attention", 2D heads (body); "parabolic key encoding", "raw_sum = top_byte + second_byte + carry_in"
+% with a "stepglu" carry (figures).
+@misc{percepta2026computers,
+  author       = {Tzamos, Christos and others},
+  title        = {Can {LLMs} be computers?},
+  year         = {2026},
+  month        = mar,
+  howpublished = {Blog post, Percepta, \url{https://percepta.ai/blog/can-llms-be-computers}},
+  note         = {Accessed 30 November 2026}
 }
