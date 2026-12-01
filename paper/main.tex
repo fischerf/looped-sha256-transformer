@@ -436,7 +436,9 @@ from the whole block, 10 do, all of them in the MLP that extracts the bits; none
 \paragraph{Diagnosis.} Two causes:
 \begin{itemize}
   \item \textbf{Dynamic range.} Lane $j$ is weighted $2^j$, so the sums reach $2^{35}$. A relative error of about
-        $\sci{-11}$ in an attention weight moves a sum by one unit.
+        $\sci{-11}$ in an attention weight moves a sum by one unit. float32 has 24 significant bits: just below
+        $2^{35}$ its neighbouring values are 2{,}048 apart, so it cannot hold such a sum to one unit, whereas
+        float64, with 53 significant bits, can.
   \item \textbf{Large cancelling values.} Each bit-extraction step is a pair of ReLU units with pre-activations up to
         about $\sci{11}$, which cancel exactly only if they are summed next to each other. Reordering them, or changing
         one weight by one rounding step, can break the cancellation.

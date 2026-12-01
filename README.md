@@ -100,6 +100,11 @@ The reason is the addition. Layer 1 adds up to eight 32-bit words in one step, s
 near 2³⁵ at a resolution of 1. The units that extract the bits reach pre-activations of about 10¹¹ and only cancel
 exactly when float64 sums them in one particular order.
 
+That is also why float32 fails. float32 has 24 significant bits: it stores whole numbers exactly only up to 2²⁴
+(about 16.7 million), and just below 2³⁵ its neighbouring values are 2,048 apart, so the low bits of such a sum are
+lost. float64 has 53 significant bits and is exact up to 2⁵³. SHA-256 needs every bit, and one wrong bit changes the
+whole digest.
+
 ### The limb width K is a dial for robustness
 
 ```mermaid

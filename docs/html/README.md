@@ -58,7 +58,10 @@ would add a second copy of the builder that could drift from `build_limbs.py`. E
   2 texts in both. The browser checks every run again. Repeated on 2026-12-01 with the same results
   (`test_log_2026-12-01.txt`).
 - **A wrong digest for K = 32 in float32 is the expected result.** It is the precision limit the paper measures,
-  and the page says so next to the result. `test_engine.js` counts these runs as "wrong, as expected" and fails only
+  and the page says so next to the result. The reason: the K = 32 network adds up to eight 32-bit words in one step,
+  so its sums reach about 2³⁵ and must be right to the last bit. float32 has 24 significant bits: it stores whole
+  numbers exactly only up to 2²⁴ (about 16.7 million), and just below 2³⁵ its neighbouring values are 2,048 apart, so
+  the low bits are lost. float64 has 53 significant bits. K = 8 adds 8 bits at a time and keeps its values small. `test_engine.js` counts these runs as "wrong, as expected" and fails only
   when a run deviates from the expectation (networks with K ≥ 16 wrong in float32, everything else correct).
 - **Long messages in float32 were not checked here.** With the runner's fused GPU attention, K = 8 in float32 is
   correct up to 1,665 bytes and wrong from 1,666 bytes on (see the main README); whether the emulated float32 of
