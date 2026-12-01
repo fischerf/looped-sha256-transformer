@@ -15,9 +15,15 @@
  *                  sum in another order or fuse multiply-adds.
  *
  * Works in the browser (window.ShaViz) and in Node (module.exports).
+ *
+ * Speed: the hot loops have one branch per precision. The float32 branch calls Math.fround (as fr) directly, the
+ * float64 branch calls nothing. Calling one shared function F (Math.fround or the identity) from the same call sites
+ * made them polymorphic once both precisions had run, and the JIT then stopped inlining them: float64 became about
+ * three times slower for the rest of the session (measured 2026-12-01). The results are the same either way.
  */
 (function (root) {
   'use strict';
+  const fr = Math.fround;
 
   // ------------------------------------------------------------------ compiling a network
   function sparse2D(a, f) {           // {shape:[r,c], idx, val} -> list of [row, col, value]
@@ -102,11 +108,12 @@
     }
 
     embed(tok) {
-      const d = this.d, n = tok.n, h = new Float64Array(n * d), F = this.F;
+      const d = this.d, n = tok.n, h = new Float64Array(n * d), f32 = this.precision === 'f32';
       for (let i = 0; i < n; i++) {
         for (let f = 0; f < this.emb.length; f++) {
           const { E } = this.emb[f], row = tok.T[3 * i + f] * d;
-          for (let k = 0; k < d; k++) h[i * d + k] = F(h[i * d + k] + E[row + k]);
+          if (f32) for (let k = 0; k < d; k++) h[i * d + k] = fr(h[i * d + k] + E[row + k]);
+          else for (let k = 0; k < d; k++) h[i * d + k] += E[row + k];
         }
       }
       return h;
@@ -114,13 +121,13 @@
 
     // x (n x d) @ cols -> out (n x cols.length)
     project(h, n, cols, out) {
-      const d = this.d, m = cols.length, F = this.F, f32 = this.precision === 'f32';
+      const d = this.d, m = cols.length, f32 = this.precision === 'f32';
       for (let i = 0; i < n; i++) {
         const base = i * d;
         for (let c = 0; c < m; c++) {
           const { rows, vals } = cols[c];
           let s = 0;
-          if (f32) for (let k = 0; k < rows.length; k++) s = F(s + F(h[base + rows[k]] * vals[k]));
+          if (f32) for (let k = 0; k < rows.length; k++) s = fr(s + fr(h[base + rows[k]] * vals[k]));
           else for (let k = 0; k < rows.length; k++) s += h[base + rows[k]] * vals[k];
           out[i * m + c] = s;
         }
@@ -132,7 +139,7 @@
      * Q, K, V (n x sk / sv), P per head (n x n attention weights), attnOut (n x sv), attnDelta, pre, act (n x dff),
      * mlpDelta (n x d), hIn, hMid, hOut. */
     layer(h, n, l, cap) {
-      const L = this.layers[l], d = this.d, F = this.F, f32 = this.precision === 'f32';
+      const L = this.layers[l], d = this.d, f32 = this.precision === 'f32';
       if (cap) cap.hIn = h.slice();
       if (L.heads.length) {
         const sk = L.sk, sv = L.sv;
@@ -144,27 +151,33 @@
         for (const hd of L.heads) {
           const { dk, dv, causal, q0, v0 } = hd;
           const P = cap && !cap.skipP ? new Float64Array(n * n) : null;
-          const sq = Math.sqrt(dk), invF = F(1 / Math.sqrt(dk));
+          const sq = Math.sqrt(dk), invF = fr(1 / Math.sqrt(dk));
           for (let i = 0; i < n; i++) {
             const nk = causal ? i + 1 : n;
             let mx = -Infinity;
             for (let j = 0; j < nk; j++) {
               let x = 0;
               if (f32) {
-                for (let c = 0; c < dk; c++) x = F(x + F(Q[i * sk + q0 + c] * K[j * sk + q0 + c]));
-                x = F(x * invF);
+                for (let c = 0; c < dk; c++) x = fr(x + fr(Q[i * sk + q0 + c] * K[j * sk + q0 + c]));
+                x = fr(x * invF);
               } else {
                 for (let c = 0; c < dk; c++) x += (Q[i * sk + q0 + c] / sq) * K[j * sk + q0 + c];
               }
               s[j] = x; if (x > mx) mx = x;
             }
             let sum = 0;
-            for (let j = 0; j < nk; j++) { const e = F(Math.exp(F(s[j] - mx))); s[j] = e; sum = F(sum + e); }
-            for (let j = 0; j < nk; j++) s[j] = F(s[j] / sum);
+            if (f32) {
+              for (let j = 0; j < nk; j++) { const e = fr(Math.exp(fr(s[j] - mx))); s[j] = e; sum = fr(sum + e); }
+              for (let j = 0; j < nk; j++) s[j] = fr(s[j] / sum);
+            } else {
+              for (let j = 0; j < nk; j++) { const e = Math.exp(s[j] - mx); s[j] = e; sum += e; }
+              for (let j = 0; j < nk; j++) s[j] /= sum;
+            }
             if (P) for (let j = 0; j < nk; j++) P[i * n + j] = s[j];
             for (let c = 0; c < dv; c++) {
               let acc = 0;
-              for (let j = 0; j < nk; j++) acc = F(acc + F(s[j] * V[j * sv + v0 + c]));
+              if (f32) for (let j = 0; j < nk; j++) acc = fr(acc + fr(s[j] * V[j * sv + v0 + c]));
+              else for (let j = 0; j < nk; j++) acc += s[j] * V[j * sv + v0 + c];
               O[i * sv + v0 + c] = acc;
             }
           }
@@ -175,10 +188,12 @@
           for (let c = 0; c < sv; c++) {
             const x = O[i * sv + c]; if (x === 0) continue;
             const { cols, vals } = L.Wo[c];
-            for (let k = 0; k < cols.length; k++) delta[i * d + cols[k]] = F(delta[i * d + cols[k]] + F(x * vals[k]));
+            if (f32) for (let k = 0; k < cols.length; k++) delta[i * d + cols[k]] = fr(delta[i * d + cols[k]] + fr(x * vals[k]));
+            else for (let k = 0; k < cols.length; k++) delta[i * d + cols[k]] += x * vals[k];
           }
         }
-        for (let k = 0; k < n * d; k++) h[k] = F(h[k] + delta[k]);
+        if (f32) for (let k = 0; k < n * d; k++) h[k] = fr(h[k] + delta[k]);
+        else for (let k = 0; k < n * d; k++) h[k] += delta[k];
         if (cap) { cap.attnOut = O; cap.attnDelta = delta; }
       }
       if (cap) cap.hMid = h.slice();
@@ -187,15 +202,18 @@
       const delta = new Float64Array(n * d);
       for (let i = 0; i < n; i++) {
         for (let u = 0; u < dff; u++) {
-          const p = F(pre[i * dff + u] + L.b1[u]);
+          const p = f32 ? fr(pre[i * dff + u] + L.b1[u]) : pre[i * dff + u] + L.b1[u];
           pre[i * dff + u] = p;
           if (p <= 0) continue;
           const { cols, vals } = L.W2[u];
-          for (let k = 0; k < cols.length; k++) delta[i * d + cols[k]] = F(delta[i * d + cols[k]] + F(p * vals[k]));
+          if (f32) for (let k = 0; k < cols.length; k++) delta[i * d + cols[k]] = fr(delta[i * d + cols[k]] + fr(p * vals[k]));
+          else for (let k = 0; k < cols.length; k++) delta[i * d + cols[k]] += p * vals[k];
         }
-        for (let k = 0; k < d; k++) delta[i * d + k] = F(delta[i * d + k] + L.b2[k]);
+        if (f32) for (let k = 0; k < d; k++) delta[i * d + k] = fr(delta[i * d + k] + L.b2[k]);
+        else for (let k = 0; k < d; k++) delta[i * d + k] += L.b2[k];
       }
-      for (let k = 0; k < n * d; k++) h[k] = F(h[k] + delta[k]);
+      if (f32) for (let k = 0; k < n * d; k++) h[k] = fr(h[k] + delta[k]);
+      else for (let k = 0; k < n * d; k++) h[k] += delta[k];
       if (cap) {
         cap.pre = pre;
         cap.act = pre.map((x) => (x > 0 ? x : 0));
@@ -210,14 +228,14 @@
     }
 
     readout(h, n) {
-      const m = this.alphabet.length, F = this.F;
+      const m = this.alphabet.length, f32 = this.precision === 'f32';
       const logits = this.project(h, n, this.Wout, new Float64Array(n * m));
       let text = '';
       const best = new Int32Array(n);
       for (let i = 0; i < n; i++) {
         let bi = 0, bv = -Infinity;
         for (let c = 0; c < m; c++) {
-          const v = F(logits[i * m + c] + this.bout[c]);
+          const v = f32 ? fr(logits[i * m + c] + this.bout[c]) : logits[i * m + c] + this.bout[c];
           logits[i * m + c] = v;
           if (v > bv) { bv = v; bi = c; }               // ties: the lowest index, as numpy's argmax
         }
