@@ -301,7 +301,7 @@
         <div class="card"><div class="v">${S.ref.L}</div><div class="k">bytes of text (UTF-8)</div></div>
         <div class="card"><div class="v">${n}</div><div class="k">tokens = bytes + 73 workspace</div></div>
         <div class="card"><div class="v">${nb}</div><div class="k">SHA-256 blocks of 64 bytes</div></div>
-        <div class="card"><div class="v">${R}</div><div class="k">loops = 64 · ⌈n / 64⌉</div></div>
+        <div class="card"><div class="v">${R}</div><div class="k">loops = 64 · (blocks + 1)</div></div>
         <div class="card"><div class="v">${nL}</div><div class="k">layers in the shared block</div></div>
         <div class="card"><div class="v">${(R * nL).toLocaleString('en')}</div><div class="k">layer applications</div></div>
         <div class="card"><div class="v">${model.nonzero.toLocaleString('en')}</div><div class="k">nonzero weights, all written by formula</div></div>
