@@ -269,6 +269,7 @@
     const nb = S.ref.blocks.length;
     const prec = S.res.precision;
     const precName = { f64: 'float64', f32: 'float32 (emulated)' }[prec];
+    const expectedFail = !ok && prec === 'f32' && K >= 16;        // these networks need float64 (paper, the limb dial)
     el.innerHTML = `
       <div class="panel">
         <div class="legend" style="margin-bottom:8px"><span><span class="src net">transformer</span> what the network computed (this work)</span>
@@ -279,13 +280,22 @@
           <span><span class="src ref">reference</span> the browser's WebCrypto</span>${S.webcrypto ? `<span class="digest ref-hl">${S.webcrypto}</span>` : '<span class="note">not available (needs a secure context)</span>'}
         </div>
         <p style="margin-top:8px">${ok ? '<span class="badge ok">bit-exact: the transformer computed SHA-256</span>'
-          : '<span class="badge bad">wrong digest</span>'}
+          : '<span class="badge bad">wrong digest</span>'
+            + (expectedFail ? ' <span class="badge neutral">expected: this network needs float64</span>' : '')}
           ${(S.firstBad < 0 ? ` <span class="badge ok">the state matches the reference after all ${R} loops</span>`
             : ` <span class="badge bad">first wrong state after loop ${S.firstBad + 1} (block ${Math.floor(S.firstBad / 64) + 1}, round ${S.firstBad % 64})</span>`)}
           <span class="note">network ${esc(model.raw.name)} (K = ${K}), ${precName}</span></p>
-        ${!ok && prec !== 'f64' ? `<p class="note">This is the precision limit the paper measures: the original network and
-          K = 32 need float64. From K = 8 on the limb networks are exact in float32, with one measured limit: with fused
-          GPU attention, K = 8 is correct up to 1,665 bytes and wrong from 1,666 bytes on.</p>` : ''}
+        ${expectedFail ? `<p><b>This wrong digest is the expected result, not a fault of the page.</b> ${K === 32
+          ? `The K = 32 network adds up to eight 32-bit words in one step, so it must tell apart sums of up to about
+          2<sup>35</sup> at a resolution of 1, and float32 holds only 24 significant bits.`
+          : `The K = ${K} network adds 32-bit words in steps of ${K} bits, and the units that extract the sum bits then
+          need more significant bits than the 24 that float32 holds.`} Every bit is still exactly 0 or 1, so the error
+          is silent. This is the precision limit the paper measures. Choose the network <b>k8</b> to see the fix
+          (additions in steps of 8 bits), or float64 to see this network compute correctly.</p>`
+          : !ok && prec !== 'f64' ? `<p class="note">This combination was not expected to fail. From K = 8 on the limb
+          networks are exact in float32 on the short texts tested here (up to 130 bytes); long messages in emulated
+          float32 are untested. One limit is measured elsewhere: with fused GPU attention, K = 8 is correct up to
+          1,665 bytes and wrong from 1,666 bytes on.</p>` : ''}
       </div>
       <div class="cards">
         <div class="card"><div class="v">${S.ref.L}</div><div class="k">bytes of text (UTF-8)</div></div>
@@ -753,7 +763,7 @@
   // ------------------------------------------------------------------ wiring
   function init() {
     const names = Object.keys(S.nets);
-    const label = (n) => { const r = S.nets[n]; return `${n}: K = ${r.meta.bits}, ${r.cfg.layers.length} layers${n === 'k8' ? ' (recommended)' : ''}`; };
+    const label = (n) => { const r = S.nets[n]; return `${n}: K = ${r.meta.bits}, ${r.cfg.layers.length} layers${n === 'k8' ? ' (robust, recommended)' : r.meta.bits >= 16 ? ' (needs float64)' : ''}`; };
     $('#net').innerHTML = names.sort((a, b) => S.nets[b].meta.bits - S.nets[a].meta.bits).map((n) => `<option value="${n}" ${n === 'k8' ? 'selected' : ''}>${label(n)}</option>`).join('');
     $('#controls').onsubmit = (e) => { e.preventDefault(); runNow(); };
     $('#stopBtn').onclick = () => { if (S.abort) S.abort.aborted = true; };

@@ -29,7 +29,9 @@ const TEXTS = quick ? ['abc', ''] : [
   'The quick brown fox jumps over the lazy dog', randText(119), randText(130)];
 
 (async () => {
-  let fails = 0;
+  // Expected outcome: networks with K >= 16 need float64 and must give a wrong digest in emulated float32 (the
+  // paper's finding); every other combination must be correct. Only a deviation from that counts as a failure.
+  let fails = 0, nOk = 0, nWrongExpected = 0;
   for (const name of nets) {
     require(path.join(__dirname, `net_${name}.js`));
     const raw = globalThis.SHA_NETS[name];
@@ -56,15 +58,20 @@ const TEXTS = quick ? ['abc', ''] : [
           if (!ok && firstBad < 0) firstBad = r;
         }
         const good = res.digest === want && ref.digest === want && firstBad < 0;
-        if (!good) fails++;
+        const expectWrong = prec === 'f32' && raw.meta.bits >= 16;
+        const asExpected = expectWrong ? (ref.digest === want && res.digest !== want) : good;
+        if (!asExpected) fails++; else if (expectWrong) nWrongExpected++; else nOk++;
+        const verdict = !asExpected ? (expectWrong ? 'FAIL (correct, but expected wrong)' : 'FAIL')
+          : expectWrong ? 'wrong, as expected' : 'OK  ';
         const L = res.tok.L;
         console.log(`${name} ${prec} ${String(L).padStart(4)} B  R=${String(res.R).padStart(4)}  `
-          + `${good ? 'OK  ' : 'FAIL'}  digest ${res.digest === want ? 'ok' : 'WRONG'}  `
+          + `${verdict}  digest ${res.digest === want ? 'ok' : 'WRONG'}  `
           + `per-loop state ${firstBad < 0 ? 'ok' : 'first mismatch after loop ' + firstBad}  `
           + `max |bit - round(bit)| ${maxDev.toExponential(1)}  ${(res.ms / 1000).toFixed(2)} s`);
       }
     }
   }
-  console.log(fails ? `${fails} FAILED` : 'all OK');
+  console.log(fails ? `${fails} FAILED (not as expected)`
+    : `all as expected: ${nOk} correct` + (nWrongExpected ? `, ${nWrongExpected} wrong as expected (K >= 16 needs float64)` : ''));
   process.exit(fails ? 1 : 0);
 })();

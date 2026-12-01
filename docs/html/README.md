@@ -55,7 +55,11 @@ would add a second copy of the builder that could drift from `build_limbs.py`. E
   block boundaries) in float64 and in emulated float32, with the registers, H and the round counter equal to the
   reference after every loop; K = 32 correct in float64 and wrong in float32 on all 9 texts, from the first loop on,
   with the lane bits still exactly 0 or 1 (it fails silently, as the paper reports for the runner); K = 1 correct on
-  2 texts in both. The browser checks every run again.
+  2 texts in both. The browser checks every run again. Repeated on 2026-12-01 with the same results
+  (`test_log_2026-12-01.txt`).
+- **A wrong digest for K = 32 in float32 is the expected result.** It is the precision limit the paper measures,
+  and the page says so next to the result. `test_engine.js` counts these runs as "wrong, as expected" and fails only
+  when a run deviates from the expectation (networks with K ≥ 16 wrong in float32, everything else correct).
 - **Long messages in float32 were not checked here.** With the runner's fused GPU attention, K = 8 in float32 is
   correct up to 1,665 bytes and wrong from 1,666 bytes on (see the main README); whether the emulated float32 of
   this page shows the same limit is untested.

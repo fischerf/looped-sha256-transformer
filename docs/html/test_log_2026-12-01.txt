@@ -1,0 +1,45 @@
+# node docs/html/test_engine.js --nets k8 k32 --precision f64 f32; then --nets k1 --precision f64 f32 --quick   (2026-12-01, Node v26.12.1)
+k8 f64    0 B  R= 128  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  0.93 s
+k8 f64    3 B  R= 128  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  0.90 s
+k8 f64   39 B  R= 128  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  1.62 s
+k8 f64   55 B  R= 128  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  1.96 s
+k8 f64   56 B  R= 192  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  3.16 s
+k8 f64   64 B  R= 192  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  4.14 s
+k8 f64   43 B  R= 128  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  2.04 s
+k8 f64  119 B  R= 192  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  6.44 s
+k8 f64  130 B  R= 256  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  7.84 s
+k8 f32    0 B  R= 128  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  3.98 s
+k8 f32    3 B  R= 128  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  4.07 s
+k8 f32   39 B  R= 128  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  8.25 s
+k8 f32   55 B  R= 128  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  10.13 s
+k8 f32   56 B  R= 192  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  15.33 s
+k8 f32   64 B  R= 192  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  16.58 s
+k8 f32   43 B  R= 128  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  8.00 s
+k8 f32  119 B  R= 192  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  29.38 s
+k8 f32  130 B  R= 256  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  40.45 s
+k32 f64    0 B  R= 128  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  1.74 s
+k32 f64    3 B  R= 128  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  1.78 s
+k32 f64   39 B  R= 128  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  3.37 s
+k32 f64   55 B  R= 128  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  4.29 s
+k32 f64   56 B  R= 192  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  6.80 s
+k32 f64   64 B  R= 192  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  7.05 s
+k32 f64   43 B  R= 128  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  3.52 s
+k32 f64  119 B  R= 192  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  12.63 s
+k32 f64  130 B  R= 256  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  19.66 s
+k32 f32    0 B  R= 128  wrong, as expected  digest WRONG  per-loop state first mismatch after loop 0  max |bit - round(bit)| 0.0e+0  2.11 s
+k32 f32    3 B  R= 128  wrong, as expected  digest WRONG  per-loop state first mismatch after loop 0  max |bit - round(bit)| 0.0e+0  2.42 s
+k32 f32   39 B  R= 128  wrong, as expected  digest WRONG  per-loop state first mismatch after loop 0  max |bit - round(bit)| 0.0e+0  5.17 s
+k32 f32   55 B  R= 128  wrong, as expected  digest WRONG  per-loop state first mismatch after loop 0  max |bit - round(bit)| 0.0e+0  5.71 s
+k32 f32   56 B  R= 192  wrong, as expected  digest WRONG  per-loop state first mismatch after loop 0  max |bit - round(bit)| 0.0e+0  8.58 s
+k32 f32   64 B  R= 192  wrong, as expected  digest WRONG  per-loop state first mismatch after loop 0  max |bit - round(bit)| 0.0e+0  9.44 s
+k32 f32   43 B  R= 128  wrong, as expected  digest WRONG  per-loop state first mismatch after loop 0  max |bit - round(bit)| 0.0e+0  4.66 s
+k32 f32  119 B  R= 192  wrong, as expected  digest WRONG  per-loop state first mismatch after loop 0  max |bit - round(bit)| 0.0e+0  16.65 s
+k32 f32  130 B  R= 256  wrong, as expected  digest WRONG  per-loop state first mismatch after loop 0  max |bit - round(bit)| 0.0e+0  26.37 s
+all as expected: 27 correct, 9 wrong as expected (K >= 16 needs float64)
+exit code 0
+k1 f64    3 B  R= 128  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  6.69 s
+k1 f64    0 B  R= 128  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  5.28 s
+k1 f32    3 B  R= 128  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  22.65 s
+k1 f32    0 B  R= 128  OK    digest ok  per-loop state ok  max |bit - round(bit)| 0.0e+0  20.84 s
+all as expected: 4 correct
+exit code 0
