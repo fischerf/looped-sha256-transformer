@@ -1,7 +1,7 @@
 \documentclass[11pt]{article}
 
 % ---------------------------------------------------------------------------------------------------------------
-% A looped transformer that computes SHA-256.
+% How much precision does an exact transformer program need? Measured on a looped transformer that computes SHA-256.
 % Working paper; the single source for the results (the former sha256/PAPER_DRAFT.md was retired on 2026-11-27).
 % Build: latexmk (see paper/README.md). Evidence index: evidence/README.md. Reading notes: paper/literature_notes.md.
 % Rule for this file: every number is measured and has its source in the repository; anything proposed says so.
@@ -40,8 +40,8 @@
 
 \setlist{itemsep=2pt,topsep=4pt}
 
-\title{A Looped Transformer That Computes SHA-256\\[4pt]
-       \large How exact are weight-space programs, and how to make them robust}
+\title{How Much Precision Does an Exact Transformer Program Need?\\[4pt]
+       \large Measurements on a looped transformer that computes SHA-256, and a dial for robustness}
 \author{Florian Fischer\thanks{Working draft. All measurements come from one machine; sample sizes are
 small and stated with every result. Bibliographic data, and the statements attributed to cited works, were checked
 against the primary sources on 27, 28 and 30 November 2026.}\thanks{Code, networks and data:
@@ -52,24 +52,24 @@ against the primary sources on 27, 28 and 30 November 2026.}\thanks{Code, networ
 \maketitle
 
 \begin{abstract}
-We present a looped transformer whose weights are written by formula, without training, and which computes SHA-256
-bit-exactly on an unmodified, generic transformer runtime. One shared block of four layers (softmax attention, ReLU
-MLPs) runs $64\cdot(\text{blocks}+1)$ times; the network pads the message itself and chains up to 31 blocks (1{,}975
-bytes). To our knowledge, it is the first looped (weight-shared) transformer built and run to compute SHA-256
-bit-exactly.
+How much numerical precision does a transformer need to run a program exactly, and how robust is the result? We
+measure this with SHA-256 as a probe: any internal error changes the whole digest, so exactness is a binary test
+against a reference. The instrument is a looped transformer whose weights are written by formula, without training,
+and which runs on an unmodified, generic runtime: one shared block of four layers (softmax attention, ReLU MLPs) runs
+$64\cdot(\text{blocks}+1)$ times, pads the message itself and chains up to 31 blocks (1{,}975 bytes).
 
-Because SHA-256 turns any internal error into a completely different digest, it makes the numerical precision of an exact
-soft-attention program measurable. The straightforward construction is exact only in float64: it fails silently in
+The straightforward construction is exact only in float64: it fails silently in
 float32, tolerates activation noise only up to $\sci{-14}$, and can break when one weight changes by one rounding step
 or when MLP units are reordered. Splitting 32-bit additions into $\K$-bit limbs trades depth for numerical headroom. At
 $\K = 8$ the network tolerates $\sci{6}$ times more activation noise than the original, is independent of summation
 order, survives a dense random change of basis, and is exact in float32 (with a fused GPU attention kernel only up to
 1{,}665 bytes). Two components still rule out 16-bit formats: a quadratic position lookup and step units needing about
 $\K + 6.5$ significant bits. A binary lookup makes $\K \le 4$ exact in float16 and $\K = 1$ in bfloat16 on the messages
-tested (up to 1{,}975 bytes), as predicted beforehand, and $\K = 8$ in fused float32 also on long messages. Noise tolerance
-saturates first from leftovers of a one-sided clear, then from dimensions never re-quantised; each fix gains about a
-decade of activation-noise tolerance (decade grid, 12 runs per level). Of 14 networks published with
-Looped Weight-Space Programming, 13 are robust under the same tests: such fragility is not typical of written networks.
+tested (up to 1{,}975 bytes), as predicted beforehand, and $\K = 8$ in fused float32 also on long messages. For small
+$\K$ the noise tolerance saturates; two fixes each gain about a decade (decade grid, 12 runs per level). Of 14 networks
+published with Looped Weight-Space Programming, 13 are robust under the same tests: such fragility is not typical of
+written networks. To our knowledge, ours is also the first looped (weight-shared) transformer built and run to compute
+SHA-256 bit-exactly.
 \end{abstract}
 
 % ===============================================================================================================
@@ -93,13 +93,14 @@ SHA-256 \citep{fips180-4} is an unusually good probe for this question. Its outp
 in about a microsecond, and an error anywhere in the live internal state changes the whole digest. Exactness becomes
 a binary, well-defined measurement: a perturbation either leaves all 256 bits unchanged or it does not.
 
+We therefore wrote SHA-256 into a looped transformer, by formula and without training, and use the network as a
+measuring instrument. The questions of this paper are how much precision the straightforward construction needs,
+what breaks it, and how the construction can be changed so that it needs less. The network itself is a secondary
+result: to our knowledge, it is the first looped (weight-shared) transformer built and run to compute SHA-256
+bit-exactly (\cref{sec:related}).
+
 \paragraph{Contributions.}
 \begin{enumerate}
-  \item \textbf{A looped transformer that computes SHA-256} (\cref{sec:construction}). Every weight is set by a
-        formula; the network runs on the unchanged generic runner of Looped Weight-Space Programming
-        \citep{elsayed2026looped}, pads its own input and chains blocks. It is exact in float64 on four runtimes and
-        two GPU vendors. A streaming variant hashes longer messages one chunk per call, with its own output as the
-        next call's state (tested up to 100{,}000 bytes, \cref{sec:stream}).
   \item \textbf{The precision price of the straightforward construction} (\cref{sec:original}). It works but sits
         on a knife edge, for two identifiable reasons: dynamic range and large cancelling values. The price belongs
         to this construction, not to written networks in general (\cref{sec:audit}).
@@ -116,6 +117,11 @@ a binary, well-defined measurement: a perturbation either leaves all 256 bits un
         are measured on a decade grid with 12 runs per level (\cref{sec:protocol}).
   \item \textbf{An audit} of the 14 networks published with Looped Weight-Space Programming under the same tests
         (\cref{sec:audit}).
+  \item \textbf{The instrument: a looped transformer that computes SHA-256} (\cref{sec:construction}). Every
+        weight is set by a formula; the network runs on the unchanged generic runner of Looped Weight-Space Programming
+        \citep{elsayed2026looped}, pads its own input and chains blocks. It is exact in float64 on four runtimes and
+        two GPU vendors. A streaming variant hashes longer messages one chunk per call, with its own output as the
+        next call's state (tested up to 100{,}000 bytes, \cref{sec:stream}).
 \end{enumerate}
 
 \paragraph{What is not claimed.} SHA-256 has been written into a transformer before: \citet{draguns2024backdoors} did
@@ -1051,8 +1057,10 @@ verifiable inference (both proposed).
 % ===============================================================================================================
 \section{Conclusion}
 % ===============================================================================================================
-A transformer written by formula can compute SHA-256 bit-exactly, in a loop, on a generic runtime. Done the
-straightforward way, this has a precise numerical price, and that price can be designed: the limb width moves the network from a float64-only knife edge to
+The numerical precision that an exact transformer program needs can be measured, and it can be designed. We measured
+it on SHA-256, written by formula into a looped transformer that runs on a generic runtime. Done the straightforward
+way, the program has a precise numerical price: it is exact only in float64. The limb width moves the network
+from that knife edge to
 a float32-exact, order- and obfuscation-robust program, with a fused GPU attention kernel up to 1{,}665 bytes in one
 call; hashed in chunks, with its own output as the state between calls, it stays exact there up to the 100{,}000
 bytes tested. The

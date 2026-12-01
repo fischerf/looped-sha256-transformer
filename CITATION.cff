@@ -6,8 +6,9 @@ repository-code: "https://github.com/fischerf/looped-sha256-transformer"
 abstract: >-
   A looped transformer whose weights are written by formula, not trained, computes SHA-256 bit-exactly on a
   generic transformer runtime. The repository holds the networks, their builders, the tests against hashlib, the
-  robustness and precision experiments, ONNX exports and the working paper "How exact are weight-space programs,
-  and how to make them robust". Research in progress, not peer-reviewed.
+  robustness and precision experiments, ONNX exports and the working paper "How Much Precision Does an Exact
+  Transformer Program Need?", which uses the network to measure the numerical precision and robustness of an exact
+  written program. Research in progress, not peer-reviewed.
 authors:
   - given-names: Florian
     family-names: Fischer

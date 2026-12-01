@@ -1,6 +1,9 @@
 # A looped transformer that computes SHA-256
 
-A transformer whose weights are **written by formula, not trained**, computes SHA-256 bit-exactly.
+A transformer whose weights are **written by formula, not trained**, computes SHA-256 bit-exactly. It was built as
+a measuring instrument: the working paper, *How Much Precision Does an Exact Transformer Program Need?*, uses it to
+measure how much numerical precision such a program needs, what breaks it, and how to make it robust
+([results below](#how-exact-and-how-robust-for-experts)).
 
 - **What it is.** One block of 4 standard transformer layers (softmax attention and ReLU MLPs) is applied again and
   again. Each pass is one SHA-256 compression round.
