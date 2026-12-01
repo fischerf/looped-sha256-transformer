@@ -56,4 +56,7 @@ would add a second copy of the builder that could drift from `build_limbs.py`. E
   reference after every loop; K = 32 correct in float64 and wrong in float32 on all 9 texts, from the first loop on,
   with the lane bits still exactly 0 or 1 (it fails silently, as the paper reports for the runner); K = 1 correct on
   2 texts in both. The browser checks every run again.
+- **Long messages in float32 were not checked here.** With the runner's fused GPU attention, K = 8 in float32 is
+  correct up to 1,665 bytes and wrong from 1,666 bytes on (see the main README); whether the emulated float32 of
+  this page shows the same limit is untested.
 - The CPU cost grows as n³: a few hundred bytes take seconds to minutes. Texts are limited to 1,975 bytes.

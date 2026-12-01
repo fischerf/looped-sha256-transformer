@@ -284,7 +284,8 @@
             : ` <span class="badge bad">first wrong state after loop ${S.firstBad + 1} (block ${Math.floor(S.firstBad / 64) + 1}, round ${S.firstBad % 64})</span>`)}
           <span class="note">network ${esc(model.raw.name)} (K = ${K}), ${precName}</span></p>
         ${!ok && prec !== 'f64' ? `<p class="note">This is the precision limit the paper measures: the original network and
-          K = 32 need float64; from K = 8 on the limb networks are exact in float32.</p>` : ''}
+          K = 32 need float64. From K = 8 on the limb networks are exact in float32, with one measured limit: with fused
+          GPU attention, K = 8 is correct up to 1,665 bytes and wrong from 1,666 bytes on.</p>` : ''}
       </div>
       <div class="cards">
         <div class="card"><div class="v">${S.ref.L}</div><div class="k">bytes of text (UTF-8)</div></div>
@@ -724,7 +725,9 @@
       formula (<code>sha256/limbs/build_limbs.py</code>), with no training, in the network format of <i>Looped
       Weight-Space Programming</i> (LoopedWSP, MBZUAI 2026). One loop computes one SHA-256 round. The networks here split
       every 32-bit addition into limbs of K bits; K = 8 is exact in float32, K = 32 needs float64 (paper, Section on the
-      limb dial). To our knowledge this is the first looped (weight-shared) transformer that has been built and run to
+      limb dial). One limit was measured for K = 8 in float32: with fused GPU attention it is correct up to 1,665 bytes
+      and wrong from 1,666 bytes on; a variant with a binary position lookup (<code>k8_bp</code>, not on this page) was
+      correct on every longer message tested. To our knowledge this is the first looped (weight-shared) transformer that has been built and run to
       compute SHA-256 bit-exactly; an earlier SHA-256 transformer (Draguns et al., NeurIPS 2024) is unrolled and works on
       one pre-padded block.</p>
       <h2 style="margin-top:12px">What this page computes, and what it does not show</h2>
