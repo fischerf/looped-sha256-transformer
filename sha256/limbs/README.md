@@ -87,7 +87,9 @@ Limits:
   and 1 are exact under B, B2 and E as well. The noise tolerance levels off: activation noise at 10⁻⁷ from K = 4,
   weight noise at 10⁻⁶ from K = 2.
 - **Why it levels off.** The one-sided clear removes only positive leftovers, so negative noise piles up in the sum
-  and carry dimensions. The variant `--two-sided` (folders `k<K>_ts/`) fixes this and gains about one decade. After
+  and carry dimensions. The variant `--two-sided` (folders `k<K>_ts/`) fixes this and gains about one decade (activation noise
+  for K ≤ 2, weight noise for K = 8; at K = 4 the weight-noise level moves on a single run, 12/12 against
+  11/12). After
   that, constant indicator dimensions and the phase counter, which are never re-quantised, set the limit. The
   variant `--two-sided --requant` (folders `k<K>_ts_rq/`) snaps them back to exactly 0 or 1 once per loop and gains
   one more decade of activation-noise tolerance for K = 8, 4, 2 (10⁻⁷ / 10⁻⁶ / 10⁻⁵; K = 1 stays at 10⁻⁶ with

@@ -145,7 +145,8 @@ as passed only if all 12 runs give the right digest.
   messages up to 1,975 bytes).
 - **Both tolerances level off:** activation noise at 10⁻⁷ from K = 4 on, weight noise at 10⁻⁶ from K = 2 on. The
   paper finds the cause for activation noise and two fixes, a two-sided clear and a re-quantisation step, each of
-  which gains about one decade.
+  which gains about one decade of activation-noise tolerance for some limb widths. These tolerances are coarse: 12
+  runs per level on a decade grid.
 
 ### More results, in brief
 
