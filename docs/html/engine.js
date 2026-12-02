@@ -92,8 +92,8 @@
       this.nonzero = Object.values(A).reduce((s, a) => s + a.val.length, 0);
     }
 
-    tokenize(text) {
-      const bytes = new TextEncoder().encode(text);
+    tokenize(text) {                    // a string (hashed as UTF-8) or the message bytes (Uint8Array, test vectors)
+      const bytes = typeof text === 'string' ? new TextEncoder().encode(text) : Uint8Array.from(text);
       const L = bytes.length, ws = this.ws, n = L + ws;
       if (n > this.npos) throw new Error(`at most ${this.npos - ws} bytes (this text has ${L})`);
       const T = new Int32Array(n * 3);

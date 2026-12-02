@@ -162,6 +162,13 @@ as passed only if all 12 runs give the right digest.
   digits, is the start of its next input. The host loop only cuts the data into chunks and counts the bits. In fused
   float32 it is correct on 32 of 32 random messages up to 10,000 bytes and on one of 100,000 bytes. The chaining is
   the standard construction of SHA-256, not a new one.
+- **NIST test vectors** ([`sha256/experiments/nist/`](sha256/experiments/nist/)): NIST's SHA-256 vectors for
+  byte-oriented messages, checked against the digests NIST lists, on the RTX 3060. ShortMsg (65 messages, 0–64 bytes):
+  65 of 65 correct for the original in float64, K = 8 in float64 and fused float32, K = 8 with binary lookup and the
+  streaming variant (the original in float32, a control, 0 of 65). LongMsg, the 19 of 64 messages that fit one call
+  (up to 1,945 bytes): 19 of 19 for the original in float64 and for the binary lookup; K = 8 in fused float32 16 of 19,
+  wrong from 1,747 bytes on, as its 1,665-byte limit predicts. Streamed, 21 of 21 up to 2,143 bytes; the longer
+  LongMsg messages and the Monte Carlo test were not run. NIST calls such use an informal check, not a validation.
 - **ONNX files** ([`onnx/`](onnx/)): one self-contained file per network (weights, tokenizer, loop and readout), 414
   kB for K = 8 in float64 and 315 kB in float32. K = 8 is correct on all 119 test messages up to 1,975 bytes in both
   formats on ONNX Runtime's CPU path; its GPU paths are untested. The original network is not portable even in

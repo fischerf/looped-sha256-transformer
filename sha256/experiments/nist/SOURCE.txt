@@ -1,0 +1,21 @@
+NIST CAVP test vectors for SHA-256 (byte-oriented messages)
+
+Source page: https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/secure-hashing
+Archive:     https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/shs/shabytetestvectors.zip
+Downloaded:  2026-12-01
+SHA-256 of the archive: 929ef80b7b3418aca026643f6f248815913b60e01741a44bba9e118067f4c9b8
+
+Copied unchanged (byte for byte, CRLF line endings) from shabytetestvectors/ in the archive:
+  SHA256ShortMsg.rsp  10,299 bytes  75e1cb83994638481808e225b9eb0c1ebd0c232d952ac42b61abce6363be283c
+  SHA256LongMsg.rsp  426,209 bytes  6fac36f37360bcf74ffcf4465c18e30d6d5a04cc90885b901fc3130c16060974
+  SHA256Monte.rsp      8,751 bytes  29ea30c6bb4b84e425fb8c1d731c6bb852dac935825f2bd1143e5d3c4f10bfb9
+(CAVS 11.0 / 11.1, generated 2011.) These are works of the U.S. government (NIST).
+
+Contents: ShortMsg 65 messages of 0..64 bytes; LongMsg 64 messages of 163..6,400 bytes in steps of 99 bytes; Monte
+a seed and 100 checkpoints of 1,000 chained hashes of 96-byte messages each (SHAVS, section 6.4).
+
+Used by ../nist_vectors.py (`--check-reference` checks the parser and the Monte Carlo loop against hashlib: all 129
+messages and all 100 checkpoints agree). The Monte Carlo test was not run on a network (about 2 s per 96-byte hash,
+so 100,000 hashes take about 56 hours per network); only ShortMsg and LongMsg were.
+
+results/: one JSON-lines file and one console log per network and backend (run_nist_tests.cmd).
