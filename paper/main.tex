@@ -53,24 +53,24 @@ against the primary sources on 27, 28 and 30 November 2026.}\thanks{Code, networ
 
 \begin{abstract}
 How much numerical precision does a transformer need to run a program exactly, and how robust is the result? We
-measure this with SHA-256 as a probe: any internal error changes the whole digest, so exactness is a binary test
-against a reference. The instrument is a looped transformer whose weights are written by formula, without training,
-and which runs on an unmodified, generic runtime: one shared block of four layers (softmax attention, ReLU MLPs) runs
-$64\cdot(\text{blocks}+1)$ times, pads the message itself and chains up to 31 blocks (1{,}975 bytes).
+measure output exactness by comparing all 256 bits of a SHA-256 digest with a reference. Our instrument is a
+looped transformer whose weights are written by formula, without training. On an unmodified generic runtime, one
+shared block of four layers runs $64\cdot(\text{blocks}+1)$ times; the network pads its input and chains up to
+31 blocks (1{,}975 bytes).
 
-The straightforward construction is exact only in float64: it fails silently in
-float32, tolerates activation noise only up to $\sci{-14}$, and can break when one weight changes by one rounding step
-or when MLP units are reordered. Splitting 32-bit additions into $\K$-bit limbs trades depth for numerical headroom. At
-$\K = 8$ the network tolerates $\sci{6}$ times more activation noise than the original, is independent of summation
-order, survives a dense random change of basis, and is exact in float32 (with a fused GPU attention kernel only up to
-1{,}665 bytes). Two components still rule out 16-bit formats: a quadratic position lookup and step units needing about
-$\K + 6.5$ significant bits. A binary lookup makes $\K \le 4$ exact in float16 and $\K = 1$ in bfloat16 on the messages
-tested (up to 1{,}975 bytes), as predicted beforehand, and $\K = 8$ in fused float32 also on long messages. For small
-$\K$ the noise tolerance saturates; a two-sided clear gains up to a decade, re-quantisation one more (40 runs
-per level where checked). Of 14 networks
-published with Looped Weight-Space Programming, 13 are robust under the same tests: such fragility is not typical of
-written networks. To our knowledge, ours is also the first looped (weight-shared) transformer built and run to compute
-SHA-256 bit-exactly.
+In float64 the original network matches the reference on 1{,}976 messages, one per supported byte length. It fails
+silently in float32, and changing one weight by one rounding step can break the digest even in float64. Splitting each 32-bit addition into $\K$-bit limbs trades depth for numerical
+headroom. On four short texts the $\K = 8$ network passes all tested reorderings and dense changes of basis; its
+measured activation-noise threshold is $\sci{6}$ times that of the original.
+
+On the RTX 3060 with fused float32 attention, the quadratic position lookup gives correct digests on all 97 random
+messages tested up to 1{,}665 bytes and wrong digests on all 41 tested above that length. Nine of those failing
+messages (1{,}694--1{,}975 bytes) were also run with a binary position lookup: every digest then matched.
+With that lookup, a local precision estimate for the limb step units predicts which widths work in 16 bits:
+$\K \le 4$ in float16 and $\K = 1$ in bfloat16, as observed on the messages tested up to 1{,}975 bytes.
+At $\K=8$ and $\K=1$, re-quantisation shifts the activation-noise failure curves by about one decade
+(40 runs per level). To our knowledge, this is the first looped (weight-shared) transformer built and run to
+compute SHA-256 bit-exactly.
 \end{abstract}
 
 % ===============================================================================================================
@@ -90,9 +90,10 @@ made arbitrarily small by raising the temperature, and removes the remaining err
 a real, soft-attention transformer needs to run such a program exactly, and how robust the result is, has rarely been
 measured.
 
-SHA-256 \citep{fips180-4} is an unusually good probe for this question. Its output can be checked against a reference
-in about a microsecond, and an error anywhere in the live internal state changes the whole digest. Exactness becomes
-a binary, well-defined measurement: a perturbation either leaves all 256 bits unchanged or it does not.
+SHA-256 \citep{fips180-4} gives a simple test of output exactness: the reference digest costs about a microsecond to
+compute, and a mismatch in even one of its 256 bits is a failure. A match does not certify every intermediate state.
+For example, in 400 single-coordinate fault injections on the original network hashing \code{abc}, only 85 changed
+the digest (\cref{sec:protocol}).
 
 We therefore wrote SHA-256 into a looped transformer, by formula and without training, and use the network as a
 measuring instrument. The questions of this paper are how much precision the straightforward construction needs,
@@ -106,17 +107,18 @@ bit-exactly (\cref{sec:related}).
         on a knife edge, for two identifiable reasons: dynamic range and large cancelling values. The price belongs
         to this construction, not to written networks in general (\cref{sec:audit}).
   \item \textbf{A dial for robustness} (\cref{sec:limbs}). The limb width $\K \in \{32,16,8,4,2,1\}$ trades depth for
-        headroom over seven orders of magnitude of noise tolerance, and makes the network order-robust, obfuscation-robust
-        and exact in float32 (with a fused GPU attention kernel, up to 1{,}665 bytes).
+        headroom: the measured activation-noise threshold rises seven orders of magnitude from $\K = 32$ to $\K = 8$.
+        At $\K = 8$ all tested reorderings and dense changes of basis preserve the digests on set R. Longer messages
+        expose a separate failure in fused float32 attention.
   \item \textbf{A localisation of the remaining limits, and three fixes} (\cref{sec:sixteen,sec:saturation}): what
         breaks in float16 and bfloat16, and why narrower limbs stop helping. We replace the position lookup by known
         binary position codes \citep{giannou2023looped}; an anonymous submission reports the same remedy for the
         precision demand of lookups in compiled programs \citep{anon2026precisionaudits}. This makes the network
         exact in float16 ($\K \le 4$) and bfloat16 ($\K = 1$) on the messages tested (up to 1{,}975 bytes), as a
-        precision bound had predicted beforehand. A two-sided clear gains up to one decade of noise tolerance
-        (activation noise at $\K = 1$; about half a decade or less where we measured failure rates), and
-        re-quantising the constant indicators one more decade of activation noise, confirmed with 40 runs per level
-        at $\K = 8$ and $\K = 1$ (\cref{sec:rates}).
+        local estimate for the limb step units predicted. A two-sided clear raises the activation-noise threshold
+        by a decade at $\K = 1$ on the coarse grid; at $\K = 2$ the finer grid shows a smaller shift.
+        Re-quantising the constant indicators and phase counter shifts the activation-noise failure curves by
+        about one decade at $\K=8$ and $\K=1$ (40 runs per level, \cref{sec:rates}).
   \item \textbf{An audit} of the 14 networks published with Looped Weight-Space Programming under the same tests
         (\cref{sec:audit}).
   \item \textbf{The instrument: a looped transformer that computes SHA-256} (\cref{sec:construction}). Every
@@ -208,9 +210,9 @@ prove the precision a written program needs, across number formats, on particula
 unfused, left-to-right evaluation, and note that it does not ``supply a uniform guarantee for an unspecified
 kernel''. Qwencoin includes a script that checks exactness per device and number format, but reports results only
 for CPU kernels in bfloat16, together with a logit margin. None of the works we found reports a written program's
-tolerance to activation or weight noise, its robustness to a dense change of basis, a program that breaks when its
-MLP units are reordered, or a construction parameter that trades depth for numerical headroom, and none does so for a
-cryptographic function, where any internal error changes the output.
+tolerance to activation or weight noise, its robustness to a dense change of basis, a failure under an exact
+reordering that includes the MLP units, or a construction parameter that trades depth for numerical headroom.
+Here we measure these properties on a cryptographic function with an independently checkable output.
 Executable transformers with written or compiled weights exist
 \citep{turkcan2026loom,deluca2024graph,percepta2026computers,agrawal2026qwenputer,mccabe2026kv}, but we found none
 that computes SHA-256 in a loop. Our repetition is in depth: one forward pass runs the shared block $R$ times, and the
@@ -233,9 +235,9 @@ searches of arXiv, Hugging Face, GitHub and OpenReview between 27 and 30 Novembe
   \node[box] (in) {message bytes\\ + 73 workspace tokens};
   \node[box, right=8mm of in] (emb) {embedding\\(byte, position, slot)};
   \node[lay, right=10mm of emb, yshift=8mm] (l1) {rotations, operands,\\ message fetch};
-  \node[lay, below=2mm of l1] (l2) {weighted-sum head\\ (all additions)};
-  \node[lay, below=2mm of l2] (l3) {bit extraction,\\ commit the round};
-  \node[lay, below=2mm of l3] (l4) {$H$ update, output};
+  \node[lay, below=2mm of l1] (l2) {sum and extract bits,\\ write registers};
+  \node[lay, below=2mm of l2] (l3) {update $H$\\ at block end};
+  \node[lay, below=2mm of l3] (l4) {gather output\\ nibbles};
   \node[draw=series1!80!black, dashed, rounded corners=5pt, inner sep=6pt, fit=(l1)(l4),
         label={[font=\small\bfseries, text=series1!70!black]above:one shared block (4 layers)}] (blk) {};
   \node[box, right=10mm of blk] (out) {readout\\ 64 hex digits};
@@ -295,7 +297,8 @@ fetch and end-of-message detection, and 1 length head; $d_\text{ff} = 251$), lay
     {one limb. Sum head: the carry token weighs 1, lane $r$ of the limb weighs $2^r$};
 \end{tikzpicture}
 \caption{The limb variant for $\K = 8$ ($M = 4$ limbs). The 32 bit lanes are grouped into limbs, each behind a carry
-token $c_m$. In every pass, the causal sum head gives lane $r$ of a limb the value $(S_r + c)/2^{r+1}$, where $S_r$
+token $c_m$. Restricted to that limb and its carry token, the causal sum head would give lane $r$ the value
+$(S_r + c)/2^{r+1}$, where $S_r$
 is the weighted sum of the operand bits in lanes $0..r$ of that limb and $c$ its carry-in; step units at the limb's
 top lane compute the carry-out, and the carry head copies it to the next carry token. After $M$ passes every limb has
 seen its correct carry-in, and the last pass extracts the sum bits.}
@@ -306,19 +309,24 @@ seen its correct carry-in, and the last pass extracts the sum bits.}
 (\cref{fig:limbs}):
 \begin{itemize}
   \item a carry token sits in front of each limb;
-  \item inside a limb, the sum head weighs the carry token by 1 and lane $r$ by $2^r$, which gives power-of-two
-        denominators and the same thresholds in every lane;
+  \item within a limb, the relative weights of the carry token and of lanes $0,\ldots,r$ are
+        $1,2^0,\ldots,2^r$. Their sum is $2^{r+1}$, giving the same ideal step thresholds in every lane;
   \item the carry ripples through $M$ passes, with a carry head copying each limb's carry-out to the next limb;
   \item every lane quantity is gated, so that all other tokens hold exact zeros.
 \end{itemize}
+The causal mask excludes future tokens, not earlier tokens outside the limb. For example, at lane 0 of the first
+limb, the carry token and the lane tie at score $\beta_\text{sum}$. If $N$ earlier tokens have score zero, the
+softmax denominator after scaling by $e^{-\beta_\text{sum}}$ is $2+N e^{-\beta_\text{sum}}$, not exactly 2.
+The extracted bit needs the resulting error to stay within the step unit's decision margin; it does not need the
+unwanted attention weights to vanish.
 \Cref{tab:constants} lists the constants and \cref{tab:family} the sizes. The limb dial spans both earlier designs:
 from a single weighted sum per addition (our original network) to a bitwise ripple ($\K = 1$, the analogue of the shift-carry adder of
 \citeauthor{draguns2024backdoors}).
 
 \begin{table}[t]
 \centering
-\caption{Constants of the construction. The attention constants $\beta$ scale the scores; the gap is the score
-difference, in nats, between the wanted key and the next one.}
+\caption{Constants of the construction. For a lookup with a unique target key, the gap is its score advantage
+in nats over the closest competitor. The sum head instead combines multiple wanted keys.}
 \label{tab:constants}
 \small
 \begin{tabularx}{\linewidth}{llX}
@@ -329,7 +337,7 @@ $\beta_\text{rot}$ & 4000 & rotation heads and output heads, lane to lane (angle
 $\beta_\text{pos}$ & 60 & quadratic position lookup: message fetch and end-of-message check (gap 60) \\
 $\beta_\text{bin}$ & 24 & binary position lookup, which replaces the quadratic one (\cref{sec:binpos}; gap 48) \\
 $\beta_\text{sum}$, $\beta_\text{car}$, $\beta_\text{len}$ & 60--100 & sum head (60 in the original, 100 in the limb
-  networks), carry head, length head (gap equal to the constant) \\
+  networks): boost the wanted group, retaining relative weights within it; carry and length heads: select a key \\
 RAMP & $2\,(2^{32}-1)$; $2^{\K+1}$ & slope of the step units: original; limb networks \\
 $G$ & $16\cdot\text{RAMP}$ & gate of the step units in the limb networks: switches them off on all other tokens \\
 \bottomrule
@@ -407,8 +415,10 @@ represents each bit as a float in a vector of hundreds of dimensions.
 \section{Experimental protocol}\label{sec:protocol}
 % ===============================================================================================================
 
-All experiments use the runner's generic forward pass and the criterion ``the digest equals \code{hashlib}''. There
-are five robustness tests; the letters are their names in the code and the result files.
+For the SHA-256 networks, correctness means that the digest equals \code{hashlib.sha256} or, for NIST's test
+vectors, the published reference digest. The perturbation tests
+instrument the generic forward pass; the float32 test uses the runner directly. The audit of other tasks instead
+compares each network with its own float64 output (\cref{sec:audit}). The five robustness tests are:
 \begin{itemize}
   \item \textbf{Activation noise} (A). Gaussian noise of standard deviation $\sigma$ is added to every coordinate
         after every layer, on a decade grid from $\sci{-16}$.
@@ -418,11 +428,15 @@ are five robustness tests; the letters are their names in the code and the resul
         residual stream, random rotations inside every head, and permuted and rescaled MLP units. Every weight matrix
         becomes 100\,\% dense.
   \item \textbf{Exact reordering} (B2). The same transformation with only exact operations (signed permutations,
-        power-of-two scales). It separates numerical failure from a bug.
+        power-of-two scales). This changes the evaluation order without introducing rounding in the transformed
+        weights themselves.
   \item \textbf{float32} (E). The runner's \code{numpy32} backend: every weight, activation and score in float32.
 \end{itemize}
-The code also has a fault-injection experiment (C); we do not report it here. A sixth test, \textbf{dense weight
-noise}, perturbs every entry of every weight tensor, zeros included, in three ways: additive noise of standard
+In the separate fault-injection test (C), one residual coordinate is changed by $+1$ or $-1$ after one layer in one
+loop. Half the trials target bit lanes by design (\code{sha256/\allowbreak experiments/\allowbreak results.json});
+the fraction detected is specific to this sampling scheme.
+
+A separate test, \textbf{dense weight noise}, perturbs every entry of every weight tensor, zeros included, in three ways: additive noise of standard
 deviation $\sigma$; additive noise of $\varepsilon$ times the root mean square of each tensor; and $w \mapsto
 w\,(1+\varepsilon z)$ on every entry (on a sparse network the same as weight noise). It serves the discussion in
 \emph{Broader impact}.
@@ -434,12 +448,12 @@ w\,(1+\varepsilon z)$ on every entry (on a sparse network the same as weight noi
   \item \textbf{Set L} (the precision ladder and the 16-bit tests): the empty string, \code{abc}, a 39-byte UTF-8
         text, and 56 times \code{x} (2 blocks).
 \end{itemize}
-The noise tests run set R with 3 seeds, so 12 runs per level, and report the largest level at which all 12 runs are
-correct. This criterion is coarse. It resolves a tolerance to one decade at best, a single failing run moves it by a
-whole decade, and with 12 runs a difference of one or two runs between two networks is within chance. The tables
-therefore also give the fraction of correct runs one decade higher; where a comparison rests on few runs we say so.
-For $\K = 8$ and six further pairs we also measured failure rates on a half-decade grid with 40 runs per level
-(\cref{sec:rates}); the other networks rest on the 12 runs.
+On the decade grid, the noise threshold is the largest tested level at which all four texts pass for all three seeds.
+For weight noise these are three perturbed networks, each tested on four texts, not twelve independent weight draws.
+Each reordering or dense change of basis likewise uses three draws; the unperturbed float32 test runs each text once.
+One failing run can move the threshold by a decade, so the tables also give the fraction correct one decade higher.
+For selected network/noise combinations we repeated the tests on a half-decade grid with 40 runs per level
+(set R $\times$ 10 seeds; \cref{sec:rates}).
 
 % ===============================================================================================================
 \section{The straightforward construction is exact, but fragile}\label{sec:original}
@@ -447,8 +461,9 @@ For $\K = 8$ and six further pairs we also measured failure rates on a half-deca
 
 In float32, the original network is wrong from round 0: all eight registers are wrong (19 of 32 lanes of $a$), while
 every bit is still exactly 0 or 1. The error is silent. On the RTX 3060 every float32 digest is wrong, at all 7 lengths
-tested. Activation noise is tolerated up to $\sigma = \sci{-14}$; weight noise breaks it even at $\varepsilon =
-\sci{-16}$; and exact reordering of the MLP units changes every digest.
+tested. Activation noise is tolerated up to $\sigma = \sci{-14}$; weight noise breaks it already at $\varepsilon =
+\sci{-16}$. Each of the three exact reorderings, which jointly transform the residual basis, head coordinates and
+MLP units, changes the digest on every text of set R.
 
 One rounding step in one weight can be enough. We moved exactly one weight to its float64 neighbour and hashed 2
 texts of set R (\code{abc} and the UTF-8 text). Of 100 first-layer weights of the bit-extraction units, 54 give a wrong digest. Of 150 weights drawn at random
@@ -461,8 +476,8 @@ from the whole block, 10 do, all of them in the MLP that extracts the bits; none
         $2^{35}$ its neighbouring values are 2{,}048 apart, so it cannot hold such a sum to one unit, whereas
         float64, with 53 significant bits, can.
   \item \textbf{Large cancelling values.} Each bit-extraction step is a pair of ReLU units with pre-activations up to
-        about $\sci{11}$, which cancel exactly only if they are summed next to each other. Reordering them, or changing
-        one weight by one rounding step, can break the cancellation.
+        about $\sci{11}$. Adding the two large contributions before or after other terms can change their cancellation
+        in floating point. The joint reordering test does not isolate the MLP permutation alone.
 \end{itemize}
 The float32 failure follows directly from the first cause and is to be expected: a format with 24 significant bits
 cannot hold a 35-bit sum. The second cause is the less obvious one. It makes the network fragile \emph{within}
@@ -534,11 +549,11 @@ the grid. Both curves level off for small $\K$ (\cref{sec:saturation}).}
   \item From $\K = 32$ to $\K = 8$ the activation-noise tolerance grows by about $\sci{7}$ (and by $\sci{6}$ relative
         to the original; $\K = 32$ is one decade below the original, consistent with the larger pre-activations
         introduced by the gate $G$) and the weight-noise tolerance by at least $\sci{6}$, at the cost of depth.
-  \item Gating and power-of-two denominators alone remove the order sensitivity: $\K = 32$ passes the exact
-        reordering.
-  \item From $\K = 8$ on, the network survives the dense obfuscation and is exact in float32, including a fused GPU
-        attention kernel on the RTX 3060, where it runs 2.9 times faster than in float64; with that kernel, only up
-        to 1{,}665 bytes (see below).
+  \item Even before the word is split into narrower limbs, the gated $\K = 32$ variant passes the three tested
+        reorderings on set R; the original fails all three.
+  \item For $\K \le 8$, every text of set R passes both the dense obfuscation tests and \code{numpy32}.
+        At $\K = 8$, fused float32 attention on the RTX 3060 is 2.9 times faster than float64 on the 600-byte
+        benchmark, but fails on longer messages in the sample below.
   \item \textbf{The dial saturates.} Activation-noise tolerance stops at $\sci{-7}$ from $\K = 4$ on, weight-noise
         tolerance at $\sci{-6}$ from $\K = 2$ on. At $\sigma = \sci{-6}$, $\K = 1$ (0/12) is even worse than
         $\K = 2$ (8/12).
@@ -565,7 +580,7 @@ variants and on both sets.
 reproducible from a seed, its length and an index (\code{random\_messages.py}), ran the runner's \code{torch32} backend
 (float32, fused memory-efficient attention) on the RTX 3060. All 32 messages of 0 to 1{,}600 bytes were correct, all 13
 of 1{,}694 to 1{,}975 bytes wrong. The failure is deterministic: three of the wrong messages, run again, gave the same
-wrong digests. One message for every length in between locates the boundary sharply: all 65 of 1{,}601 to 1{,}665
+wrong digests. At one message per intervening length, the sample shows a sharp transition: all 65 of 1{,}601 to 1{,}665
 bytes are correct, all 28 of 1{,}666 to 1{,}693 bytes wrong. It does not coincide with a block boundary (27 blocks
 begin at 1{,}656 bytes). In total, 97 of 97 random messages up to 1{,}665 bytes are correct and 41 of 41 from
 1{,}666 bytes on are wrong; a test over every length from 0 to 1{,}975 bytes was not completed. In float64 (the runner's
@@ -583,9 +598,9 @@ the 16 of up to 1{,}648 bytes and wrong on the 3 of 1{,}747 to 1{,}945 bytes (\c
         is the difference of two such products. It does not show why the first wrong digest occurs at exactly
         1{,}666 bytes: that depends on the order of operations inside the kernel, which we have not traced, and the
         position of the boundary is measured, not derived.
-  \item The binary lookup of \cref{sec:binpos}, whose scores stay below 264, fixes it: with it, $\K = 8$ is correct
-        on 20 random messages of 0 to 1{,}975 bytes, 9 of them from 1{,}694 bytes on, and on the ASCII text (21 of
-        21).
+  \item With binary lookup (\cref{sec:binpos}), whose scores are at most 264, $\K = 8$ is correct on all 20 random
+        messages tested (0--1{,}975 bytes) and on the ASCII text. Nine of these random messages, all of 1{,}694 bytes
+        or more, gave wrong digests with quadratic lookup on the same kernel.
   \item The ONNX export below is correct in float32 at 1{,}975 bytes on ONNX Runtime's CPU path; its GPU paths were
         not tested.
 \end{itemize}
@@ -617,32 +632,33 @@ characters of the next call's text. After the last chunk they are the digest.
 \begin{itemize}
   \item \textbf{In the network.} The tokenizer only places the hex characters into two extra token fields, whose
         embeddings turn a character into its 4 bits. The runner applies the same loop count
-        $R = 64\cdot\lfloor n_\text{tokens}/64\rfloor$ ($n_\text{tokens} = \text{chunk bytes} + 73$), which leaves
-        headroom for an initial loop in which each bit lane gathers its bit of the eight input words (8 heads) into
-        $a..h$ and $H$ while two heads add the count to the length field. A chunk whose length is a positive multiple
-        of 64 bytes is an update, hashed without padding; any other chunk is final and padded with the total length.
-        The network makes this decision itself.
-  \item \textbf{Outside the network.} The loop around the runner cuts the data into chunks, passes each output back
-        in and counts the bits already hashed; it does no SHA-256 arithmetic. Every call is the runner's unchanged
-        forward pass.
+        $R = 64\lceil n_\text{tokens}/64\rceil$, where $n_\text{tokens} = \text{chunk bytes} + 73$
+        (e.g., 3 bytes give 76 tokens and 128 loops). In the initial loop each bit lane gathers its bit of the
+        eight input words into $a..h$ and $H$. A positive multiple of 64 bytes is an update and is not padded.
+        On a final call the network writes the total bit length into the padding: it combines the bits of the
+        previous count and of eight times the final chunk length. No carry is needed under the chunk rules below.
+  \item \textbf{Outside the network.} The host passes back the output and counts bits in whole blocks, so the
+        previous count is a multiple of 512. After any update, the final chunk must contain 0--63 bytes; a message
+        ending on a block boundary needs an empty final call. Only a first call (count zero) may also finalise a
+        longer chunk whose length is not a multiple of 64. The host does no SHA-256 arithmetic.
   \item \textbf{Size.} 10 layers per loop, $d_\text{model} = 453$, 25{,}224 nonzero weights (24{,}286 for $\K = 8$).
 \end{itemize}
 Chaining blocks through an intermediate hash value is how SHA-256 is defined \citep{fips180-4}; the variant only lets
 the network carry that value from one call to the next in its own text output. Its numerical consequence is the point: a
 call holds at most its chunk and the 73 workspace tokens, so the position lookup keeps the scores of a short message
 however long the message is. \Cref{tab:stream} shows the measurements on random messages (the same generator as
-above). In fused float32, the whole message in one call fails at 1{,}694 and 1{,}975 bytes, as $\K = 8$ does from
-1{,}666 bytes on; streamed, every
-message is correct, up to 100{,}000 bytes, and so are all 64 of NIST's LongMsg vectors, up to 6{,}400 bytes
-(\cref{tab:verified}). On the RTX 3060 a call takes about 2.2\,s for one block and 8.8\,s for
-eight blocks, so the time grows linearly with the length.
+above). In fused float32, the single-call tests at 1{,}694 and 1{,}975 bytes fail; every streamed message tested
+matches its reference, up to 100{,}000 bytes. The streaming variant also matches all 64 published LongMsg digests
+from NIST, up to 6{,}400 bytes (\cref{tab:verified}). On the RTX 3060 an update call takes about 2.2\,s for one block and
+8.8\,s for eight. At fixed chunk size the number of calls grows linearly with the message length.
 
 The variant is also exported to ONNX with the same exporter (inputs: the digits of the state and of the count, and the
-chunk's bytes; output: the new state). In ONNX Runtime 1.32.0 on the CPU the float32 file is correct on 40 of 40
-streamed random messages of 20 lengths up to 10{,}000 bytes (1 and 2 blocks per call), on 2{,}000 bytes with 30 blocks
+chunk's bytes; output: the new state). In ONNX Runtime 1.32.0 on the CPU the float32 file is correct on all 40
+runs of 20 random messages up to 10{,}000 bytes (each message streamed twice: 1 and 2 blocks per call), on 2{,}000 bytes with 30 blocks
 per call, and on 100{,}000 bytes (782 calls of 2 blocks, 2{,}534\,s); the float64 file is correct on 16 of 16 up to
 1{,}975 bytes (\code{onnx/results/stream/}). On the CPU small chunks are cheaper: 25--26\,ms per byte with 2 blocks
-per call against 327\,ms with 30, because the attention cost of a call grows with the square of its tokens.
+per call against 327\,ms with 30. Dense attention costs $\Theta(n_\text{tokens}^2)$ per layer per loop;
+for a call, the attention work grows as $\Theta(R n_\text{tokens}^2)$.
 
 \begin{table}[t]
 \centering
@@ -670,8 +686,8 @@ float64, the whole message in one call, 3--130 bytes & 4 / 4 \\
 
 \begin{table}[htb]
 \centering
-\caption{Precision ladder: correct digests out of the 4 texts of set L, with every weight, activation and score in
-one dtype (torch on the CPU; inside a matrix product torch sums in float32 and rounds once, \cref{sec:binpos}).}
+\caption{Precision ladder: correct digests out of the 4 texts of set L. Weights, residual states and scores are
+stored in the column's dtype (torch on the CPU); the dtype does not specify how the kernel accumulates products.}
 \label{tab:ladder}
 \begin{tabular}{lcccc}
 \toprule
@@ -685,19 +701,20 @@ $\K = 1$ & 4/4 & 4/4 & 0/4 & 1/4 \\
 \end{tabular}
 \end{table}
 
-No network is exact in float16 or bfloat16 as built (\cref{tab:ladder}). To find out why, we use two tests. The
-\emph{swap test} runs exactly one sublayer in the low dtype and the rest in float64. The \emph{complement test} runs
-everything in the low dtype except named sublayers or heads. Embedding and readout stay in float64. \Cref{tab:complement}
-summarises the result.
+None of the networks in \cref{tab:ladder} passes all four texts in float16 or bfloat16. To localise the failures,
+the \emph{swap test} casts one sublayer to the low dtype; the \emph{complement test} casts all sublayers except
+the listed sublayers or heads. Unlike the ladder, both probes keep the embedding, readout, residual state and
+every residual addition in float64. A low-precision sublayer reads a cast of the state; its update is cast back
+before addition. When a layer mixes head precisions, the projected head contributions are also summed in float64.
 
 \begin{table}[t]
 \centering
-\caption{Complement tests: what must stay in float64 for the digest to be correct (set L; the row marked \code{abc}
-on that text only).}
+\caption{Complement tests with float64 residual additions. The first column lists the sublayers or heads also
+kept in float64 (set L, except the row marked \code{abc}).}
 \label{tab:complement}
 \begin{tabularx}{\linewidth}{Xcc}
 \toprule
-Kept in float64, everything else in 16 bits & float16 & bfloat16 \\
+Sublayers or heads kept in float64 & float16 & bfloat16 \\
 \midrule
 $\K = 8$: nothing & wrong & wrong \\
 $\K = 8$: the two position-lookup heads and the four sum stages (head and MLP) & 4/4 & 4/4 \\
@@ -709,23 +726,27 @@ $\K = 1$: only the two position-lookup heads & 4/4 & 4/4 \\
 \end{tabularx}
 \end{table}
 
-The rotation heads, despite their constant $\beta_\text{rot} = 4000$, are not a cause. Two components are:
+The rotation heads could stay in low precision in the successful complement tests, despite $\beta_\text{rot} = 4000$.
+Two components stand out:
 \begin{enumerate}
   \item \textbf{The position lookup} that fetches message bytes and detects the end of the message. Its score is
-        $2\beta_\text{pos}\cdot\text{ptr}\cdot\text{pos} - \beta_\text{pos}\cdot\text{pos}^2$ with
-        $\beta_\text{pos} = 60$, which peaks at $\beta_\text{pos}\cdot\text{ptr}^2$. For \code{abc} the largest score is $8.4\cdot\sci{5}$, above float16's maximum of
-        65{,}504, while neighbouring positions differ by only 60; in bfloat16 the spacing of representable numbers
-        near $8\cdot\sci{5}$ is 4{,}096. The required precision grows with the square of the message length, and the
-        component is the same for every $\K$. In float16, both heads must stay in float64 on every text of set L. In bfloat16
+        $\beta_\text{pos}[t^2-(p-t)^2]$ at position $p$, with target $t=\text{ptr}+\text{off}$ for the fetch and
+        $t=\text{ptr}$ for the end check. The score scale grows quadratically with $t$, but a target key's advantage
+        over an adjacent key is only $\beta_\text{pos}=60$. For \code{abc} the largest measured score is
+        $8.4\cdot\sci{5}$, above float16's maximum of 65{,}504; bfloat16 spacing near $8\cdot\sci{5}$ is 4{,}096.
+        Resolving a fixed gap at this scale takes about $2\log_2 t$ significant bits up to an additive constant,
+        independent of $\K$. In the float16 complement test, keeping the fetch head alone in float64 rather than
+        both lookup heads failed on every text of set L. In bfloat16
         the end-of-message head mattered only for the text with two blocks: with the fetch head alone in float64,
         the three one-block texts are correct and the 56-byte text is wrong.
   \item \textbf{The step units of the limb sums.} A step unit computes $\text{RAMP}\cdot a + G\cdot g + b$ with
         $\text{RAMP} = 2^{\K+1}$ and gate $G = 16\cdot\text{RAMP}$. On active tokens these terms must cancel to
         within 0.5, and they reach about $23\cdot\text{RAMP}$: $16\cdot\text{RAMP}$ from the gate plus up to about
         $7\cdot\text{RAMP}$ from the sum. That needs a relative precision of about $1/(46\cdot 2^{\K+1})$, or about
-        $\K + 6.5$ significant bits: $\K \le 4$ for float16 (11 bits), $\K \le 1$ for bfloat16 (8 bits). The bound
-        agrees with every complement test; it was written down before the $\K = 2$ test, whose bfloat16 failure it
-        predicted. The largest pre-activations we measured at $\K = 8$ have the same size: $23\cdot\text{RAMP}$
+        $\K + 6.5$ significant bits locally. Among the widths tested, this suggests $\K \le 4$ for float16
+        (11 bits) and $\K = 1$ for bfloat16 (8 bits). The estimate preceded the $\K = 2$ test and predicted its
+        bfloat16 failure. One loss can be seen directly: at $\K=8$ and threshold $1/2$, the two bias terms
+        $-G-\text{RAMP}/2+\{1.5,0.5\}$ both round to $-8448$ in float16, so that ReLU pair no longer makes a step. The largest pre-activations we measured at $\K = 8$ have the same size: $23\cdot\text{RAMP}$
         ($1.2\cdot\sci{4}$) in the carry stages and $27\cdot\text{RAMP}$ in the last stage, both on gated-off
         tokens.
 \end{enumerate}
@@ -748,17 +769,21 @@ GPU float32 kernel on long messages, where the quadratic lookup fails (21 of 21 
 \cref{sec:limbs}).
 
 We wrote down a prediction before running the precision ladder on them: $\K \le 4$ exact in float16, $\K = 1$ also
-in bfloat16, $\K = 8$ still failing. Every cell came out as predicted (\cref{tab:binpos}). The two components of the
-analysis are therefore the whole cause of the 16-bit failure, at least for the short texts of set L, and the bound of
-$\K + 6.5$ significant bits holds. The result carries over to long messages. On a pseudo-random message of 600 bytes
+in bfloat16, $\K = 8$ still failing. Every cell came out as predicted (\cref{tab:binpos}). This independent ladder
+test supports the local estimate; neither it nor the mixed-precision probe proves a sufficient precision for the
+whole forward pass. We also tested longer inputs. On a pseudo-random message of 600 bytes
 (10 blocks), $\K = 1$ is correct in bfloat16 and $\K = 4$ in float16 on the CPU. The same forward pass on two GPUs,
 an RTX 3060 and an RX 7900 XTX, reproduces every cell of \cref{tab:binpos} and both 600-byte results, and runs the
 maximum length, which takes hours on our CPU, in seconds to minutes. On the RTX 3060, on one message of 1{,}975
 bytes (31 blocks), $\K = 4$, 2 and 1 are correct in float16 and $\K = 1$ in bfloat16; on the RX 7900 XTX, the same
 four cells are correct on 10 messages each of 1{,}000 to 1{,}975 bytes (40 of 40). The two controls predicted to
-fail, $\K = 8$ in float16 and $\K = 4$ in bfloat16, are wrong at 1{,}975 bytes on both GPUs. On all three devices
-torch sums a 16-bit matrix product in float32 and rounds once (checked on one product of length 1{,}001): the
-ladder rounds every stored weight, activation and score to 16 bits, but not every partial sum.
+fail, $\K = 8$ in float16 and $\K = 4$ in bfloat16, are wrong at 1{,}975 bytes on both GPUs.
+
+\paragraph{What the accumulation probe distinguishes.} For a dot product with terms 2{,}048 followed by 1{,}000
+ones, torch returned 3{,}048 in float16 and 3{,}040 in bfloat16 on the CPU and both GPUs. Sequential addition in
+either 16-bit format, in that input order, returns 2{,}048. The observed outputs are consistent with float32
+accumulation followed by one rounding, but a 16-bit reduction that sums the ones before adding 2{,}048 gives the
+same outputs. This probe does not identify the accumulator type or reduction order of the model's matrix products.
 
 \begin{table}[t]
 \centering
@@ -961,14 +986,16 @@ The thresholds above rest on 12 runs per level on a decade grid (\cref{sec:proto
 $\K = 8$ under both kinds of noise, and for six further pairs whose comparison rested on few runs, we repeated the
 noise tests on a half-decade grid with 10 seeds instead of 3, so 40 runs per level (set R $\times$ 10 seeds), from
 one decade below the old threshold up to the first level with no correct run (\cref{tab:rates}). The first three
-seeds are the old runs: at every decade level they reproduce the earlier counts exactly. The other networks
-(the rest of $\K = 4, 2, 1$, $\K = 16$, $\K = 32$ and the original) were not repeated.
+seeds are the old runs: at every shared decade level they reproduce the earlier counts exactly. One further series
+(plain $\K=4$, activation noise) stopped after its first two levels, both 40/40; it supplies no failure threshold.
+The table reports the twelve complete series.
 
 \begin{table}[t]
 \centering
 \caption{Failure rates on a half-decade grid, 40 runs per level (set R $\times$ 10 seeds). ``12/12 up to'': the
 threshold from 3 seeds on the decade grid; ``40/40 up to'': the largest level at which all 40 runs are correct
-(95\,\% Wilson interval of the rate there: $[0.91, 1]$); then the correct runs out of 40 at each following half
+(nominal 95\,\% Wilson interval $[0.91,1]$ if runs are treated as independent; the four texts share each weight draw);
+then the correct runs out of 40 at each following half
 decade, up to the first level with none. Source: \code{sha256/\allowbreak experiments/\allowbreak failure\_rates/}.}
 \label{tab:rates}
 \begin{tabular}{llccl}
@@ -1012,17 +1039,16 @@ What the rates change:
 \section{An audit of other written networks}\label{sec:audit}
 % ===============================================================================================================
 
-Is the fragility typical of written networks? We apply the five tests of \cref{sec:protocol} to all 14 networks published with
-\citet{elsayed2026looped}, on one input per network, with the criterion that the output equals the network's own
-float64 output. 13 of the 14 are exact under exact reordering, dense obfuscation and float32, with noise tolerances
-between $\sci{-8}$ and $\sci{-1}$. The exception, \code{clrs\_mst\_prim}, fails in float32 with the runner's own
+Do the transformations that break the original SHA-256 network also change the outputs of the LoopedWSP networks?
+We applied the tests of \cref{sec:protocol} to all 14 networks published with \citet{elsayed2026looped}, using one
+input per network. On their respective inputs, 13 of 14 reproduced their own float64 output under the tested
+reorderings, dense changes of basis and float32 evaluation. Their measured noise thresholds ranged from $\sci{-8}$
+to $\sci{-1}$. The exception, \code{clrs\_mst\_prim}, fails in float32 with the runner's own
 float32 backend and has a noise tolerance below $\sci{-16}$. Because the float32 result can depend on where the
 scores are scaled (\cref{sec:limbs}), and our audit scales the query first, we repeated the float32 test for the six
-networks in the generic runner's format with the runner's own float32 backend: the verdicts are the same. The fragility of the straightforward SHA-256
-construction is therefore not typical, which points to its exact 32-bit arithmetic as the cause. Two bugs in our
-audit harness were found and fixed along the way (three networks were first wrongly reported as fragile, and four drew
-a new, unseeded input on every run); the thresholds from one input per network are weak evidence, while the verdicts
-did not change.
+networks in the generic runner's format with the runner's own float32 backend; all six verdicts agreed. During
+development we corrected a generation cap that had misclassified three networks, and fixed input seeding for four
+networks. Rerunning the latter with recorded inputs changed some thresholds but not their pass/fail verdicts.
 
 % ===============================================================================================================
 \section{Uses}\label{sec:uses}
@@ -1032,9 +1058,9 @@ did not change.
 because the true mechanism of a trained model is unknown. Our networks come with complete, machine-readable
 documentation: every residual dimension is named, every head and unit has a documented function, and a reference
 trace gives the correct state after every loop. Their computation goes beyond RASP (geometric attention weights act
-as an adder, a carry ripples between limb tokens), the horizon is long (64 rounds per block), and because of the
-avalanche effect an activation patch either leaves the digest unchanged or changes it completely. Because $\K = 8$
-survives a dense random change of basis, it can be released with its structure hidden. We have built four levels,
+as an adder, a carry ripples between limb tokens), and the horizon is long (64 rounds per block). The digest tests
+whether a patch changes the output; the trace can locate an intermediate change even if the digest still matches.
+Because the tested dense change of basis preserves the $\K = 8$ digests, the benchmark can hide the original basis. We have built four levels,
 from readable (L0) through signed permutations (L1) and a dense rotation (L2) to a dense rotation with decoy
 dimensions (L3), each with an answer key; tasks and scoring are defined, but no interpretability method has been
 evaluated on them yet (proposed; cf.\ \citealp{conmy2023acdc,gupta2024interpbench}).
@@ -1061,8 +1087,8 @@ verifiable inference (both proposed).
         re-quantisation moves, and the third activation-noise plateau (\cref{sec:requant}), where the constant
         indicators still matter within a single loop: test whether smaller constants multiplying them (a smaller
         gate $G$, the binary lookup) raise it.
-  \item \textbf{More on 16 bits.} Random messages over every length, as for the original in float64; a smaller gate $G$, which would loosen the
-        bound of $\K + 6.5$ significant bits; kernels that also accumulate in 16 bits. Streaming
+  \item \textbf{More on 16 bits.} Random messages over every length, as for the original in float64; a smaller gate
+        $G$, which lowers the estimated local precision requirement; kernels with a known accumulator type and reduction order. Streaming
         (\cref{sec:stream}) with the binary lookup and $\K \le 4$ would carry 16-bit exactness beyond 1{,}975 bytes;
         not built.
   \item \textbf{Failure rates for every network.} Extend the failure rates of \cref{sec:rates} ($\K = 8$ and
@@ -1071,9 +1097,9 @@ verifiable inference (both proposed).
         \cref{tab:dial}; derive the length at which the quadratic lookup first fails in a fused float32 kernel
         (1{,}666 bytes measured, \cref{sec:limbs}).
   \item \textbf{A stronger argument for correctness.} Thousands of random messages; per-round tests from random
-        internal states against a reference trace; and a component-wise margin argument: the sum head is linear, so
-        each step unit sees only an integer limb sum, whose whole range can be enumerated and compared with the
-        accumulated rounding error.
+        internal states against a reference trace; and a component-wise margin argument. For each possible integer
+        limb sum and carry, compare the distance to the wrong bit decision with a bound on both the contribution
+        of out-of-limb tokens to the softmax average and the accumulated rounding error.
   \item \textbf{Weight noise as a defence.} \citet{draguns2024backdoors} hide a SHA-256 trigger with weight noise and
         name weight noise as a possible defence. Our measurements show that the noise on the nonzero weights that a
         circuit survives can be set by design, from below $\sci{-16}$ (original) to $\sci{-6}$ ($\K = 2$ and
@@ -1112,13 +1138,13 @@ verifiable inference (both proposed).
   \item All results concern weights written by formula. They say nothing about trained networks, whose weights and
         activations are distributed differently and which compute approximately; whether training keeps or finds
         such exact solutions is future work (\cref{sec:future}).
-  \item The audit finds a second fragile network, \code{clrs\_mst\_prim}, which does not compute SHA-256. What
-        makes it fragile was not analysed, so the audit shows that the fragility is not typical, not that exact
-        32-bit arithmetic is its only source.
-  \item The precision ladder runs every operation in one format, but the localisation tests of \cref{sec:sixteen}
-        keep embedding and readout in float64. Matrix products sum in float32 inside torch, on the CPU and on both GPUs
-        alike; whether the GPUs used their matrix units (tensor cores) was not checked, and kernels that accumulate in 16 bits are
-        untested.
+  \item The LoopedWSP audit measures agreement with each network's own float64 output, not task correctness.
+        With one input per network in one collection it cannot establish how common fragility is among written
+        networks. We did not diagnose why \code{clrs\_mst\_prim} failed.
+  \item The precision ladder stores weights and residual states in the tested format; the localisation probes
+        instead add updates and mixed-precision head contributions in float64 (\cref{sec:sixteen}). We did not
+        identify the internal accumulator types, reduction orders or use of tensor cores, or establish an
+        end-to-end precision bound.
   \item Dense weight noise (every entry perturbed) was measured only for $\K = 8$ and its dense rotation L2, on set R
         with 3 seeds; the noise levels a defence would add were not measured.
   \item The prior-work comparison rests on the cited works and on searches of arXiv (27, 28 and 30 November 2026)
@@ -1131,24 +1157,21 @@ verifiable inference (both proposed).
 % ===============================================================================================================
 \section{Conclusion}
 % ===============================================================================================================
-The numerical precision that an exact transformer program needs can be measured, and it can be designed. We measured
-it on SHA-256, written by formula into a looped transformer that runs on a generic runtime. Done the straightforward
-way, the program has a precise numerical price: it is exact only in float64. The limb width moves the network
-from that knife edge to
-a float32-exact, order- and obfuscation-robust program, with a fused GPU attention kernel up to 1{,}665 bytes in one
-call; hashed in chunks, with its own output as the state between calls, it stays exact there up to the 100{,}000
-bytes tested. The
-limits that remain are partly traced: the 16-bit failure to two named components, the first activation-noise
-plateau to one unit type (the one-sided clear) and the second to dimensions that are never re-quantised, which turns
-them into design targets. The third activation-noise plateau has no single cause, and the weight-noise plateau is
-not analysed. The fixes we have built work as predicted: a binary position
-lookup makes the network exact in float16 and, at $\K = 1$, in bfloat16, on the messages tested up to 1{,}975
-bytes, and lifts the
-length limit of fused float32; a two-sided clear removes the accumulated leftovers and gains up to one decade of
-noise tolerance (at $\K = 1$; half a decade or less at $\K = 2$ and $\K = 4$ with 40 runs per level), and
-re-quantising the constant indicators and the phase counter gains one more decade of activation noise, confirmed with
-40 runs per level at $\K = 8$ and $\K = 1$. Neither moves the weight-noise plateau; that plateau, a smaller gate, and
-failure rates for the other networks are next.
+The precision an exact transformer program needs depends on how its arithmetic is represented. We measured this
+on a looped transformer that computes SHA-256 on a generic runtime. At $\K=8$,
+all tested reorderings and dense changes of basis preserved the digests on set R. Nine long random messages failed
+with quadratic lookup but yielded the correct digests with binary lookup on the same fused float32 kernel.
+A separate streaming variant kept its lookups short and matched the reference up to the 100{,}000 bytes tested.
+With binary lookup, the limb widths predicted by the local step-unit estimate also passed the 16-bit tests:
+$\K=4,2,1$ in float16 and $\K=1$ in bfloat16, on messages up to 1{,}975 bytes.
+
+The two noise measures respond differently. On the 12-run decade grid, a two-sided clear gained a decade for
+activation noise at $\K=2,1$ and weight noise at $\K=8,4$. The 40-run failure curves resolve some of those gains
+more finely: less than half a decade for activation noise at $\K=2$, about half a decade for weight noise at
+$\K=4$, and between half a decade and one at $\K=8$. Re-quantising the indicators and phase counter shifted the
+activation-noise curve by about a decade at $\K=8$ and $\K=1$, without changing the measured weight thresholds.
+Neither fix moved the weight-noise plateau at $\sci{-6}$ for $\K=2,1$. Its cause, the effect of a smaller gate,
+and failure rates for the remaining networks are open.
 
 \paragraph{Reproducibility.} Code, networks, raw results, logs and checksums are in the accompanying repository,
 \url{https://github.com/fischerf/looped-sha256-transformer}; the LoopedWSP runner is included as the git submodule
@@ -1207,32 +1230,35 @@ SHA-256 transformer preceded this one, for the inspiration to do further work on
 \bibliography{references}
 }
 
+\clearpage
 \appendix
 \section{Status of every claim}\label{app:status}
+\begingroup\small
 \begin{xltabular}{\linewidth}{X>{\raggedright\arraybackslash}p{0.34\linewidth}}
 \toprule
 Claim & Status \\
 \midrule
+\endhead
 Exact SHA-256 in float64 on 4 runtimes and 2 GPU vendors (original) & measured \\
 Original fails silently in float32; first error at round 0 & measured \\
-The five robustness tests for all seven networks & measured, set R $\times$ 3 seeds \\
+The five robustness tests for all seven networks & measured, set R; 3 seeds except deterministic float32 \\
+Single-coordinate fault injection (original, \code{abc}) & 85 of 400 changed the digest \\
 Original: one weight changed by one rounding step can break the digest & measured, 300 weights $\times$ 2 texts \\
 Precision ladder float64 / float32 / float16 / bfloat16 & measured, set L \\
 $\K = 16$ in float32 depends on where the scores are scaled by $1/\sqrt{d_k}$ & measured, 3 variants, sets R and L \\
 ONNX export: $\K = 8$ correct; original float64 depends on threads and runtime & measured, 119 messages; matrix: 17 per cell \\
-$\K = 8$ in fused float32 fails from 1{,}666 bytes (correct up to 1{,}665); cause: the message-fetch head & measured,
-  138 random messages \\
-Binary lookup fixes fused float32 on long messages ($\K = 8$) & measured, 21 messages \\
+$\K = 8$ in fused float32 (RTX 3060, quadratic lookup) & 97/97 through 1{,}665 bytes; 0/41 above \\
+Message-fetch head alone in float64 restores the digest & measured at 1{,}800 and 1{,}975 bytes \\
+Binary lookup, same float32 kernel ($\K = 8$) & 21/21, including 9 random inputs that failed with quadratic lookup \\
 Streaming variant correct in fused float32 up to 100{,}000 bytes, and in float64 & measured, 33 and 51 runs \\
 Streaming variant as ONNX: float32 correct up to 100{,}000 bytes, float64 up to 1{,}975 bytes (CPU) & measured, 42 and 16 runs \\
-Random messages over every length in fused float32 ($\K = 8$, with and without binary lookup) & not completed;
-  samples only (138 and 20 random messages) \\
+Fused float32 random-message coverage, quadratic / binary lookup ($\K = 8$) & samples only: 138 / 20 messages at 129 / 15 lengths \\
 Random messages over every length in float64, original network & measured, 1{,}976 messages \\
 Random messages in float64, $\K = 8$ with and without binary lookup & measured, 13 lengths each \\
 NIST test vectors: ShortMsg and the LongMsg messages that fit one call (original, $\K = 8$, binary lookup,
   streaming) & measured, 65 + 19 per network (streaming: 65 + 64; $\K = 8$ float64: ShortMsg only) \\
 NIST Monte Carlo test & not done \\
-Causes of the 16-bit failure (position lookup, step units) & measured, set L per $\K$ \\
+Position lookup and step units implicated in 16-bit failures & mixed-precision probes, set L \\
 Cause of the activation-noise plateau (one-sided clear) & measured ($\K = 1$; residue for $\K = 8, 2, 1$) \\
 Two-sided clear: correctness and residue & measured \\
 Two-sided clear: noise tolerance (one decade more activation noise at $\K = 1$; with 40 runs per level less than
@@ -1242,25 +1268,25 @@ Cause of the second plateau (constant indicators, phase counter) & measured ($\K
 Binary position lookup: $\K \le 4$ exact in float16, $\K = 1$ in bfloat16 & measured, set L \\
 Binary position lookup on long messages & measured: 600 bytes (CPU, both GPUs); 1{,}000--1{,}975 bytes (RX
   7900 XTX, 10 per cell; RTX 3060, 1 per cell), with 2 failing controls \\
-16-bit matrix products sum in float32 (CPU and both GPUs) & measured, 1 product \\
+16-bit dot product differs from sequential 16-bit addition in input order & measured, 1 product on CPU and both GPUs; accumulator type unknown \\
 Re-quantising indicators and phase counter: correctness (7 texts, float64 and float32) & measured \\
 Re-quantisation: noise tolerance (one more decade of activation noise for $\K \ge 2$, 11 of 12 runs at $\K = 1$;
   weight noise unchanged) & measured, set R $\times$ 3 seeds, decade grid; failure rates at $\K = 8$ and $\K = 1$
   confirm one decade \\
 Failure rates, half-decade grid, 40 runs per level & measured for $\K = 8$ (3 variants, 2 noise kinds) and 6
-  further pairs; the other networks not repeated \\
+  further pairs; one additional series stopped before any failure \\
 Third activation-noise plateau: no single group; constant indicators within one loop & measured ($\K = 2$,
   $\sigma = \sci{-4}$, set R $\times$ 3 seeds); mechanism not tested \\
 Dense weight noise on every entry ($\K = 8$ and L2: additive, $\times$ RMS, multiplicative) & measured, set R
   $\times$ 3 seeds \\
-Audit of the 14 LoopedWSP networks & measured, 1 input per network \\
-Why fused float32 fails from exactly 1{,}666 bytes & not derived (boundary measured) \\
-Failure rates on a finer noise grid with more seeds & not done \\
+Audit: 13/14 retained their own float64 output under the tested transformations and float32 & measured, 1 input per network \\
+Why the shortest observed fused float32 failure occurs at 1{,}666 bytes & not derived (boundary measured) \\
 Weight-noise plateau; 16-bit accumulation; analytic tolerance & not done \\
-Smaller gate $G$ (looser $\K$ bound for 16 bits) & proposed \\
+Smaller gate $G$ (reduce local cancellation in the step units) & proposed \\
 Interpretability benchmark evaluation; fine-tuning; process supervision & proposed \\
 \bottomrule
 \end{xltabular}
+\endgroup
 
 \section{The network as a test for ML systems}\label{app:testing}
 \small

@@ -14,7 +14,7 @@ measure how much numerical precision such a program needs, what breaks it, and h
   digits, is the start of its next input. Tested up to 100,000 bytes.
 - **How it runs.** It needs no special operators: it runs on a generic transformer runtime with numpy or PyTorch, on
   a CPU and on NVIDIA and AMD GPUs.
-- **How it is checked.** Every answer is compared with Python's `hashlib`.
+- **How it is checked.** We compare all 256 output bits with Python's `hashlib` or, for NIST test vectors, with NIST's published digest.
 
 The example runs the K = 8 variant of the network (10 layers per loop instead of 4), which is the robust one; both
 variants are described below.
@@ -57,10 +57,10 @@ result into H at the end of each block, and writes the digest, all inside the sa
 
 ## Why SHA-256
 
-SHA-256 is about the least forgiving program you can ask a network to run. Every one of its 64 rounds mixes 32-bit
-additions, rotations and bitwise logic, and a single wrong bit anywhere changes the whole digest. A network that
-gets the digest right has computed every step exactly, with no approximation. And anyone can check the answer in a
-microsecond.
+Every one of SHA-256's 64 rounds mixes 32-bit additions, rotations and bitwise logic. A match with `hashlib`
+verifies the digest, not every intermediate value. For example, when hashing `abc` with the original network,
+only 85 of 400 [single-coordinate faults](sha256/experiments/results.json) changed the digest. The
+[round trace for `abc`](evidence/tests/2026-11-30_original_trace_abc.txt) checks the working words separately.
 
 It is not fast: about a million times slower than `hashlib`. Speed is not the point. The point is that a standard
 transformer can be *programmed* to be an exact digital computer. Nor is it an attack on SHA-256: it computes the
@@ -74,7 +74,7 @@ hash and offers no shortcut for inverting it.
 | Loops | 64 · (blocks + 1) | 64 · (blocks + 1) |
 | d_model | 353 | 369 |
 | Nonzero weights | 22,079 | 24,286 |
-| Exact in | float64 | float64 and float32 (with fused GPU attention only up to 1,665 bytes) |
+| Exact in | float64 | float64 and float32 (fused float32 on the RTX 3060: 97/97 tested messages correct up to 1,665 bytes, 0/41 above) |
 
 - **Bit lanes.** Each 32-bit word lives in 32 "bit lanes", workspace tokens in which lane i holds bit i of every
   word.
@@ -86,8 +86,8 @@ hash and offers no shortcut for inverting it.
 
 ## How exact, and how robust? (for experts)
 
-"Exact" turns out to have a price, and the network makes it measurable: any internal error shows up in the digest.
-This section gives the main results. The working paper, [`paper/main.tex`](paper/main.tex), has the details, the
+We measure the price of an exact output by checking the digest as we vary precision and perturb the network.
+The working paper, [`paper/main.tex`](paper/main.tex), has the details, the
 sample sizes and the limits of every result (build the PDF with `paper\build.ps1`, see
 [`paper/README.md`](paper/README.md)), and [`evidence/README.md`](evidence/README.md) names the file behind every
 claim.
@@ -97,24 +97,23 @@ claim.
 - It is exact in float64 on four runtimes (numpy, torch on the CPU, CUDA and ROCm).
 - It fails silently in float32, from the first round on: every bit is still exactly 0 or 1, but wrong.
 - One rounding step in a single weight can break it: 54 of 100 weights of its step units do.
-- It breaks when its MLP units are merely reordered.
+- Each of three joint reorderings of the residual basis, head coordinates and MLP units changed all four test digests.
 
 The reason is the addition. Layer 1 adds up to eight 32-bit words in one step, so the network must tell apart sums
-near 2³⁵ at a resolution of 1. The units that extract the bits reach pre-activations of about 10¹¹ and only cancel
-exactly when float64 sums them in one particular order.
+near 2³⁵ at a resolution of 1. The units that extract the bits reach pre-activations of about 10¹¹. Reordering
+their contributions can spoil the cancellation even in float64.
 
 That is also why float32 fails. float32 has 24 significant bits: it stores whole numbers exactly only up to 2²⁴
 (about 16.7 million), and just below 2³⁵ its neighbouring values are 2,048 apart, so the low bits of such a sum are
-lost. float64 has 53 significant bits and is exact up to 2⁵³. SHA-256 needs every bit, and one wrong bit changes the
-whole digest.
+lost. float64 has 53 significant bits and can distinguish consecutive integers throughout this range.
 
 ### The limb width K is a dial for robustness
 
 ```mermaid
 flowchart LR
-    subgraph ORIG["Original, K = 32: one big step"]
+    subgraph ORIG["Original: one 32-bit addition stage"]
         direction TB
-        O1["up to 8 operands × 32 bits"] --> O2["one weighted sum<br/>values up to ~2³⁵"] --> O3["step units with pre-activations ~10¹¹<br/>exact only in float64, in one summation order"]
+        O1["up to 8 operands × 32 bits"] --> O2["one weighted sum<br/>values up to ~2³⁵"] --> O3["step units with pre-activations ~10¹¹<br/>cancellation sensitive to summation order"]
     end
     subgraph LIMB["Limbs, K = 8: four small steps"]
         direction TB
@@ -123,14 +122,15 @@ flowchart LR
     ORIG -- "same function,<br/>more layers" --> LIMB
 ```
 
-Splitting every 32-bit addition into limbs of K bits, with an explicit carry between them, keeps every value small.
+Splitting every 32-bit addition into limbs of K bits, with an explicit carry between them, keeps the partial sums small.
 The price is depth: 2 · (32 / K) + 2 layers per loop.
 
 The table gives, for each network, the largest noise it tolerates and three tests that need no noise. Noise levels
 go up in steps of ten from 10⁻¹⁶, the rounding level of float64. Each level was run on 4 texts × 3 seeds and counts
-as passed only if all 12 runs give the right digest.
+as passed only if all 12 runs give the right digest. Exact reordering refers to the three tested transformations,
+not every possible summation order.
 
-| Network | Activation noise | Weight noise | Exact reordering | Dense orthogonal obfuscation | float32 |
+| Network | Activation noise | Weight noise | Exact reordering | Dense orthogonal obfuscation | float32 (`numpy32`, 4 texts) |
 |---|---|---|---|---|---|
 | original | 10⁻¹⁴ | < 10⁻¹⁶ | ✗ breaks | ✗ breaks | ✗ breaks |
 | K = 32 | 10⁻¹⁵ | < 10⁻¹⁶ | ✓ exact | ✗ breaks | ✗ breaks |
@@ -140,12 +140,14 @@ as passed only if all 12 runs give the right digest.
 | K = 2 | 10⁻⁷ | 10⁻⁶ | ✓ exact | ✓ exact | ✓ exact |
 | K = 1 | 10⁻⁷ | 10⁻⁶ | ✓ exact | ✓ exact | ✓ exact |
 
-- **K = 8 is the turning point.** From there on the network survives a dense random rotation of its residual
-  stream, which turns every weight matrix fully dense, and it is exact in float32.
-- **One limit in float32.** With fused GPU attention (the runner's `torch32` backend, RTX 3060), K = 8 is correct on
-  all 97 random messages tested up to 1,665 bytes and wrong on all 41 from 1,666 bytes on. The cause is the head
-  that fetches the message bytes; a binary position lookup (`build_limbs.py --bin-pos`) removes the limit (21 of 21
-  messages up to 1,975 bytes).
+- **K = 8 is the turning point.** K = 8 and the narrower limbs kept all four test digests under the tested joint
+  reorderings and dense rotations of the residual stream, and in `numpy32`.
+- **One limit in fused float32.** On the RTX 3060 (`torch32`), K = 8 with quadratic lookup passed all 97 random
+  messages tested up to 1,665 bytes and failed all 41 tested from 1,666 to 1,975 bytes. Switching only the
+  message-fetch head to float64 [restored both digests tested](sha256/experiments/log_fused_float32_probe.txt)
+  (1,800 and 1,975 bytes); switching only the end-check head did not. On the same fused kernel, binary lookup
+  (`build_limbs.py --bin-pos`) passed [21 of 21 messages](sha256/experiments/random_messages/), including nine of the
+  same long random messages that failed with quadratic lookup.
 - **Both tolerances level off:** activation noise at 10⁻⁷ from K = 4 on, weight noise at 10⁻⁶ from K = 2 on. The
   paper finds the cause for activation noise and two fixes, a two-sided clear and a re-quantisation step. The
   thresholds rest on 12 runs per level on a decade grid. Failure rates with 40 runs per level on a half-decade grid
@@ -156,10 +158,11 @@ as passed only if all 12 runs give the right digest.
 
 ### More results, in brief
 
-- **16-bit formats.** As built, every network fails in float16 and bfloat16. Two components are responsible: the
-  position lookup and the step units of the limb sums. With the binary position lookup, K ≤ 4 is exact in float16
-  and K = 1 in bfloat16, as predicted before the test (4 short texts per cell; 40 of 40 messages of 1,000 to 1,975
-  bytes on the RX 7900 XTX).
+- **16-bit formats.** With quadratic lookup, no network passed all four short texts in either 16-bit format.
+  [Mixed-precision tests](sha256/experiments/precision_probe.py) identified the position lookup and the limb-sum step
+  units; embedding, readout, residual updates and sums of mixed-head outputs stayed in float64 in those tests.
+  With binary lookup, K = 4, 2 and 1 passed in float16, and K = 1 in bfloat16, as predicted: four short texts per
+  configuration, then ten messages of 1,000 to 1,975 bytes per configuration on the RX 7900 XTX (40/40 runs).
 - **Longer messages.** One call hashes at most 1,975 bytes. A streaming variant
   ([`sha256/limbs/k8_st/`](sha256/limbs/k8_st/)) hashes chunk by chunk: its output, the chaining value as 64 hex
   digits, is the start of its next input. The host loop only cuts the data into chunks and counts the bits. In fused
@@ -170,7 +173,7 @@ as passed only if all 12 runs give the right digest.
   65 of 65 correct for the original in float64, K = 8 in float64 and fused float32, K = 8 with binary lookup and the
   streaming variant (the original in float32, a control, 0 of 65). LongMsg, the 19 of 64 messages that fit one call
   (up to 1,945 bytes): 19 of 19 for the original in float64 and for the binary lookup; K = 8 in fused float32 16 of 19,
-  wrong from 1,747 bytes on, as its 1,665-byte limit predicts. Streamed, all 64 of 64 LongMsg messages, up to
+  wrong at 1,747, 1,846 and 1,945 bytes, consistent with the random-message tests. Streamed, all 64 of 64 LongMsg messages, up to
   6,400 bytes. The Monte Carlo test was not run. NIST says such use does not replace a CAVP validation; it is an
   informal check.
 - **ONNX files** ([`onnx/`](onnx/)): one self-contained file per network (weights, tokenizer, loop and readout), 414
@@ -178,8 +181,9 @@ as passed only if all 12 runs give the right digest.
   formats on ONNX Runtime's CPU path; its GPU paths are untested. The original network is not portable even in
   float64 (wrong on 8 of 119 with default threading), so its export lies apart in `onnx/research_only/`, marked as
   not for use.
-- **An audit of LoopedWSP's own networks** ([`audit/`](audit/), one input per network): 13 of 14 stay exact under
-  reordering, dense obfuscation and float32; clrs_mst_prim fails in float32.
+- **An audit of LoopedWSP's own networks** ([`audit/`](audit/), one input per network): [13 of 14](audit/results.json)
+  reproduced their own float64 output in the reordering, dense obfuscation and float32 tests. `clrs_mst_prim` did
+  not reproduce its output in float32.
 - **An interpretability benchmark** ([`benchmark/`](benchmark/)): the K = 8 network at four levels of concealment,
   from readable to densely rotated with decoys, each with a complete answer key. No interpretability method has
   been evaluated on it yet.
@@ -199,7 +203,11 @@ as passed only if all 12 runs give the right digest.
 
 To our knowledge, this repository holds the first looped (weight-shared) transformer that has been built and run to
 compute SHA-256 bit-exactly. The paper's related-work section discusses these and further works (Domunco et al.,
-Qwencoin, and recent work on the precision of written programs) and says how the claim was searched for.
+Qwencoin, and recent work on the precision of written programs). Three surveys document the search:
+[27 November](paper/literature_survey_2026-11-27.txt), [28 November](paper/literature_survey_2026-11-28.txt) and
+[30 November](paper/literature_survey_2026-11-30.txt). Prior work reports format and kernel dependence; what the
+surveys did not find were measurements of noise tolerance, robustness to dense changes of basis, failures under
+reordering, or a limb-width parameter that trades depth for numerical headroom in a written program.
 
 ## Acknowledgements
 
@@ -232,7 +240,7 @@ You need Python 3 and numpy; torch is optional, for the GPU backends. To watch t
 | [`sha256/batch/`](sha256/batch/) | Throughput against conventional SHA-256 on CPU and GPU |
 | [`onnx/`](onnx/) | The networks as self-contained ONNX files, with exporter, checks and examples (Python, Node.js) |
 | [`docs/html/`](docs/html/) | Interactive visualisation: open `index.html` and follow SHA-256 from the digest down to a single ReLU unit |
-| [`paper/`](paper/) | The paper (LaTeX), its literature notes and the novelty survey |
+| [`paper/`](paper/) | The paper (LaTeX), its literature notes and the three novelty surveys |
 | [`audit/`](audit/) | The robustness tests applied to LoopedWSP's networks |
 | [`benchmark/`](benchmark/) | Interpretability benchmark, levels L0–L3, with answer keys |
 | [`evidence/`](evidence/) | Raw data, environment, dated test protocols and checksums |
