@@ -66,7 +66,8 @@ order, survives a dense random change of basis, and is exact in float32 (with a 
 1{,}665 bytes). Two components still rule out 16-bit formats: a quadratic position lookup and step units needing about
 $\K + 6.5$ significant bits. A binary lookup makes $\K \le 4$ exact in float16 and $\K = 1$ in bfloat16 on the messages
 tested (up to 1{,}975 bytes), as predicted beforehand, and $\K = 8$ in fused float32 also on long messages. For small
-$\K$ the noise tolerance saturates; two fixes each gain about a decade (decade grid, 12 runs per level). Of 14 networks
+$\K$ the noise tolerance saturates; a two-sided clear gains up to a decade, re-quantisation one more (40 runs
+per level where checked). Of 14 networks
 published with Looped Weight-Space Programming, 13 are robust under the same tests: such fragility is not typical of
 written networks. To our knowledge, ours is also the first looped (weight-shared) transformer built and run to compute
 SHA-256 bit-exactly.
@@ -112,9 +113,10 @@ bit-exactly (\cref{sec:related}).
         binary position codes \citep{giannou2023looped}; an anonymous submission reports the same remedy for the
         precision demand of lookups in compiled programs \citep{anon2026precisionaudits}. This makes the network
         exact in float16 ($\K \le 4$) and bfloat16 ($\K = 1$) on the messages tested (up to 1{,}975 bytes), as a
-        precision bound had predicted beforehand. A two-sided clear gains about one decade of
-        activation-noise tolerance for $\K \le 2$, and re-quantising the constant indicators about one more; both
-        are measured on a decade grid with 12 runs per level (\cref{sec:protocol}).
+        precision bound had predicted beforehand. A two-sided clear gains up to one decade of noise tolerance
+        (activation noise at $\K = 1$; about half a decade or less where we measured failure rates), and
+        re-quantising the constant indicators one more decade of activation noise, confirmed with 40 runs per level
+        at $\K = 8$ and $\K = 1$ (\cref{sec:rates}).
   \item \textbf{An audit} of the 14 networks published with Looped Weight-Space Programming under the same tests
         (\cref{sec:audit}).
   \item \textbf{The instrument: a looped transformer that computes SHA-256} (\cref{sec:construction}). Every
@@ -436,7 +438,8 @@ The noise tests run set R with 3 seeds, so 12 runs per level, and report the lar
 correct. This criterion is coarse. It resolves a tolerance to one decade at best, a single failing run moves it by a
 whole decade, and with 12 runs a difference of one or two runs between two networks is within chance. The tables
 therefore also give the fraction of correct runs one decade higher; where a comparison rests on few runs we say so.
-Failure rates on a finer grid with more seeds were not measured (\cref{sec:future}).
+For $\K = 8$ and six further pairs we also measured failure rates on a half-decade grid with 40 runs per level
+(\cref{sec:rates}); the other networks rest on the 12 runs.
 
 % ===============================================================================================================
 \section{The straightforward construction is exact, but fragile}\label{sec:original}
@@ -866,12 +869,15 @@ $\K = 1$ & $\sci{-7}$ (0/12) & $\sci{-6}$ (0/12) & $\sci{-6}$ (6/12) & $\sci{-6}
 
 The fix works as far as the leftovers are concerned, but it buys only about one decade:
 \begin{itemize}
-  \item activation noise: one decade for $\K = 2$ and $\K = 1$, and $\K = 1$ is no longer worse than $\K = 2$
-        (12/12 at $\sigma = \sci{-6}$, against 0/12 before). At $\K = 8$ nothing changes, which is consistent with
-        its limit being the precision of the step units rather than accumulated leftovers;
-  \item weight noise: one decade for $\K = 8$ (at $\varepsilon = \sci{-9}$, 12/12 against 5/12 before), none for
-        $\K = 2$ and $\K = 1$. At $\K = 4$ the level also moves by one decade, but on a single run (at
-        $\varepsilon = \sci{-7}$, 12/12 against 11/12 before), which 12 runs cannot tell from no change;
+  \item activation noise: one decade for $\K = 1$, and $\K = 1$ is no longer worse than $\K = 2$
+        (12/12 at $\sigma = \sci{-6}$, against 0/12 before). For $\K = 2$ the threshold also moves by one decade,
+        but with 40 runs per level the gain is less than half a decade (\cref{sec:rates}). At $\K = 8$ nothing
+        changes, which is consistent with its limit being the precision of the step units rather than accumulated
+        leftovers;
+  \item weight noise: one decade for $\K = 8$ on the threshold (at $\varepsilon = \sci{-9}$, 12/12 against 5/12
+        before), between half a decade and one with 40 runs per level; none for $\K = 2$ and $\K = 1$. At $\K = 4$
+        the threshold moves by one decade on a single run (at $\varepsilon = \sci{-7}$, 12/12 against 11/12
+        before); 40 runs per level show a real gain of about half a decade (\cref{sec:rates});
   \item activation-noise tolerance now levels off at $\sci{-6}$ for $\K \le 2$, with every run wrong at
         $\sigma = \sci{-5}$; weight-noise tolerance stays at $\sci{-6}$. A second limit takes over there.
 \end{itemize}
@@ -950,6 +956,58 @@ large constants such as the gate $G$ or the score of the position lookup; we hav
 The argmax that Qwencoin \citep{qwencoin2026} applies after every generated token re-quantises the whole state at every
 step, which is consistent with its reported exactness in bfloat16; we have not tested this.
 
+\subsection{Failure rates}\label{sec:rates}
+The thresholds above rest on 12 runs per level on a decade grid (\cref{sec:protocol}). For the three variants of
+$\K = 8$ under both kinds of noise, and for six further pairs whose comparison rested on few runs, we repeated the
+noise tests on a half-decade grid with 10 seeds instead of 3, so 40 runs per level (set R $\times$ 10 seeds), from
+one decade below the old threshold up to the first level with no correct run (\cref{tab:rates}). The first three
+seeds are the old runs: at every decade level they reproduce the earlier counts exactly. The other networks
+(the rest of $\K = 4, 2, 1$, $\K = 16$, $\K = 32$ and the original) were not repeated.
+
+\begin{table}[t]
+\centering
+\caption{Failure rates on a half-decade grid, 40 runs per level (set R $\times$ 10 seeds). ``12/12 up to'': the
+threshold from 3 seeds on the decade grid; ``40/40 up to'': the largest level at which all 40 runs are correct
+(95\,\% Wilson interval of the rate there: $[0.91, 1]$); then the correct runs out of 40 at each following half
+decade, up to the first level with none. Source: \code{sha256/\allowbreak experiments/\allowbreak failure\_rates/}.}
+\label{tab:rates}
+\begin{tabular}{llccl}
+\toprule
+Network & Noise & 12/12 up to & 40/40 up to & then, per half decade \\
+\midrule
+$\K = 8$ & activation & $\sci{-8}$ & $\sci{-8}$ & 38, 26, 0 \\
+$\K = 8$, two-sided & activation & $\sci{-8}$ & $\sci{-7.5}$ & 26, 1, 0 \\
+$\K = 8$, + re-quantised & activation & $\sci{-7}$ & $\sci{-6.5}$ & 26, 0 \\
+$\K = 8$ & weight & $\sci{-10}$ & $\sci{-10}$ & 39, 14, 6, 0 \\
+$\K = 8$, two-sided & weight & $\sci{-9}$ & $\sci{-9}$ & 33, 3, 0 \\
+$\K = 8$, + re-quantised & weight & $\sci{-9}$ & $\sci{-9}$ & 33, 3, 0 \\
+\midrule
+$\K = 4$ & weight & $\sci{-8}$ & $\sci{-7.5}$ & 32, 5, 0 \\
+$\K = 4$, two-sided & weight & $\sci{-7}$ & $\sci{-7}$ & 33, 13, 0 \\
+$\K = 2$ & activation & $\sci{-7}$ & $\sci{-7}$ & 34, 29, 0 \\
+$\K = 2$, two-sided & activation & $\sci{-6}$ & $\sci{-6.5}$ & 39, 2, 0 \\
+$\K = 1$, two-sided & activation & $\sci{-6}$ & $\sci{-6}$ & 20, 0 \\
+$\K = 1$, + re-quantised & activation & $\sci{-6}$ & $\sci{-5.5}$ & 38, 32, 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+What the rates change:
+\begin{itemize}
+  \item \textbf{Re-quantisation gains one decade of activation noise, confirmed.} At $\K = 8$ the failure curve
+        moves up by one decade (26 of 40 correct at $\sigma = \sci{-7}$ with the two-sided clear, 26 of 40 at
+        $\sci{-6}$ with re-quantisation); at $\K = 1$ by about one (20 of 40 at $\sci{-5.5}$ before, 38 of 40 at
+        $\sci{-5}$ and 32 of 40 at $\sci{-4.5}$ after), the gain the 12/12 criterion hid. Weight noise is unchanged
+        at $\K = 8$, run for run.
+  \item \textbf{The two-sided clear gains less than a decade where we could check it.} Weight noise: about half a
+        decade at $\K = 4$ (40 against 32 of 40 at $\varepsilon = \sci{-7}$, then 33 of 40 at $\sci{-6.5}$), so the
+        gain that rested on one run is real but small; between half a decade and one at $\K = 8$ (40 against 14
+        of 40 at $\sci{-9}$, 33 against 6 at $\sci{-8.5}$). Activation noise at $\K = 2$: less than half a decade
+        (39 against 29 of 40 at $\sigma = \sci{-6}$; at $\sci{-5.5}$ both fail, 2 and 0 of 40), not the decade
+        the thresholds suggested. At $\K = 8$ none, as before. Its activation-noise gain at $\K = 1$ (0/12 to 12/12 at
+        $\sci{-6}$) was not repeated.
+\end{itemize}
+
 % ===============================================================================================================
 \section{An audit of other written networks}\label{sec:audit}
 % ===============================================================================================================
@@ -1007,9 +1065,8 @@ verifiable inference (both proposed).
         bound of $\K + 6.5$ significant bits; kernels that also accumulate in 16 bits. Streaming
         (\cref{sec:stream}) with the binary lookup and $\K \le 4$ would carry 16-bit exactness beyond 1{,}975 bytes;
         not built.
-  \item \textbf{Failure rates instead of thresholds.} Repeat the noise tests on a finer grid with more seeds and
-        more texts, and report the failure rate at each level with a confidence interval; the gains of one decade
-        reported here rest on 12 runs per level (\cref{sec:protocol}).
+  \item \textbf{Failure rates for every network.} Extend the failure rates of \cref{sec:rates} ($\K = 8$ and
+        six further pairs) to the other networks and to more and longer texts.
   \item \textbf{An analytic tolerance.} Derive the noise tolerance as a function of $\K$ and compare it with
         \cref{tab:dial}; derive the length at which the quadratic lookup first fails in a fused float32 kernel
         (1{,}666 bytes measured, \cref{sec:limbs}).
@@ -1034,7 +1091,8 @@ verifiable inference (both proposed).
 \begin{itemize}
   \item All measurements come from one machine. Robustness thresholds rest on the 4 short texts of set R (at most 3
         blocks) and 3 seeds, on a decade grid: they are resolved to one decade at best, and differences of one or two
-        runs in twelve are not significant (\cref{sec:protocol}). Longer messages run more loops and are expected to
+        runs in twelve are not significant (\cref{sec:protocol}); failure rates with 40 runs per level exist
+        only for $\K = 8$ and six further pairs (\cref{sec:rates}). Longer messages run more loops and are expected to
         have tighter noise thresholds. The
         16-bit analysis rests on the 4 short texts of set L, and its long-message results on 10 messages per cell;
         the audit on one input per network.
@@ -1086,10 +1144,11 @@ them into design targets. The third activation-noise plateau has no single cause
 not analysed. The fixes we have built work as predicted: a binary position
 lookup makes the network exact in float16 and, at $\K = 1$, in bfloat16, on the messages tested up to 1{,}975
 bytes, and lifts the
-length limit of fused float32; a two-sided clear removes the accumulated leftovers and gains about one decade of
-activation-noise tolerance for $\K \le 2$, and re-quantising the constant indicators and the phase counter gains
-about one more, both on a decade grid with 12 runs per level. Neither moves the weight-noise plateau; that plateau, a
-smaller gate, and failure rates on a finer grid are next.
+length limit of fused float32; a two-sided clear removes the accumulated leftovers and gains up to one decade of
+noise tolerance (at $\K = 1$; half a decade or less at $\K = 2$ and $\K = 4$ with 40 runs per level), and
+re-quantising the constant indicators and the phase counter gains one more decade of activation noise, confirmed with
+40 runs per level at $\K = 8$ and $\K = 1$. Neither moves the weight-noise plateau; that plateau, a smaller gate, and
+failure rates for the other networks are next.
 
 \paragraph{Reproducibility.} Code, networks, raw results, logs and checksums are in the accompanying repository,
 \url{https://github.com/fischerf/looped-sha256-transformer}; the LoopedWSP runner is included as the git submodule
@@ -1176,8 +1235,9 @@ NIST Monte Carlo test & not done \\
 Causes of the 16-bit failure (position lookup, step units) & measured, set L per $\K$ \\
 Cause of the activation-noise plateau (one-sided clear) & measured ($\K = 1$; residue for $\K = 8, 2, 1$) \\
 Two-sided clear: correctness and residue & measured \\
-Two-sided clear: noise tolerance (one decade more activation noise for $\K \le 2$ and weight noise for $\K = 8$; a
-  second plateau at $\sci{-6}$) & measured, set R $\times$ 3 seeds, decade grid \\
+Two-sided clear: noise tolerance (one decade more activation noise at $\K = 1$; with 40 runs per level less than
+  half a decade at $\K = 2$, half a decade to one of weight noise at $\K = 8$ and $\K = 4$; a second plateau at
+  $\sci{-6}$) & measured, set R $\times$ 3 seeds, decade grid; failure rates for 4 pairs \\
 Cause of the second plateau (constant indicators, phase counter) & measured ($\K = 2$, set R $\times$ 3 seeds) \\
 Binary position lookup: $\K \le 4$ exact in float16, $\K = 1$ in bfloat16 & measured, set L \\
 Binary position lookup on long messages & measured: 600 bytes (CPU, both GPUs); 1{,}000--1{,}975 bytes (RX
@@ -1185,7 +1245,10 @@ Binary position lookup on long messages & measured: 600 bytes (CPU, both GPUs); 
 16-bit matrix products sum in float32 (CPU and both GPUs) & measured, 1 product \\
 Re-quantising indicators and phase counter: correctness (7 texts, float64 and float32) & measured \\
 Re-quantisation: noise tolerance (one more decade of activation noise for $\K \ge 2$, 11 of 12 runs at $\K = 1$;
-  weight noise unchanged) & measured, set R $\times$ 3 seeds, decade grid \\
+  weight noise unchanged) & measured, set R $\times$ 3 seeds, decade grid; failure rates at $\K = 8$ and $\K = 1$
+  confirm one decade \\
+Failure rates, half-decade grid, 40 runs per level & measured for $\K = 8$ (3 variants, 2 noise kinds) and 6
+  further pairs; the other networks not repeated \\
 Third activation-noise plateau: no single group; constant indicators within one loop & measured ($\K = 2$,
   $\sigma = \sci{-4}$, set R $\times$ 3 seeds); mechanism not tested \\
 Dense weight noise on every entry ($\K = 8$ and L2: additive, $\times$ RMS, multiplicative) & measured, set R

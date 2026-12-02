@@ -12,3 +12,4 @@ sha256/experiments/random_messages/** -text
 sha256/experiments/stream/** -text
 sha256/limbs/stream_tokenizer.py -text
 sha256/experiments/nist/** -text
+sha256/experiments/failure_rates/** -text

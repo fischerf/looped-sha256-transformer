@@ -147,9 +147,12 @@ as passed only if all 12 runs give the right digest.
   that fetches the message bytes; a binary position lookup (`build_limbs.py --bin-pos`) removes the limit (21 of 21
   messages up to 1,975 bytes).
 - **Both tolerances level off:** activation noise at 10⁻⁷ from K = 4 on, weight noise at 10⁻⁶ from K = 2 on. The
-  paper finds the cause for activation noise and two fixes, a two-sided clear and a re-quantisation step, each of
-  which gains about one decade of activation-noise tolerance for some limb widths. These tolerances are coarse: 12
-  runs per level on a decade grid.
+  paper finds the cause for activation noise and two fixes, a two-sided clear and a re-quantisation step. The
+  thresholds rest on 12 runs per level on a decade grid. Failure rates with 40 runs per level on a half-decade grid
+  (K = 8 and six further pairs, [`sha256/experiments/failure_rates/`](sha256/experiments/failure_rates/)) confirm
+  one decade of activation noise for re-quantisation at K = 8 and K = 1; the two-sided clear gains less where they
+  were measured (half a decade of weight noise at K = 4, half to one at K = 8, less than half a decade of activation
+  noise at K = 2, none at K = 8).
 
 ### More results, in brief
 

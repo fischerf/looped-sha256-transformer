@@ -12,7 +12,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "evidence", "SHA256SUMS")
 PATTERNS = (("sha256", (".npz", "network.json", "dims.json", "tokenizer.py")),
             ("sha256/experiments", (".json",)), ("sha256/experiments/random_messages", ("",)),
-            ("sha256/experiments/stream", ("",)), ("sha256/experiments/nist", ("",)),
+            ("sha256/experiments/stream", ("",)), ("sha256/experiments/nist", ("",)), ("sha256/experiments/failure_rates", ("",)),
             ("evidence/raw", ("",)), ("evidence/tests", ("",)),
             ("evidence/environment", ("",)), ("audit", (".json",)),
             ("onnx/models", (".onnx",)), ("onnx/research_only", (".onnx",)), ("onnx/results", ("",)))

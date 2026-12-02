@@ -1,0 +1,104 @@
+
+k4  D_weight_noise   (robustness.py: 12/12 up to 1e-8)
+   1.00e-09  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-09  40/40  [0.91, 1.00]
+   1.00e-08  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-08  40/40  [0.91, 1.00]
+   1.00e-07  32/40  [0.65, 0.90]   seeds 0-2: 11/12, robustness.py: 11/12
+   3.16e-07   5/40  [0.05, 0.26]
+   1.00e-06   0/40  [0.00, 0.09]   seeds 0-2: 0/12, robustness.py: 0/12
+
+k4_ts  D_weight_noise   (robustness.py: 12/12 up to 1e-7)
+   1.00e-08  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-08  40/40  [0.91, 1.00]
+   1.00e-07  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-07  33/40  [0.68, 0.91]
+   1.00e-06  13/40  [0.20, 0.48]   seeds 0-2: 2/12, robustness.py: 2/12
+   3.16e-06   0/40  [0.00, 0.09]
+
+k1_ts  A_activation_noise   (robustness.py: 12/12 up to 1e-6)
+   1.00e-07  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-07  40/40  [0.91, 1.00]
+   1.00e-06  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-06  20/40  [0.35, 0.65]
+   1.00e-05   0/40  [0.00, 0.09]   seeds 0-2: 0/12, robustness.py: 0/12
+
+k1_ts_rq  A_activation_noise   (robustness.py: 12/12 up to 1e-6)
+   1.00e-07  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-07  40/40  [0.91, 1.00]
+   1.00e-06  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-06  40/40  [0.91, 1.00]
+   1.00e-05  38/40  [0.83, 0.99]   seeds 0-2: 11/12, robustness.py: 11/12
+   3.16e-05  32/40  [0.65, 0.90]
+   1.00e-04   0/40  [0.00, 0.09]   seeds 0-2: 0/12, robustness.py: 0/12
+
+k2  A_activation_noise   (robustness.py: 12/12 up to 1e-7)
+   1.00e-08  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-08  40/40  [0.91, 1.00]
+   1.00e-07  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-07  34/40  [0.71, 0.93]
+   1.00e-06  29/40  [0.57, 0.84]   seeds 0-2: 8/12, robustness.py: 8/12
+   3.16e-06   0/40  [0.00, 0.09]
+
+k2_ts  A_activation_noise   (robustness.py: 12/12 up to 1e-6)
+   1.00e-07  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-07  40/40  [0.91, 1.00]
+   1.00e-06  39/40  [0.87, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-06   2/40  [0.01, 0.17]
+   1.00e-05   0/40  [0.00, 0.09]   seeds 0-2: 0/12, robustness.py: 0/12
+
+k8  A_activation_noise   (robustness.py: 12/12 up to 1e-8)
+   1.00e-09  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-09  40/40  [0.91, 1.00]
+   1.00e-08  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-08  38/40  [0.83, 0.99]
+   1.00e-07  26/40  [0.50, 0.78]   seeds 0-2: 7/12, robustness.py: 7/12
+   3.16e-07   0/40  [0.00, 0.09]
+
+k8  D_weight_noise   (robustness.py: 12/12 up to 1e-10)
+   1.00e-11  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-11  40/40  [0.91, 1.00]
+   1.00e-10  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-10  39/40  [0.87, 1.00]
+   1.00e-09  14/40  [0.22, 0.50]   seeds 0-2: 5/12, robustness.py: 5/12
+   3.16e-09   6/40  [0.07, 0.29]
+   1.00e-08   0/40  [0.00, 0.09]   seeds 0-2: 0/12, robustness.py: 0/12
+
+k8_ts  A_activation_noise   (robustness.py: 12/12 up to 1e-8)
+   1.00e-09  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-09  40/40  [0.91, 1.00]
+   1.00e-08  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-08  40/40  [0.91, 1.00]
+   1.00e-07  26/40  [0.50, 0.78]   seeds 0-2: 7/12, robustness.py: 7/12
+   3.16e-07   1/40  [0.00, 0.13]
+   1.00e-06   0/40  [0.00, 0.09]   seeds 0-2: 0/12, robustness.py: 0/12
+
+k8_ts  D_weight_noise   (robustness.py: 12/12 up to 1e-9)
+   1.00e-10  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-10  40/40  [0.91, 1.00]
+   1.00e-09  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-09  33/40  [0.68, 0.91]
+   1.00e-08   3/40  [0.03, 0.20]   seeds 0-2: 3/12, robustness.py: 3/12
+   3.16e-08   0/40  [0.00, 0.09]
+
+k8_ts_rq  A_activation_noise   (robustness.py: 12/12 up to 1e-7)
+   1.00e-08  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-08  40/40  [0.91, 1.00]
+   1.00e-07  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-07  40/40  [0.91, 1.00]
+   1.00e-06  26/40  [0.50, 0.78]   seeds 0-2: 10/12, robustness.py: 10/12
+   3.16e-06   0/40  [0.00, 0.09]
+
+k8_ts_rq  D_weight_noise   (robustness.py: 12/12 up to 1e-9)
+   1.00e-10  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-10  40/40  [0.91, 1.00]
+   1.00e-09  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-09  33/40  [0.68, 0.91]
+   1.00e-08   3/40  [0.03, 0.20]   seeds 0-2: 3/12, robustness.py: 3/12
+   3.16e-08   0/40  [0.00, 0.09]
+
+k4  A_activation_noise   (robustness.py: 12/12 up to 1e-7)
+   1.00e-08  40/40  [0.91, 1.00]   seeds 0-2: 12/12, robustness.py: 12/12
+   3.16e-08  40/40  [0.91, 1.00]
+
+13 of 28 network / noise pairs have data; 0 mismatches with robustness.py
