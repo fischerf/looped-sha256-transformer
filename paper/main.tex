@@ -351,8 +351,8 @@ Nonzero weights & 22{,}079 & 22{,}342 & 22{,}982 & 24{,}286 & 26{,}990 & 32{,}78
 
 \paragraph{Verification.} Every result is compared with \code{hashlib.sha256} (\cref{tab:verified}). We also ran
 NIST's test vectors for SHA-256 \citep{nist_cavp_shs}: all 65 messages of the ShortMsg file (0 to 64 bytes) and the
-LongMsg messages that fit into one call (19 of 64, 163 to 1{,}945 bytes; the streaming variant of \cref{sec:stream}
-also takes longer ones), compared with the digests NIST lists. NIST states that such use ``does not replace validation
+LongMsg messages that fit into one call (19 of 64, 163 to 1{,}945 bytes), and with the streaming variant of
+\cref{sec:stream} all 64 LongMsg messages (163 to 6{,}400 bytes), compared with the digests NIST lists. NIST states that such use ``does not replace validation
 obtained through the CAVP''; it is an informal check. Its Monte Carlo test, 100{,}000 chained hashes, was not run.
 
 \begin{table}[t]
@@ -379,13 +379,13 @@ Binary lookup in 16 bits ($\K \le 4$ float16, $\K = 1$ bfloat16), one message of
 The same cells, 10 messages each of 1{,}000--1{,}975 bytes (RX 7900 XTX) & 40 / 40 \\
 Two-sided and re-quantised variants $\K = 8, 4, 2, 1$: 7 texts in float64 and float32 & 7 / 7 each \\
 \midrule
-NIST ShortMsg (0--64 bytes) / LongMsg in one call (163--1{,}945 bytes), RTX 3060: & \\
+NIST ShortMsg (0--64 bytes) / LongMsg (in one call: 163--1{,}945 bytes), RTX 3060: & \\
 \quad original, float64 & 65 / 65; 19 / 19 \\
 \quad original, float32 (control) & \textbf{0 / 65}; -- \\
 \quad $\K = 8$, float64 & 65 / 65; -- \\
 \quad $\K = 8$, fused float32 & 65 / 65; \textbf{16 / 19} \\
 \quad $\K = 8$ with binary lookup, fused float32 & 65 / 65; 19 / 19 \\
-\quad streaming variant, fused float32, 4 blocks per call (LongMsg up to 2{,}143 bytes) & 65 / 65; 21 / 21 \\
+\quad streaming variant, fused float32, 4 blocks per call (all of LongMsg, 163--6{,}400 bytes) & 65 / 65; 64 / 64 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -630,7 +630,8 @@ call holds at most its chunk and the 73 workspace tokens, so the position lookup
 however long the message is. \Cref{tab:stream} shows the measurements on random messages (the same generator as
 above). In fused float32, the whole message in one call fails at 1{,}694 and 1{,}975 bytes, as $\K = 8$ does from
 1{,}666 bytes on; streamed, every
-message is correct, up to 100{,}000 bytes. On the RTX 3060 a call takes about 2.2\,s for one block and 8.8\,s for
+message is correct, up to 100{,}000 bytes, and so are all 64 of NIST's LongMsg vectors, up to 6{,}400 bytes
+(\cref{tab:verified}). On the RTX 3060 a call takes about 2.2\,s for one block and 8.8\,s for
 eight blocks, so the time grows linearly with the length.
 
 The variant is also exported to ONNX with the same exporter (inputs: the digits of the state and of the count, and the
@@ -1046,8 +1047,8 @@ verifiable inference (both proposed).
         samples (13 lengths in float64; 138 and 20 random messages in fused float32). The streaming variant was tested on one random message per length, at 23 lengths up to
         100{,}000 bytes, with 1, 2, 4 and 8 blocks per call; its ONNX export only on ONNX Runtime's CPU path, at
         21 lengths up to 100{,}000 bytes. Of NIST's test vectors, the LongMsg messages longer than one call
-        (45 of 64, from 2{,}044 bytes on) were run only with the streaming variant and only up to 2{,}143 bytes, and
-        the Monte Carlo test was not run; NIST's vectors are an informal check, not a CAVP validation. A component-wise margin
+        (45 of 64, 2{,}044 to 6{,}400 bytes) were run only with the streaming variant, $\K = 8$ in float64 ran
+        only ShortMsg, and the Monte Carlo test was not run; NIST's vectors are an informal check, not a CAVP validation. A component-wise margin
         argument and tests from
         random internal states are proposed, not done.
   \item All results concern weights written by formula. They say nothing about trained networks, whose weights and
@@ -1170,8 +1171,8 @@ Random messages over every length in fused float32 ($\K = 8$, with and without b
 Random messages over every length in float64, original network & measured, 1{,}976 messages \\
 Random messages in float64, $\K = 8$ with and without binary lookup & measured, 13 lengths each \\
 NIST test vectors: ShortMsg and the LongMsg messages that fit one call (original, $\K = 8$, binary lookup,
-  streaming) & measured, 65 + 19 per network (streaming: 65 + 21; $\K = 8$ float64: ShortMsg only) \\
-NIST LongMsg beyond 2{,}143 bytes (streaming); NIST Monte Carlo test & not done \\
+  streaming) & measured, 65 + 19 per network (streaming: 65 + 64; $\K = 8$ float64: ShortMsg only) \\
+NIST Monte Carlo test & not done \\
 Causes of the 16-bit failure (position lookup, step units) & measured, set L per $\K$ \\
 Cause of the activation-noise plateau (one-sided clear) & measured ($\K = 1$; residue for $\K = 8, 2, 1$) \\
 Two-sided clear: correctness and residue & measured \\
