@@ -1099,7 +1099,9 @@ verifiable inference (both proposed).
   \item \textbf{A stronger argument for correctness.} Thousands of random messages; per-round tests from random
         internal states against a reference trace; and a component-wise margin argument. For each possible integer
         limb sum and carry, compare the distance to the wrong bit decision with a bound on both the contribution
-        of out-of-limb tokens to the softmax average and the accumulated rounding error.
+        of out-of-limb tokens to the softmax average and the accumulated rounding error. Such an argument uses the
+        written weights, not input--output examples, which cannot certify exactness in general
+        \citep{backdeluca2026certification}.
   \item \textbf{Weight noise as a defence.} \citet{draguns2024backdoors} hide a SHA-256 trigger with weight noise and
         name weight noise as a possible defence. Our measurements show that the noise on the nonzero weights that a
         circuit survives can be set by design, from below $\sci{-16}$ (original) to $\sci{-6}$ ($\K = 2$ and
@@ -1132,8 +1134,13 @@ verifiable inference (both proposed).
         100{,}000 bytes, with 1, 2, 4 and 8 blocks per call; its ONNX export only on ONNX Runtime's CPU path, at
         21 lengths up to 100{,}000 bytes. Of NIST's test vectors, the LongMsg messages longer than one call
         (45 of 64, 2{,}044 to 6{,}400 bytes) were run only with the streaming variant, $\K = 8$ in float64 ran
-        only ShortMsg, and the Monte Carlo test was not run; NIST's vectors are an informal check, not a CAVP validation. A component-wise margin
-        argument and tests from
+        only ShortMsg, and the Monte Carlo test was not run; NIST's vectors are an informal check, not a CAVP validation.
+        More input--output tests cannot close this gap in general: \citet{backdeluca2026certification} prove that
+        for log-precision transformers with averaging hard attention, one more attention head and six residual
+        coordinates allow, around every target, $2^t$ networks that each differ from it on a different block of
+        inputs, so that certifying the target from examples needs at least $2^t$ of them. The 1{,}666-byte boundary
+        of fused float32 is a practical reminder: every shorter message tested was correct. A component-wise margin
+        argument, which rests on the construction rather than on examples, and tests from
         random internal states are proposed, not done.
   \item All results concern weights written by formula. They say nothing about trained networks, whose weights and
         activations are distributed differently and which compute approximately; whether training keeps or finds

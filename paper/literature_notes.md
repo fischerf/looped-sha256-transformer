@@ -363,6 +363,29 @@ model cards, READMEs, a technical report on GitHub or an OpenReview abstract; ea
   47 neural networks computes SHA-256, verified against hashlib". Its README and file tree contain no such
   pipeline; what is there is LLM prompting and a trained XOR model. Do not cite.
 
+## Certification from examples (read on 2026-12-03)
+
+- Back de Luca and Fountoulakis (arXiv 2605.22964v2, 2026-11-10; cs.LG; arXiv comment "NeurIPS 2026. 31 pages, 2
+  figures"; proceedings not checked), *Certification from Examples is Hard for Circuits and Transformers under
+  Minimal Overparametrization*. Sections 1–6 read from the arXiv PDF (pdftotext); appendices not read.
+  - Question: the smallest set of labeled input–output examples that certifies that a hypothesis equals the target
+    within a class (teaching-set notion). Disjoint-disagreement principle (Prop. 4.1): 2^t "deceivers" that each
+    differ from the target on a different "trigger block" force a certificate of at least 2^t examples.
+  - Threshold circuits (Thm. 4.1): depth d ≥ 2, one extra gate gives cert ≥ 2^t for every target. Transformers
+    (Thm. 4.2): log-precision transformers with averaging hard attention (AHAT); "one extra attention head and six
+    auxiliary residual coordinates already makes certification hard", without more layers. Approximate certification
+    (Prop. 4.2): polynomially many allowed mistakes still need exponential certificates.
+  - Experiments: binary-addition recognition. 150 trained encoder-only transformers per n ∈ {8, 10, 12}; 1, 10 and 44
+    of them have held-out errors after passing training and validation checks; at n = 10 uniform sampling "requires
+    3,010,601 examples to reach a 95% probability of detecting all ten".
+  - Ways out they name: active certification with a trusted verifier, and "access to intermediate computations".
+  - For us: the formal reason why our tests (over 3,000 messages) cannot prove correctness; the deceiver (an extra
+    head that detects a block of inputs and overrides the output) has the structure of a backdoor trigger as in
+    Draguns et al.; our networks are written, so a proof can use the construction (the margin argument in Future
+    work). They do not study numerical precision (fixed log precision is assumed). Cited in Limitations and Future
+    work (`backdeluca2026certification`). Not a competitor for the novelty claim: they construct no network for a
+    concrete algorithm beyond a two-gate addition recognizer.
+
 ## Novelty survey (2026-11-30)
 
 The survey of 2026-11-27 was repeated before publication and extended to Hugging Face, GitHub and OpenReview
