@@ -4,6 +4,11 @@ Copyright 2026 Florian Fischer. All rights reserved.
 No license has been granted yet; the license is still to be decided. Until then, no permission to copy, modify or
 redistribute this work is given beyond what the law allows.
 
+The paper in paper/ is also distributed on arXiv (arXiv:XXXX.XXXXX) under the arXiv.org perpetual, non-exclusive
+license. That license lets arXiv distribute the paper; it grants no rights to anyone else. Otherwise the paper is
+covered by the copyright statement above. The license of the paper and the license of the code may be decided
+separately.
+
 This repository builds on Looped Weight-Space Programming (Elsayed, Heakl, Shaker, Khan, Khan and Claude Opus 5.5,
 MBZUAI, 2026; https://github.com/mbzuai-oryx/LoopedWSP), released under the MIT license. That project is not copied
 into this repository. It is referenced as the git submodule external/LoopedWSP and keeps its own license.

@@ -249,5 +249,8 @@ You need Python 3 and numpy; torch is optional, for the GPU backends. To watch t
 ## License
 
 © 2026 [Florian Fischer](https://fischerf.github.io/). All rights reserved: no license has been granted yet, and the
-license is still to be decided (see [`NOTICE`](NOTICE)). To cite this repository, see [`CITATION.cff`](CITATION.cff).
+license is still to be decided (see [`NOTICE`](NOTICE)). The paper in [`paper/`](paper/) is also distributed on arXiv
+(arXiv:XXXX.XXXXX) under the arXiv.org perpetual, non-exclusive license, which lets arXiv distribute it and grants no
+rights to anyone else; the licenses of the paper and of the code may be decided separately. To cite this repository,
+see [`CITATION.cff`](CITATION.cff).
 The submodule `external/LoopedWSP` keeps its own MIT license.
