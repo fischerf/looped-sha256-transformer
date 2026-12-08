@@ -88,7 +88,7 @@ with `hashlib`; [`results/stream/`](results/stream/), script `run_stream_onnx_te
 | stream, float32 | 100,000 bytes (782 calls) | 2 | **1/1** |
 | stream, float64 | 16 lengths from 0 to 1,975 bytes (the same boundaries; 1,000, 1,975) | 2 | **16/16** |
 
-So 58 of 58 streamed messages are correct, among them 1,694 and 1,975 bytes, where the one-call K = 8 network fails
+So 58 of 58 streamed runs are correct, among them 1,694 and 1,975 bytes, where the one-call K = 8 network fails
 in PyTorch's fused float32 attention (on ONNX Runtime's CPU path the one-call float32 file was correct at 1,975 bytes
 as well; see the warning below). Only the CPU was tested, not GPU execution providers.
 

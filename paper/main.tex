@@ -44,7 +44,7 @@
        \large Measurements on a looped transformer that computes SHA-256, and a dial for robustness}
 \author{Florian Fischer\thanks{All measurements come from one machine; sample sizes are
 small and stated with every result. Bibliographic data, and the statements attributed to cited works, were checked
-against the primary sources on 27, 28 and 30 November 2026.}\thanks{Code, networks and data:
+against the primary sources between 27 November and 8 December 2026.}\thanks{Code, networks and data:
 \url{https://github.com/fischerf/looped-sha256-transformer}.}}
 \date{December 2026}
 
@@ -203,14 +203,19 @@ order and measures where they fail in float16 and bfloat16; it certifies no tran
 any summation order, under stated assumptions. \citet{mccabe2026kv} runs compiled programs in FP32, BF16, MXFP8 and
 NVFP4, and for the compiled CPU of Qwenputer a third-party report finds that its bfloat16 matrix products must
 accumulate in float32, which a PyTorch flag ensures on CUDA but not on ROCm \citep{ckbneuralvm2026}.
+\citet{marosi2026compiling} compiles stateful programs into rarely routed experts of pretrained mixture-of-experts
+models and reports program accuracy after simulated BF16, FP8, INT8 and INT4 weight quantisation and after
+fine-tuning.
 
 \paragraph{Our position.} Some of these works note in passing that a construction needs float64; others measure or
 prove the precision a written program needs, across number formats, on particular kernels, or in any summation order.
 \citet{roy2026causal} prove a bound on the rounding error of a written block for a real-valued update, for serial,
 unfused, left-to-right evaluation, and note that it does not ``supply a uniform guarantee for an unspecified
 kernel''. Qwencoin includes a script that checks exactness per device and number format, but reports results only
-for CPU kernels in bfloat16, together with a logit margin. None of the works we found reports a written program's
-tolerance to activation or weight noise, its robustness to a dense change of basis, a failure under an exact
+for CPU kernels in bfloat16, together with a logit margin; a companion page \citep{qwencoininspector2026} bounds,
+for its separate circuit files, the partial sums of the matrix products and finds only float32 (without TF32) and
+int32 exact in any reduction order. None of the works we found reports a written program's
+tolerance to random activation or weight noise, its robustness to a dense change of basis, a failure under an exact
 reordering that includes the MLP units, or a construction parameter that trades depth for numerical headroom.
 Here we measure these properties on a cryptographic function with an independently checkable output.
 Executable transformers with written or compiled weights exist
@@ -219,8 +224,8 @@ that computes SHA-256 in a loop. Our repetition is in depth: one forward pass ru
 state stays continuous in the residual stream, without intermediate tokens. Autoregressive decoding also reuses its
 weights at every step, but re-discretises the state into a token after each one; we use ``looped'' only in the first
 sense. To our knowledge, ours is the first looped (weight-shared) transformer that has been built and
-run to compute SHA-256 bit-exactly. This rests on the works above, read in full where they are papers, and on three
-searches of arXiv, Hugging Face, GitHub and OpenReview between 27 and 30 November 2026 (\cref{app:search}).
+run to compute SHA-256 bit-exactly. This rests on the works above, read in full where they are papers, and on four
+searches of arXiv, Hugging Face, GitHub and OpenReview between 27 November and 8 December 2026 (\cref{app:search}).
 
 % ===============================================================================================================
 \section{The construction}\label{sec:construction}
@@ -374,7 +379,8 @@ obtained through the CAVP''; it is an informal check. Its Monte Carlo test, 100{
 Check & Result \\
 \midrule
 Original: texts of 0--207 bytes, including block boundaries and UTF-8 & 26 / 26 \\
-Original: benchmark texts up to the maximum of 1{,}975 bytes (31 blocks), every float64 backend & all correct \\
+Original: benchmark texts up to the maximum of 1{,}975 bytes (31 blocks), torch float64 on CPU, CUDA and ROCm
+(numpy float64 up to 600 bytes) & all correct \\
 Original: padded message built by the network, lengths 0--1{,}975 bytes & 251 / 251 \\
 Original: random messages, one for every length 0--1{,}975 bytes, float64 (RX 7900 XTX) & 1{,}976 / 1{,}976 \\
 Original: batch of 1{,}024 messages of 600 bytes on an AMD RX 7900 XTX & 1{,}024 / 1{,}024 \\
@@ -406,7 +412,7 @@ ROCm 7.2.1 on an AMD RX 7900 XTX.
 \subsection{Why speed is not the point}\label{sec:speed}
 \code{hashlib} computes the SHA-256 of 600 bytes in about \SI{1}{\micro\second} on one CPU process. The original network
 takes 2.64\,s for one hash in float64 on the RX 7900 XTX (0.67 hashes/s in a batch of 1{,}024); the $\K = 8$
-network takes 17.6\,s in float64 and 6.1\,s in float32 on the RTX 3060. The original network performs
+network takes 17.2\,s in float64 and 5.9\,s in float32 on the RTX 3060. The original network performs
 $4.9\cdot\sci{11}$ floating-point operations per hash, against about $3\cdot\sci{4}$ integer operations for SHA-256.
 The gap of $\sci{6}$--$\sci{7}$ is structural: a CPU adds two 32-bit words in one instruction, while the network
 represents each bit as a float in a vector of hundreds of dimensions.
@@ -540,7 +546,7 @@ float32 (\code{numpy32}) & 0/4 & 0/4 & 0/4 & 4/4 & 4/4 & 4/4 & 4/4 \\
 \end{axis}
 \end{tikzpicture}
 \caption{The limb width is a dial for headroom. Open squares: weight noise fails even at $\sci{-16}$, the bottom of
-the grid. Both curves level off for small $\K$ (\cref{sec:saturation}).}
+the grid. Both curves level off for small $\K$ (\cref{sec:saturation}). Set R, 3 seeds, decade grid.}
 \label{fig:dial}
 \end{figure}
 
@@ -908,7 +914,8 @@ The fix works as far as the leftovers are concerned, but it buys only about one 
 \end{itemize}
 
 \subsection{The second plateau}\label{sec:second}
-The same group-wise noise test on $\K = 2$ with the two-sided clear, at $\sigma = \sci{-5}$, where every run fails:
+The same group-wise noise test (set R, 3 seeds) on $\K = 2$ with the two-sided clear, at $\sigma = \sci{-5}$, where
+every run fails:
 \begin{center}
 \small
 \begin{tabular}{lr}
@@ -971,8 +978,8 @@ $\K = 1$ & $\sci{-6}$ (0/12) & $\sci{-6}$ (11/12) & $\sci{-6}$ (11/12) & $\sci{-
 \end{table}
 
 At $\K = 2$ the activation-noise tolerance now stops at $\sigma = \sci{-5}$, with every run wrong at $\sci{-4}$.
-The group-wise test at $\sigma = \sci{-4}$ shows no single bottleneck any more: noise on every group but one fails
-in all 12 runs, whichever group is spared (at best 2/12, sparing control). With noise on one group alone, the
+The group-wise test at $\sigma = \sci{-4}$ shows no single bottleneck any more: with noise on every group but one,
+whichever group is spared, at most 2 of 12 runs are correct (2/12 when control is spared, 0/12 otherwise). With noise on one group alone, the
 constant indicators still fail in every run (0/12); the lane geometry (3/12), the round constants, position and byte
 bits (8/12) and the position (10/12) contribute; the phase counter, the sums and carries, the registers, the length and fetch dimensions and the output
 are harmless (12/12 each). Since the indicators are now snapped in every loop, and noise of $\sci{-4}$ is far below
@@ -1044,7 +1051,8 @@ We applied the tests of \cref{sec:protocol} to all 14 networks published with \c
 input per network. On their respective inputs, 13 of 14 reproduced their own float64 output under the tested
 reorderings, dense changes of basis and float32 evaluation. Their measured noise thresholds ranged from $\sci{-8}$
 to $\sci{-1}$. The exception, \code{clrs\_mst\_prim}, fails in float32 with the runner's own
-float32 backend and has a noise tolerance below $\sci{-16}$. Because the float32 result can depend on where the
+float32 backend, also fails under the dense change of basis (it passes the reorderings), and has a noise tolerance
+below $\sci{-16}$. Because the float32 result can depend on where the
 scores are scaled (\cref{sec:limbs}), and our audit scales the query first, we repeated the float32 test for the six
 networks in the generic runner's format with the runner's own float32 backend; all six verdicts agreed. During
 development we corrected a generation cap that had misclassified three networks, and fixed input seeding for four
@@ -1154,8 +1162,9 @@ verifiable inference (both proposed).
         end-to-end precision bound.
   \item Dense weight noise (every entry perturbed) was measured only for $\K = 8$ and its dense rotation L2, on set R
         with 3 seeds; the noise levels a defence would add were not measured.
-  \item The prior-work comparison rests on the cited works and on searches of arXiv (27, 28 and 30 November 2026)
-        and, by keyword, of Hugging Face, GitHub and OpenReview (30 November 2026); Semantic Scholar refused the
+  \item The prior-work comparison rests on the cited works and on searches of arXiv (27, 28 and 30 November and
+        8 December 2026) and, by keyword, of Hugging Face, GitHub and OpenReview (30 November and 8 December 2026);
+        Semantic Scholar refused the
         queries and GitHub code was not searched. Several relevant works exist only as model cards, repository
         READMEs or OpenReview abstracts; two OpenReview submissions were read only as abstracts, and the collapsed
         technical notes of the Percepta post were not read. Work published since then may have been missed.
@@ -1269,7 +1278,7 @@ Position lookup and step units implicated in 16-bit failures & mixed-precision p
 Cause of the activation-noise plateau (one-sided clear) & measured ($\K = 1$; residue for $\K = 8, 2, 1$) \\
 Two-sided clear: correctness and residue & measured \\
 Two-sided clear: noise tolerance (one decade more activation noise at $\K = 1$; with 40 runs per level less than
-  half a decade at $\K = 2$, half a decade to one of weight noise at $\K = 8$ and $\K = 4$; a second plateau at
+  half a decade at $\K = 2$; weight noise about half a decade at $\K = 4$, half a decade to one at $\K = 8$; a second plateau at
   $\sci{-6}$) & measured, set R $\times$ 3 seeds, decade grid; failure rates for 4 pairs \\
 Cause of the second plateau (constant indicators, phase counter) & measured ($\K = 2$, set R $\times$ 3 seeds) \\
 Binary position lookup: $\K \le 4$ exact in float16, $\K = 1$ in bfloat16 & measured, set L \\
@@ -1324,7 +1333,7 @@ What remains & -- & A self-contained, vendor-neutral smoke test of exactness at 
 \normalsize
 \section{The literature searches}\label{app:search}
 The statement in \cref{sec:related} that we found no other looped construction of SHA-256 rests on the works cited
-there, read in full where they are papers, and on three searches.
+there, read in full where they are papers, and on four searches.
 \begin{itemize}
   \item \textbf{27 November 2026.} An arXiv search for weight-space programming returned 47 papers, nearly all from
         November 2026. All were searched in full text; none builds SHA-256 or another cryptographic function.
@@ -1333,6 +1342,11 @@ there, read in full where they are papers, and on three searches.
   \item \textbf{30 November 2026.} The third search repeated these queries, added 47 more on arXiv, and searched
         Hugging Face, GitHub and OpenReview by keyword. It found the works on precision and compiled computers cited
         in \cref{sec:related} and no looped construction of SHA-256.
+  \item \textbf{8 December 2026.} The fourth search repeated all earlier arXiv queries and added new ones (107 in
+        all), searched in full text the 11 weight-space-programming papers not covered before, and searched Hugging
+        Face, GitHub and OpenReview again by keyword. It found one more work on precision
+        \citep{marosi2026compiling}, a precision table for the Qwencoin circuits \citep{qwencoininspector2026}, and
+        no looped construction of SHA-256 or another cryptographic function.
 \end{itemize}
 The limits of these searches are listed in the Limitations section.
 

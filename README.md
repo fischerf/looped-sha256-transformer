@@ -166,7 +166,8 @@ not every possible summation order.
 - **Longer messages.** One call hashes at most 1,975 bytes. A streaming variant
   ([`sha256/limbs/k8_st/`](sha256/limbs/k8_st/)) hashes chunk by chunk: its output, the chaining value as 64 hex
   digits, is the start of its next input. The host loop only cuts the data into chunks and counts the bits. In fused
-  float32 it is correct on 32 of 32 random messages up to 10,000 bytes and on one of 100,000 bytes. The chaining is
+  float32 it is correct on 16 random messages up to 10,000 bytes, each streamed with 1 and with 4 blocks per call
+  (32 of 32 runs), and on one of 100,000 bytes. The chaining is
   the standard construction of SHA-256, not a new one.
 - **NIST test vectors** ([`sha256/experiments/nist/`](sha256/experiments/nist/)): NIST's SHA-256 vectors for
   byte-oriented messages, checked against the digests NIST lists, on the RTX 3060. ShortMsg (65 messages, 0–64 bytes):
@@ -183,7 +184,7 @@ not every possible summation order.
   not for use.
 - **An audit of LoopedWSP's own networks** ([`audit/`](audit/), one input per network): [13 of 14](audit/results.json)
   reproduced their own float64 output in the reordering, dense obfuscation and float32 tests. `clrs_mst_prim` did
-  not reproduce its output in float32.
+  not reproduce its output in float32 or under the dense obfuscation.
 - **An interpretability benchmark** ([`benchmark/`](benchmark/)): the K = 8 network at four levels of concealment,
   from readable to densely rotated with decoys, each with a complete answer key. No interpretability method has
   been evaluated on it yet.
@@ -203,10 +204,11 @@ not every possible summation order.
 
 To our knowledge, this repository holds the first looped (weight-shared) transformer that has been built and run to
 compute SHA-256 bit-exactly. The paper's related-work section discusses these and further works (Domunco et al.,
-Qwencoin, and recent work on the precision of written programs). Three surveys document the search:
-[27 November](paper/literature_survey_2026-11-27.txt), [28 November](paper/literature_survey_2026-11-28.txt) and
-[30 November](paper/literature_survey_2026-11-30.txt). Prior work reports format and kernel dependence; what the
-surveys did not find were measurements of noise tolerance, robustness to dense changes of basis, failures under
+Qwencoin, and recent work on the precision of written programs). Four surveys document the search:
+[27 November](paper/literature_survey_2026-11-27.txt), [28 November](paper/literature_survey_2026-11-28.txt),
+[30 November](paper/literature_survey_2026-11-30.txt) and [8 December](paper/literature_survey_2026-12-08.txt). Prior
+work reports format and kernel dependence, and the effect of weight quantisation; what the surveys did not find were
+measurements of tolerance to random noise, robustness to dense changes of basis, failures under
 reordering, or a limb-width parameter that trades depth for numerical headroom in a written program.
 
 ## Acknowledgements

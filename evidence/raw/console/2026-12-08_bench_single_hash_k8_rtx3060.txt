@@ -1,0 +1,17 @@
+network limbs\k8
+texts of [3, 119, 600] bytes
+
+  transformer torch GPU float64 on NVIDIA GeForce RTX 3060 Laptop GPU: 3 B 1.24s
+  transformer torch GPU float64 on NVIDIA GeForce RTX 3060 Laptop GPU: 119 B 1.92s
+  transformer torch GPU float64 on NVIDIA GeForce RTX 3060 Laptop GPU: 600 B 17.18s
+  transformer torch GPU float32 on NVIDIA GeForce RTX 3060 Laptop GPU: 3 B 1.13s
+  transformer torch GPU float32 on NVIDIA GeForce RTX 3060 Laptop GPU: 119 B 1.73s
+  transformer torch GPU float32 on NVIDIA GeForce RTX 3060 Laptop GPU: 600 B 5.90s
+
+| | 3 B (128 loops) | 119 B (192 loops) | 600 B (704 loops) |
+|---|---:|---:|---:|
+| hashlib (C, OpenSSL) | 0.68 µs | 0.69 µs | 1.07 µs |
+| SHA-256 in pure Python | 172.08 µs | 332.92 µs | 1.6 ms |
+| transformer torch NVIDIA GeForce RTX 3060 Laptop GPU float64 | 1.24 s (×2e+06) | 1.92 s (×3e+06) | 17.18 s (×2e+07) |
+| transformer torch NVIDIA GeForce RTX 3060 Laptop GPU float32 | 1.13 s (×2e+06) | 1.73 s (×3e+06) | 5.90 s (×6e+06) |
+| counted FLOPs per hash (runner/flops.py) | 1.9e+10 | 7.3e+10 | 1.1e+12 |
