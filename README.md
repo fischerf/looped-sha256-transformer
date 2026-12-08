@@ -166,7 +166,8 @@ not every possible summation order.
 - **Longer messages.** One call hashes at most 1,975 bytes. A streaming variant
   ([`sha256/limbs/k8_st/`](sha256/limbs/k8_st/)) hashes chunk by chunk: its output, the chaining value as 64 hex
   digits, is the start of its next input. The host loop only cuts the data into chunks and counts the bits. In fused
-  float32 it is correct on 32 of 32 random messages up to 10,000 bytes and on one of 100,000 bytes. The chaining is
+  float32 it is correct on 16 random messages up to 10,000 bytes, each streamed with 1 and with 4 blocks per call
+  (32 of 32 runs), and on one of 100,000 bytes. The chaining is
   the standard construction of SHA-256, not a new one.
 - **NIST test vectors** ([`sha256/experiments/nist/`](sha256/experiments/nist/)): NIST's SHA-256 vectors for
   byte-oriented messages, checked against the digests NIST lists, on the RTX 3060. ShortMsg (65 messages, 0–64 bytes):
@@ -183,7 +184,7 @@ not every possible summation order.
   not for use.
 - **An audit of LoopedWSP's own networks** ([`audit/`](audit/), one input per network): [13 of 14](audit/results.json)
   reproduced their own float64 output in the reordering, dense obfuscation and float32 tests. `clrs_mst_prim` did
-  not reproduce its output in float32.
+  not reproduce its output in float32 or under the dense obfuscation.
 - **An interpretability benchmark** ([`benchmark/`](benchmark/)): the K = 8 network at four levels of concealment,
   from readable to densely rotated with decoys, each with a complete answer key. No interpretability method has
   been evaluated on it yet.

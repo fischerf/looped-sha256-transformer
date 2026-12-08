@@ -52,17 +52,18 @@ says otherwise. A, D and E are counted as correct runs out of 3 seeds.
 | **D** Largest relative weight noise with 3 / 3 correct | < 10⁻¹⁶ | < 10⁻¹⁶ | 10⁻¹⁵ | **10⁻¹⁰** |
 | **E** float32, runner's `numpy32` backend (4 texts) | wrong | wrong | wrong | **correct** |
 | float32, longer texts (60, 65, 131, 269, 674 B; numpy32; protocol `evidence/tests/*limbs_k8_float32_longer_texts.txt`) | – | – | – | **5 / 5 correct** |
-| float32 on the GPU, runner's `torch32` (fused attention), RTX 3060 Laptop, 3 / 119 / 600 B | wrong | – | – | **3 / 3 correct** |
+| float32 on the GPU, runner's `torch32` (fused attention), RTX 3060 Laptop, 3 / 119 / 600 B (`evidence/raw/console/2026-12-08_bench_single_hash_k8_rtx3060.txt`) | wrong | – | – | **3 / 3 correct** |
 | the same, random messages (`experiments/random_messages/`): 0–1,665 B / 1,666–1,975 B | – | – | – | 97 / 97 correct / **0 / 41 correct** |
 | float64, runner's `torch64`, RX 7900 XTX, random messages at 13 lengths of 0–1,975 B (`k8_torch64_samples.jsonl`) | – | – | – | 13 / 13 correct |
-| Time per hash of 600 B, RTX 3060 Laptop: float64 / float32 | 8.7 s / wrong | – | – | 17.6 s / **6.1 s** |
+| Time per hash of 600 B, RTX 3060 Laptop: float64 / float32 (K = 8: the same log, 2026-12-08) | 8.7 s / wrong | – | – | 17.2 s / **5.9 s** |
 
 What this shows:
 - **The limb width K is a working dial for numerical headroom.** Going from 32 to 8 bits raises the tolerated
-  activation noise by about seven orders of magnitude, and the tolerated weight noise by at least six. The price is
+  activation noise by about seven orders of magnitude on four texts (eight on `abc` alone, as in the table above), and the tolerated weight noise by at least six. The price is
   depth: 10 layers instead of 4.
-- **Order robustness.** With gating and power-of-two denominators, the exactness no longer depends on the order in
-  which a matrix product sums its terms, even at K = 32 (B2).
+- **Order robustness.** With gating and power-of-two denominators, the exactness survives every tested reordering of
+  the terms a matrix product sums (B2: 3 reorderings on each of 4 texts), even at K = 32. This is a test, not a proof
+  of independence from every summation order.
 - **Dense obfuscation.** At K = 8 the network survives a dense random change of basis. Every weight matrix becomes
   fully dense, the computation stays bit-exact, and the ground truth is still known.
 - **float32.** K = 8 is exact in float32, including the GPU's fused float32 attention kernel, where it is 2.9×

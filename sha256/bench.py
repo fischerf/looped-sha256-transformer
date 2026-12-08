@@ -5,6 +5,7 @@
   python bench.py --lengths 3 55        other text lengths (bytes)
   python bench.py --configs gpu64       only some backends: numpy, cpu (torch), gpu64, gpu32 (torch;
                                         gpu32 is not a default: float32 gives wrong hashes)
+  python bench.py --net limbs/k8        another network folder (default: the original network in this folder)
 
 Each transformer backend runs in its own process (the GPU is hidden for the CPU runs). The GPU is device 0 of the
 installed torch: an NVIDIA GPU with a CUDA build, an AMD GPU with a ROCm build.
@@ -60,10 +61,10 @@ def per_call(fn):
     return min(timeit.repeat(fn, number=n, repeat=5)) / n
 
 
-def worker(backend, lengths):
+def worker(backend, lengths, net_dir=HERE):
     sys.path.insert(0, os.path.join(HERE, "..", "external", "LoopedWSP", "weights", "more_networks", "runner"))
     import looped
-    net, tok = looped.load(HERE), looped.load_tokenizer(HERE)
+    net, tok = looped.load(net_dir), looped.load_tokenizer(net_dir)
     if backend.startswith("torch"):
         import torch
         dev = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
@@ -80,13 +81,13 @@ def worker(backend, lengths):
                           "flops": info["flops"], "device": dev}), flush=True)
 
 
-def transformer_rows(lengths, configs):
+def transformer_rows(lengths, configs, net_dir=HERE):
     rows = {}
     for key in configs:
         name, backend, cvd, longest = CONFIGS[key]
         env = dict(os.environ, CUDA_VISIBLE_DEVICES=cvd, HIP_VISIBLE_DEVICES=cvd)
         todo = [n for n in lengths if n <= longest]
-        p = subprocess.Popen([sys.executable, __file__, "--worker", backend, "--lengths", *map(str, todo)],
+        p = subprocess.Popen([sys.executable, __file__, "--worker", backend, "--net", net_dir, "--lengths", *map(str, todo)],
                              env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         res = []
         for line in p.stdout:                       # one line per text, as soon as it is done
@@ -107,10 +108,12 @@ def transformer_rows(lengths, configs):
     return rows
 
 
-def main_bench(lengths, configs):
+def main_bench(lengths, configs, net_dir=HERE):
     sys.path.insert(0, HERE)
+    if net_dir != HERE:
+        print(f"network {os.path.relpath(net_dir, HERE)}")
     print(f"texts of {lengths} bytes\n", flush=True)
-    rows = transformer_rows(lengths, configs)
+    rows = transformer_rows(lengths, configs, net_dir)
     data = {n: text_of(n).encode() for n in lengths}
     base = {n: per_call(lambda d=data[n]: hashlib.sha256(d).hexdigest()) for n in lengths}
     py = {n: per_call(lambda d=data[n]: sha256_python(d)) for n in lengths}
@@ -136,8 +139,10 @@ if __name__ == "__main__":
     ap.add_argument("--lengths", type=int, nargs="+", default=[3, 55, 119, 247, 600, 1200, 1975])
     ap.add_argument("--configs", nargs="+", choices=list(CONFIGS), default=["numpy", "cpu", "gpu64"])
     ap.add_argument("--worker")
+    ap.add_argument("--net", default=HERE, help="network folder (default: the original network)")
     a = ap.parse_args()
+    net_dir = os.path.abspath(a.net)
     if a.worker:
-        worker(a.worker, a.lengths)
+        worker(a.worker, a.lengths, net_dir)
     else:
-        main_bench(a.lengths, a.configs)
+        main_bench(a.lengths, a.configs, net_dir)

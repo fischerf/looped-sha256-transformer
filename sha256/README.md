@@ -106,8 +106,8 @@ change of the weights from 10⁻¹⁶ up. One rounding step in one weight can be
 its float64 neighbour, 54 of 100 weights of the step units give a wrong digest
 ([`experiments/single_weight_probe.py`](experiments/single_weight_probe.py)). The network also tolerates additive noise of only about 10⁻¹⁴ per layer.
 [`experiments/`](experiments/) has these measurements. [`limbs/`](limbs/) has a redesign that splits the additions
-into limbs of K bits. At K = 8 it tolerates about 10⁶ times more activation noise, it no longer depends on summation
-order, it survives a dense change of basis, and it is exact in float32 (with fused GPU attention only up to 1,665
+into limbs of K bits. At K = 8 it tolerates about 10⁶ times more activation noise, it passes every tested reordering of
+the summation, it survives a dense change of basis, and it is exact in float32 (with fused GPU attention only up to 1,665
 bytes; the binary-lookup variant `limbs/k8_bp` lifts that limit).
 The paper, [`../paper/main.tex`](../paper/main.tex), reports all results and discusses what this is useful for.
 
@@ -139,7 +139,7 @@ note below the table).
 
 - The transformer is a million to a hundred million times slower than hashlib. Even on the fastest GPU it is still
   thousands of times slower than SHA-256 written in plain Python. That is expected: every loop runs attention over
-  all n tokens, so the cost grows as O(n² · R) = O(n³), while SHA-256 itself is linear and runs about a hundred integer
+  all n tokens, so the cost grows as O(n² · R) = O(n³), while SHA-256 itself is linear and runs a few dozen integer
   operations per round.
 - For short texts the GPUs gain little. 128 loops of about a hundred small GPU operations each are bound by the cost of launching them.
 - For long texts the GPUs pull ahead, and the gap grows with the length. At 1,975 bytes the RX 7900 XTX is 18× faster
