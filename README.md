@@ -15,6 +15,8 @@ measure how much numerical precision such a program needs, what breaks it, and h
 - **How it runs.** It needs no special operators: it runs on a generic transformer runtime with numpy or PyTorch, on
   a CPU and on NVIDIA and AMD GPUs.
 - **How it is checked.** We compare all 256 output bits with Python's `hashlib` or, for NIST test vectors, with NIST's published digest.
+- **Watch it compute.** The [interactive simulation](https://fischerf.github.io/looped-sha256-transformer/) runs the network in your browser, checks every
+  digest, and lets you zoom from the digest down to a single ReLU unit.
 
 The example runs the K = 8 variant of the network (10 layers per loop instead of 4), which is the robust one; both
 variants are described below.
@@ -228,8 +230,9 @@ python evidence/run_tests.py                          # all correctness tests, w
 python evidence/make_checksums.py --verify            # check every artifact against evidence/SHA256SUMS
 ```
 
-You need Python 3 and numpy; torch is optional, for the GPU backends. To watch the network compute, open
-[`docs/html/index.html`](docs/html/index.html) in a browser. To use the network from another language, load
+You need Python 3 and numpy; torch is optional, for the GPU backends. To watch the network compute, open the
+[interactive simulation](https://fischerf.github.io/looped-sha256-transformer/) online, or [`docs/html/index.html`](docs/html/index.html) locally in a
+browser. To use the network from another language, load
 [`onnx/models/sha256_k8_f64.onnx`](onnx/) in any ONNX runtime ([`onnx/README.md`](onnx/README.md)).
 
 ## Where things are
@@ -241,7 +244,7 @@ You need Python 3 and numpy; torch is optional, for the GPU backends. To watch t
 | [`sha256/experiments/`](sha256/experiments/) | Robustness experiments: noise, obfuscation, reordering, fault injection, float32, a precision ladder |
 | [`sha256/batch/`](sha256/batch/) | Throughput against conventional SHA-256 on CPU and GPU |
 | [`onnx/`](onnx/) | The networks as self-contained ONNX files, with exporter, checks and examples (Python, Node.js) |
-| [`docs/html/`](docs/html/) | Interactive visualisation: open `index.html` and follow SHA-256 from the digest down to a single ReLU unit |
+| [`docs/html/`](docs/html/) | Interactive visualisation ([online](https://fischerf.github.io/looped-sha256-transformer/)): open `index.html` and follow SHA-256 from the digest down to a single ReLU unit |
 | [`paper/`](paper/) | The paper (LaTeX), its literature notes and the three novelty surveys |
 | [`audit/`](audit/) | The robustness tests applied to LoopedWSP's networks |
 | [`benchmark/`](benchmark/) | Interpretability benchmark, levels L0–L3, with answer keys |
