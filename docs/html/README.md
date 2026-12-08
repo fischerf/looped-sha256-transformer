@@ -1,6 +1,7 @@
 # Interactive visualisation: SHA-256 inside the looped transformer
 
-Open [`index.html`](index.html) in a browser (double-click works; no server, no internet, no libraries). The page runs
+Online: <https://fischerf.github.io/looped-sha256-transformer/>. Or open [`index.html`](index.html) in a browser (double-click works; no server, no internet, no
+libraries). The page runs
 the limb network in the browser, checks the digest and the state after every loop against a reference SHA-256, and
 lets you zoom in step by step:
 

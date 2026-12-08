@@ -758,8 +758,10 @@
       <p><span class="src net">transformer</span> what the network computed (this work) ·
         <span class="src ref">reference</span> conventional SHA-256, for comparison.</p>
       <h2 style="margin-top:12px">Sources</h2>
-      <p>Paper: <code>paper/main.tex</code> · network: <code>sha256/limbs/</code> · runner: <code>external/LoopedWSP</code>
-        (submodule) · this page: <code>docs/html/</code> (weights exported by <code>export_net.py</code>).</p>
+      <p>Code, networks, data and paper: <a href="https://github.com/fischerf/looped-sha256-transformer">github.com/fischerf/looped-sha256-transformer</a>.
+        In that repository: paper <code>paper/main.tex</code> · network: <code>sha256/limbs/</code> · runner:
+        <code>external/LoopedWSP</code> (submodule) · this page: <code>docs/html/</code> (weights exported by
+        <code>export_net.py</code>).</p>
       <h2 style="margin-top:12px">Keyboard</h2><p>← / → previous / next loop, PgUp / PgDn ± 64 loops (one block), Home / End.</p></div>`;
   }
 
