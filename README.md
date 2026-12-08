@@ -24,7 +24,7 @@ measure how much numerical precision such a program needs, what breaks it, and h
          alt="The interactive simulation: the K = 8 network hashes a 94-byte text in the browser; its digest matches SHA-256 in plain JavaScript and the browser's WebCrypto bit for bit">
   </a>
   <br>
-  <sub>The interactive simulation (K = 8, float64): the network's digest matches two reference implementations bit for bit. Click the image to open it.</sub>
+  <sub>The interactive simulation: K = 8, float64, bit-exact against two references.<br>Click to open it.</sub>
 </p>
 
 The example runs the K = 8 variant of the network (10 layers per loop instead of 4), which is the robust one; both
