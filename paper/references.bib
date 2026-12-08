@@ -55,6 +55,30 @@
   note         = {Model repositories and collection; accessed 30 November 2026}
 }
 
+% Source: Hugging Face API for the space staccs/qwencoin-circuit-inspector (static, last modified 2026-12-07) and its
+% data file circuit-telemetry.json (generated_utc 2026-12-02), read on 2026-12-08. Used: qwork_circuit /
+% numeric_format_ceilings: MXFP4, MXFP8, BF16 and "FP16 / TF32" "UNSAFE (FAIL)"; FP32 "EXACT (55.55x HEADROOM)",
+% "Every partial sum |S_k| <= 302,002 < 2^24 in ANY SIMD/BLAS reduction order (with TF32 disabled)"; INT32 exact.
+% Computed bounds for the circuit files, not runs of the model on GPU kernels.
+@misc{qwencoininspector2026,
+  author       = {{staccs}},
+  title        = {Qwencoin Circuits: Browser Verifier for Qwencoin Model Weight Circuits},
+  year         = {2026},
+  howpublished = {Hugging Face Space, \url{https://huggingface.co/spaces/staccs/qwencoin-circuit-inspector}},
+  note         = {Accessed 8 December 2026}
+}
+
+% Source: arXiv API (v1, 2026-12-02; primary category cs.CL; single author) and PDF of arXiv:2612.04520v1: abstract,
+% Sec. 5.2 "Post-Deployment Quantization Survival Contrast", Fig. 3 caption and Table A2 read on 2026-12-08 (the rest
+% only searched). Used: simulated BF16, FP8, INT8 and INT4-g128 weight quantisation of compiled programs in MoE
+% experts; no random noise, change of basis, reordering, looping or hash function found.
+@misc{marosi2026compiling,
+  author = {Marosi, Mark},
+  title  = {Compiling Deterministic and Continuous Programs into Pretrained Transformer Weights},
+  year   = {2026},
+  note   = {arXiv:2612.04520}
+}
+
 % Source: arXiv API (preprint, 2026-06-28); read in full except Appendices A--D on 2026-11-26
 @misc{domunco2026limits,
   author = {Domunco, Stefan and Draguns, Andis and Torr, Philip and Robinson, Isaac and {Schroeder de Witt}, Christian},

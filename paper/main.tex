@@ -44,7 +44,7 @@
        \large Measurements on a looped transformer that computes SHA-256, and a dial for robustness}
 \author{Florian Fischer\thanks{All measurements come from one machine; sample sizes are
 small and stated with every result. Bibliographic data, and the statements attributed to cited works, were checked
-against the primary sources on 27, 28 and 30 November 2026.}\thanks{Code, networks and data:
+against the primary sources between 27 November and 8 December 2026.}\thanks{Code, networks and data:
 \url{https://github.com/fischerf/looped-sha256-transformer}.}}
 \date{December 2026}
 
@@ -203,14 +203,19 @@ order and measures where they fail in float16 and bfloat16; it certifies no tran
 any summation order, under stated assumptions. \citet{mccabe2026kv} runs compiled programs in FP32, BF16, MXFP8 and
 NVFP4, and for the compiled CPU of Qwenputer a third-party report finds that its bfloat16 matrix products must
 accumulate in float32, which a PyTorch flag ensures on CUDA but not on ROCm \citep{ckbneuralvm2026}.
+\citet{marosi2026compiling} compiles stateful programs into rarely routed experts of pretrained mixture-of-experts
+models and reports program accuracy after simulated BF16, FP8, INT8 and INT4 weight quantisation and after
+fine-tuning.
 
 \paragraph{Our position.} Some of these works note in passing that a construction needs float64; others measure or
 prove the precision a written program needs, across number formats, on particular kernels, or in any summation order.
 \citet{roy2026causal} prove a bound on the rounding error of a written block for a real-valued update, for serial,
 unfused, left-to-right evaluation, and note that it does not ``supply a uniform guarantee for an unspecified
 kernel''. Qwencoin includes a script that checks exactness per device and number format, but reports results only
-for CPU kernels in bfloat16, together with a logit margin. None of the works we found reports a written program's
-tolerance to activation or weight noise, its robustness to a dense change of basis, a failure under an exact
+for CPU kernels in bfloat16, together with a logit margin; a companion page \citep{qwencoininspector2026} bounds,
+for its separate circuit files, the partial sums of the matrix products and finds only float32 (without TF32) and
+int32 exact in any reduction order. None of the works we found reports a written program's
+tolerance to random activation or weight noise, its robustness to a dense change of basis, a failure under an exact
 reordering that includes the MLP units, or a construction parameter that trades depth for numerical headroom.
 Here we measure these properties on a cryptographic function with an independently checkable output.
 Executable transformers with written or compiled weights exist
@@ -219,8 +224,8 @@ that computes SHA-256 in a loop. Our repetition is in depth: one forward pass ru
 state stays continuous in the residual stream, without intermediate tokens. Autoregressive decoding also reuses its
 weights at every step, but re-discretises the state into a token after each one; we use ``looped'' only in the first
 sense. To our knowledge, ours is the first looped (weight-shared) transformer that has been built and
-run to compute SHA-256 bit-exactly. This rests on the works above, read in full where they are papers, and on three
-searches of arXiv, Hugging Face, GitHub and OpenReview between 27 and 30 November 2026 (\cref{app:search}).
+run to compute SHA-256 bit-exactly. This rests on the works above, read in full where they are papers, and on four
+searches of arXiv, Hugging Face, GitHub and OpenReview between 27 November and 8 December 2026 (\cref{app:search}).
 
 % ===============================================================================================================
 \section{The construction}\label{sec:construction}
@@ -1157,8 +1162,9 @@ verifiable inference (both proposed).
         end-to-end precision bound.
   \item Dense weight noise (every entry perturbed) was measured only for $\K = 8$ and its dense rotation L2, on set R
         with 3 seeds; the noise levels a defence would add were not measured.
-  \item The prior-work comparison rests on the cited works and on searches of arXiv (27, 28 and 30 November 2026)
-        and, by keyword, of Hugging Face, GitHub and OpenReview (30 November 2026); Semantic Scholar refused the
+  \item The prior-work comparison rests on the cited works and on searches of arXiv (27, 28 and 30 November and
+        8 December 2026) and, by keyword, of Hugging Face, GitHub and OpenReview (30 November and 8 December 2026);
+        Semantic Scholar refused the
         queries and GitHub code was not searched. Several relevant works exist only as model cards, repository
         READMEs or OpenReview abstracts; two OpenReview submissions were read only as abstracts, and the collapsed
         technical notes of the Percepta post were not read. Work published since then may have been missed.
@@ -1327,7 +1333,7 @@ What remains & -- & A self-contained, vendor-neutral smoke test of exactness at 
 \normalsize
 \section{The literature searches}\label{app:search}
 The statement in \cref{sec:related} that we found no other looped construction of SHA-256 rests on the works cited
-there, read in full where they are papers, and on three searches.
+there, read in full where they are papers, and on four searches.
 \begin{itemize}
   \item \textbf{27 November 2026.} An arXiv search for weight-space programming returned 47 papers, nearly all from
         November 2026. All were searched in full text; none builds SHA-256 or another cryptographic function.
@@ -1336,6 +1342,11 @@ there, read in full where they are papers, and on three searches.
   \item \textbf{30 November 2026.} The third search repeated these queries, added 47 more on arXiv, and searched
         Hugging Face, GitHub and OpenReview by keyword. It found the works on precision and compiled computers cited
         in \cref{sec:related} and no looped construction of SHA-256.
+  \item \textbf{8 December 2026.} The fourth search repeated all earlier arXiv queries and added new ones (107 in
+        all), searched in full text the 11 weight-space-programming papers not covered before, and searched Hugging
+        Face, GitHub and OpenReview again by keyword. It found one more work on precision
+        \citep{marosi2026compiling}, a precision table for the Qwencoin circuits \citep{qwencoininspector2026}, and
+        no looped construction of SHA-256 or another cryptographic function.
 \end{itemize}
 The limits of these searches are listed in the Limitations section.
 

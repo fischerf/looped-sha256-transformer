@@ -398,6 +398,27 @@ model cards, READMEs, a technical report on GitHub or an OpenReview abstract; ea
     work (`backdeluca2026certification`). Not a competitor for the novelty claim: they construct no network for a
     concrete algorithm beyond a two-gate addition recognizer.
 
+## Found by the fourth search (2026-12-08)
+
+Log: `literature_survey_2026-12-08.txt` (107 arXiv queries, 53 Hugging Face, 38 GitHub, 14 OpenReview; 11 new
+weight-space-programming papers searched in full text). No claim broken; C2 made precise ("random" noise).
+- **Marosi (2026)**, *Compiling Deterministic and Continuous Programs into Pretrained Transformer Weights*,
+  arXiv:2612.04520v1 (2026-12-02, cs.CL; cited as `marosi2026compiling`). Abstract, Sec. 5.2 ("Post-Deployment
+  Quantization Survival Contrast"), Fig. 3 caption and Table A2 read; the rest searched. Compiles "stateful
+  deterministic and continuous programs exclusively inside calibration-cold experts" of MoE models (raycaster, 4-qubit
+  simulator, trainer, game engine). Reports program accuracy after simulated BF16, FP8, INT8 and INT4-g128 weight
+  quantisation (e.g. Qwen3.6 MoE 143/144 in BF16, 22/144 in INT4-g128) and after fine-tuning. Deterministic
+  perturbations only: no random noise, change of basis, reordering, looping or hash function.
+- **Qwencoin circuit inspector** (HF space `staccs/qwencoin-circuit-inspector`, last modified 2026-12-07; data file
+  `circuit-telemetry.json`, generated 2026-12-02; cited as `qwencoininspector2026`). Per-format verdicts for the
+  proof-of-work circuit, computed from weight sizes: MXFP4, MXFP8, BF16, "FP16 / TF32" "UNSAFE (FAIL)"; FP32 "EXACT
+  (55.55x HEADROOM)", "Every partial sum |S_k| <= 302,002 < 2^24 in ANY SIMD/BLAS reduction order (with TF32
+  disabled)"; INT32 exact. Bounds for circuit files, not GPU-kernel runs of the model (Qwencoin's README still: "GPU
+  kernels. Exactness is verified on transformers' reference CPU kernels only.").
+- Not cited (as recorded in the survey log): `ChetasLua/qwen4-computer` (2026-12-05, a RISC-V computer compiled into Qwen4, autoregressive, no
+  SHA-256; README read); `Percepta-Core/transformer-vm` (the code behind the cited post, no SHA-256);
+  `pkhairkh/ANE-SHA256D-TROPICAL` (float16 SHA-256d for Apple's Neural Engine, not a transformer).
+
 ## Novelty survey (2026-11-30)
 
 The survey of 2026-11-27 was repeated before publication and extended to Hugging Face, GitHub and OpenReview

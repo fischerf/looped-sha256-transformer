@@ -204,10 +204,11 @@ not every possible summation order.
 
 To our knowledge, this repository holds the first looped (weight-shared) transformer that has been built and run to
 compute SHA-256 bit-exactly. The paper's related-work section discusses these and further works (Domunco et al.,
-Qwencoin, and recent work on the precision of written programs). Three surveys document the search:
-[27 November](paper/literature_survey_2026-11-27.txt), [28 November](paper/literature_survey_2026-11-28.txt) and
-[30 November](paper/literature_survey_2026-11-30.txt). Prior work reports format and kernel dependence; what the
-surveys did not find were measurements of noise tolerance, robustness to dense changes of basis, failures under
+Qwencoin, and recent work on the precision of written programs). Four surveys document the search:
+[27 November](paper/literature_survey_2026-11-27.txt), [28 November](paper/literature_survey_2026-11-28.txt),
+[30 November](paper/literature_survey_2026-11-30.txt) and [8 December](paper/literature_survey_2026-12-08.txt). Prior
+work reports format and kernel dependence, and the effect of weight quantisation; what the surveys did not find were
+measurements of tolerance to random noise, robustness to dense changes of basis, failures under
 reordering, or a limb-width parameter that trades depth for numerical headroom in a written program.
 
 ## Acknowledgements
