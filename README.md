@@ -18,6 +18,15 @@ measure how much numerical precision such a program needs, what breaks it, and h
 - **Watch it compute.** The [interactive simulation](https://fischerf.github.io/looped-sha256-transformer/) runs the network in your browser, checks every
   digest, and lets you zoom from the digest down to a single ReLU unit.
 
+<p align="center">
+  <a href="https://fischerf.github.io/looped-sha256-transformer/">
+    <img src="docs/simulation.png" width="820"
+         alt="The interactive simulation: the K = 8 network hashes a 94-byte text in the browser; its digest matches SHA-256 in plain JavaScript and the browser's WebCrypto bit for bit">
+  </a>
+  <br>
+  <sub>The interactive simulation (K = 8, float64): the network's digest matches two reference implementations bit for bit. Click the image to open it.</sub>
+</p>
+
 The example runs the K = 8 variant of the network (10 layers per loop instead of 4), which is the robust one; both
 variants are described below.
 
