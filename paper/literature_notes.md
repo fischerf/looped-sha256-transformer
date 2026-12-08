@@ -203,7 +203,19 @@ has been built and run.
     the formula tables, only by their headings and one table).
 - **Newhouse (2023)**, *HandCrafted.ipynb* (<https://github.com/newhouseb/handcrafted>): the register abstraction for
   hand-written transformers that Draguns et al. build on (their Appendix A.1). The repository was checked (GitHub
-  API: Ben Newhouse, "Hand Crafted Transformers", 2023); the notebook itself was not read.
+  API: Ben Newhouse, "Hand Crafted Transformers", created 2023-05-01, last push 2023-06-27; it holds only
+  `HandCrafted.ipynb` and `figure1.png`, no README).
+  - Notebook read on 2026-12-08 (the copy on GitHub, fetched through the API, 55 cells; a local copy differed only
+    in whitespace and the Colab badge). "TL;DR: I explain a transformer as a kind of "virtual machine" and then
+    choose weights to make one execute long-form addition the way humans do."
+  - The register abstraction is there: a `Register(name, size)` class, and `EmbeddedState(tokens, registers)` lays
+    named registers side by side in the residual stream ("The columns are registers"). Attention "instructions"
+    (`FindAndStore`, `GetRelativeToken`, positions as 2-d rotations) and MLP "instructions" (`Clear`,
+    `SingleDigitAdd` as a key-value lookup over all digit/carry combinations, `DiffPos`, `IsZero`, `CopyOnMatch`,
+    `StepPosition`) build a four-digit adder that emits the sum digits in reverse order.
+  - Its `Clear` "scales up the register(s) in question to avoid the nonlinearities around 0", passes them through
+    the activation and subtracts them again, an idea close to our `clear`. No precision or robustness measurement;
+    PyTorch with default float32 tensors. The paper's sentence ("builds on the register abstraction of Newhouse") stands.
 - **Qwencoin** (Hugging Face account "staccs", collection dated 2026-11-13; <https://huggingface.co/staccs/qwencoin>;
   cited as `qwencoin2026`). Found on 2026-11-30, outside arXiv. A cryptocurrency project (a fork of Bitcoin
   Inquisition and ord) without a paper; lineage: qwenputer (<https://github.com/divagr18/qwenputer>, not read).
